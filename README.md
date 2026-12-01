@@ -75,9 +75,11 @@ add about seven DLLs that can clash with other add-ins loaded in the same Revit/
 | `autocad_send_command` | Queue a command-line string (runs asynchronously) |
 | `autocad_execute_csharp` | Run a C# method body with `doc`, `db`, `ed`, `tr`, `output`; commit or abort |
 
-Every modifying tool is a single Undo step. Revit warnings are collected and returned instead of opening
-dialogs that would block Revit. Revit errors roll the transaction back with a readable message. AutoCAD
-writes are refused while a user command is running.
+Each dedicated editing tool is a single Undo step. This is not guaranteed for `autocad_send_command` or
+C# scripts: they may take several Undo steps, and some effects, such as writing a file, can't be undone
+that way. Revit warnings are collected and returned instead of opening dialogs that would block Revit.
+Revit errors roll the transaction back with a readable message. AutoCAD writes are refused while a user
+command is running.
 
 ## Build
 
