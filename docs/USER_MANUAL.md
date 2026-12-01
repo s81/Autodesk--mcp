@@ -6,7 +6,7 @@
 
 # Autodesk MCP User Manual
 
-Last updated: 2026-11-06 (version 0.3.1)
+Last updated: 2026-12-01 (version 0.3.1)
 
 Autodesk MCP lets Claude read and edit the Revit or AutoCAD model you have open, on your own Windows PC, from plain-language requests. This manual covers version 0.3.1: Part 1 is for everyday users, Part 2 for IT staff who install it. An Arabic version follows [below](#arabic).
 
@@ -60,9 +60,9 @@ Tips:
 ### Safety and undo
 
 - **Allow prompts:** Claude asks before using a tool. Read what it is about to do, then click **Allow** or **Deny**. Look closely at delete requests and C# scripts.
-- **Undo:** each change Claude makes is one step in the program's history. Press **Ctrl+Z** in Revit or AutoCAD to reverse it.
+- **Undo:** each change made with a dedicated editing tool (such as setting parameters, creating walls or drawing entities) is one step in the program's history. Press **Ctrl+Z** in Revit or AutoCAD to reverse it. This is not guaranteed for AutoCAD commands or C# scripts: they may take several undo steps, and some effects, such as writing a file, cannot be undone this way. Save before allowing them.
 - **Work on copies** while you learn the tool, and save before large changes.
-- **Nothing runs while you are busy:** if a dialog is open (Revit) or a command is running (AutoCAD), Claude waits or reports that the program is busy. Requests waiting more than 2 minutes are cancelled and never run.
+- **Nothing runs while you are busy:** if a dialog is open (Revit) or a command is running (AutoCAD), Claude waits or reports that the program is busy. Requests still waiting after the busy timeout (2 minutes by default) are cancelled and never run.
 - **C# scripts** run inside Revit or AutoCAD with your Windows rights. Only allow scripts you understand or that only read data. IT can turn scripts off (Part 2).
 - **Only you:** the connection accepts your own Windows account on this PC, and nothing listens on the network.
 
@@ -98,17 +98,17 @@ Still stuck? Send IT the time it happened, Claude's exact message, and the newes
 | 2023 | .NET Framework 4.8 | R24.2 | .NET Framework 4.8 |
 | 2022 | .NET Framework 4.8 | R24.1 | .NET Framework 4.8 |
 
-Download from the [latest release](https://github.com/s81/Autodesk--mcp/releases/latest): **AutodeskMcp-v0.3.1.mcpb** (Claude Desktop extension, easiest) or **AutodeskMcp-All-v0.3.1.zip** (installer script). Checksums are in `SHA256SUMS.txt`.
+Download from the [latest release](https://github.com/s81/Autodesk--mcp/releases/latest): **`AutodeskMcp-v<version>.mcpb`** (Claude Desktop extension, easiest) or **`AutodeskMcp-All-v<version>.zip`** (installer script). Checksums are in `SHA256SUMS.txt`.
 
 ### Install, connect Claude, update and remove
 
 **Easiest: the Claude Desktop extension (.mcpb).** It installs the MCP server and the add-ins in one step, with no zip, PowerShell or config editing.
 
 1. Close Revit and AutoCAD.
-2. Download **AutodeskMcp-v0.3.1.mcpb**.
+2. Download **`AutodeskMcp-v<version>.mcpb`**.
 3. In Claude Desktop open **Settings → Desktop app → Manage** (next to Extensions; **Settings → Extensions** in older versions) → **Advanced settings** → **Install Extension…**, choose the file and follow the prompts. The extension is not code-signed yet, so Claude may warn about that.
-4. In the extension's settings choose whether to allow changes and C# scripts, and the busy timeout. These are written to `config.json` (below).
-5. Start Revit/AutoCAD. Each time Claude starts the extension, it copies the add-ins for every year installed under `C:\Program Files\Autodesk`, copying only changed files. Ask Claude *"List my running Autodesk instances."*: `addinSetup` shows what was installed and any `problems` (for example, a DLL in use because Revit was open: close it and restart Claude).
+4. In the extension's settings choose whether to install the add-ins (**Install Revit/AutoCAD add-ins**, on by default; turn it off only if IT installs them another way), whether to allow changes and C# scripts, and the busy timeout. The last three are written to `config.json` (below).
+5. Start Revit/AutoCAD. While **Install Revit/AutoCAD add-ins** is on, each time Claude starts the extension, it copies the add-ins for every year installed under `C:\Program Files\Autodesk`, copying only changed files. Ask Claude *"List my running Autodesk instances."*: `addinSetup` shows what was installed and any `problems` (for example, a DLL in use because Revit was open: close it and restart Claude).
 
 To update, install the new .mcpb the same way. Removing the extension in Claude does not remove the add-ins; run `install.ps1 -Uninstall` from the zip for that. Use only one method per PC: the extension or the installer script below.
 
@@ -198,6 +198,8 @@ Source code, issues and releases: [github.com/s81/Autodesk--mcp](https://github.
 
 # دليل استخدام Autodesk MCP
 
+آخر تحديث: 2026-12-01 (الإصدار 0.3.1)
+
 يتيح Autodesk MCP لـ Claude أن يقرأ ويعدّل نموذج Revit أو رسم AutoCAD المفتوح على جهازك، بطلبات بلغة عادية. يغطي هذا الدليل الإصدار 0.3.1: الجزء الأول للمستخدمين يوميًا، والجزء الثاني لفريق تقنية المعلومات الذي يقوم بالتثبيت. أسماء القوائم والأوامر مكتوبة بالإنجليزية كما تظهر في البرامج.
 
 ## الجزء الأول — للمستخدمين
@@ -250,9 +252,9 @@ Source code, issues and releases: [github.com/s81/Autodesk--mcp](https://github.
 ### الأمان والتراجع
 
 - **طلبات السماح:** يستأذنك Claude قبل استخدام أي أداة. اقرأ ما سيفعله، ثم اضغط **Allow** للسماح أو **Deny** للرفض. دقّق جيدًا في طلبات الحذف وسكربتات C#.
-- **التراجع:** كل تغيير يقوم به Claude هو خطوة واحدة في سجل البرنامج. اضغط **Ctrl+Z** في Revit أو AutoCAD للتراجع عنه.
+- **التراجع:** كل تغيير يتم بأداة تعديل مخصصة (مثل تعبئة المعاملات أو إنشاء الجدران أو رسم الكائنات) هو خطوة واحدة في سجل البرنامج. اضغط **Ctrl+Z** في Revit أو AutoCAD للتراجع عنه. هذا غير مضمون مع أوامر AutoCAD أو سكربتات C#: فقد تحتاج إلى عدة خطوات تراجع، وبعض الآثار، مثل كتابة ملف، لا يمكن التراجع عنها بهذه الطريقة. احفظ الملف قبل السماح بها.
 - **اعمل على نسخ** أثناء تعلّم الأداة، واحفظ الملف قبل التغييرات الكبيرة.
-- **لا يُنفَّذ شيء وأنت مشغول:** إذا كانت نافذة حوار مفتوحة (Revit) أو أمر قيد التنفيذ (AutoCAD)، ينتظر Claude أو يُبلغك بأن البرنامج مشغول. الطلبات التي تنتظر أكثر من دقيقتين تُلغى ولا تُنفَّذ أبدًا.
+- **لا يُنفَّذ شيء وأنت مشغول:** إذا كانت نافذة حوار مفتوحة (Revit) أو أمر قيد التنفيذ (AutoCAD)، ينتظر Claude أو يُبلغك بأن البرنامج مشغول. الطلبات التي تبقى منتظرة بعد انتهاء مدة الانتظار (دقيقتان افتراضيًا) تُلغى ولا تُنفَّذ أبدًا.
 - **سكربتات C#** تعمل داخل Revit أو AutoCAD بصلاحيات حسابك في Windows. لا تسمح إلا بالسكربتات التي تفهمها أو التي تقرأ البيانات فقط. يستطيع فريق تقنية المعلومات إيقافها (الجزء الثاني).
 - **أنت فقط:** الاتصال يقبل حسابك في Windows على هذا الجهاز فقط، ولا يستمع أي شيء على الشبكة.
 
@@ -288,17 +290,17 @@ Source code, issues and releases: [github.com/s81/Autodesk--mcp](https://github.
 | 2023 | .NET Framework 4.8 | R24.2 | .NET Framework 4.8 |
 | 2022 | .NET Framework 4.8 | R24.1 | .NET Framework 4.8 |
 
-التنزيل من [أحدث إصدار](https://github.com/s81/Autodesk--mcp/releases/latest): **AutodeskMcp-v0.3.1.mcpb** (إضافة Claude Desktop، الأسهل) أو **AutodeskMcp-All-v0.3.1.zip** (سكربت التثبيت). الـ Checksums موجودة في `SHA256SUMS.txt`.
+التنزيل من [أحدث إصدار](https://github.com/s81/Autodesk--mcp/releases/latest): **`AutodeskMcp-v<version>.mcpb`** (إضافة Claude Desktop، الأسهل) أو **`AutodeskMcp-All-v<version>.zip`** (سكربت التثبيت). الـ Checksums موجودة في `SHA256SUMS.txt`.
 
 ### التثبيت والربط بـ Claude والتحديث والإزالة
 
 **الأسهل: إضافة Claude Desktop بصيغة .mcpb.** تثبّت خادم MCP والإضافات في خطوة واحدة، دون zip أو PowerShell أو تعديل ملف الإعداد.
 
 1. أغلق Revit وAutoCAD.
-2. نزّل **AutodeskMcp-v0.3.1.mcpb**.
+2. نزّل **`AutodeskMcp-v<version>.mcpb`**.
 3. في Claude Desktop افتح **Settings ← Desktop app ← Manage** (بجانب Extensions؛ أو **Settings ← Extensions** في الإصدارات الأقدم) ← **Advanced settings** ← **Install Extension…**، واختر الملف واتبع الخطوات. الإضافة غير موقّعة رقميًا بعد، لذا قد يظهر تحذير.
-4. في إعدادات الإضافة اختر السماح بالتعديلات وبسكربتات C# ومدة الانتظار. تُكتب هذه القيم في `config.json` (أدناه).
-5. شغّل Revit/AutoCAD. في كل مرة يشغّل فيها Claude الإضافة، تنسخ الإضافات لكل سنة مثبّتة في `C:\Program Files\Autodesk`، وتنسخ الملفات المتغيرة فقط. اطلب من Claude *"List my running Autodesk instances."*: يُظهر `addinSetup` ما تم تثبيته وأي `problems` (مثل ملف DLL مستخدم لأن Revit كان مفتوحًا: أغلقه وأعد تشغيل Claude).
+4. في إعدادات الإضافة اختر تثبيت إضافات Revit/AutoCAD (**Install Revit/AutoCAD add-ins**، مفعّل افتراضيًا؛ أوقفه فقط إذا كان فريق تقنية المعلومات يثبّتها بطريقة أخرى)، والسماح بالتعديلات وبسكربتات C#، ومدة الانتظار. تُكتب القيم الثلاث الأخيرة في `config.json` (أدناه).
+5. شغّل Revit/AutoCAD. ما دام خيار **Install Revit/AutoCAD add-ins** مفعّلًا، ففي كل مرة يشغّل فيها Claude الإضافة، تنسخ الإضافات لكل سنة مثبّتة في `C:\Program Files\Autodesk`، وتنسخ الملفات المتغيرة فقط. اطلب من Claude *"List my running Autodesk instances."*: يُظهر `addinSetup` ما تم تثبيته وأي `problems` (مثل ملف DLL مستخدم لأن Revit كان مفتوحًا: أغلقه وأعد تشغيل Claude).
 
 للتحديث، ثبّت ملف .mcpb الجديد بالطريقة نفسها. إزالة الإضافة من Claude لا تزيل إضافات Revit/AutoCAD؛ استخدم `install.ps1 -Uninstall` من ملف zip لذلك. استخدم طريقة واحدة فقط على كل جهاز: الإضافة أو سكربت التثبيت أدناه.
 
@@ -378,6 +380,6 @@ powershell -ExecutionPolicy Bypass -File scripts\install.ps1 -Uninstall
 | البرامج المفتوحة | `%LOCALAPPDATA%\AutodeskMcp\instances\` (ملف لكل Revit/AutoCAD مفتوح) |
 | السجلات | `%LOCALAPPDATA%\AutodeskMcp\logs\` |
 
-الشيفرة المصدرية والإصدارات: [github.com/s81/Autodesk--mcp](https://github.com/s81/Autodesk--mcp).
+الشيفرة المصدرية والمشكلات والإصدارات: [github.com/s81/Autodesk--mcp](https://github.com/s81/Autodesk--mcp).
 
 </div>
