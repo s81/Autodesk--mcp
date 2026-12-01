@@ -104,9 +104,11 @@ internal static class AcadCommands
     private static IEnumerable<string> LayoutNames(Database db, Transaction tr)
     {
         var layouts = (DBDictionary)tr.GetObject(db.LayoutDictionaryId, OpenMode.ForRead);
-        return layouts.Cast<DBDictionaryEntry>()
-            .Select(e => (Layout)tr.GetObject(e.Value, OpenMode.ForRead))
-            .OrderBy(l => l.TabOrder)
+        var found = new List<Layout>();
+        // Use a typed foreach: DBDictionary's non-generic enumerator yields DictionaryEntry, so Cast<DBDictionaryEntry>() throws.
+        foreach (DBDictionaryEntry entry in layouts)
+            found.Add((Layout)tr.GetObject(entry.Value, OpenMode.ForRead));
+        return found.OrderBy(l => l.TabOrder)
             .Select(l => l.LayoutName)
             .ToList();
     }
