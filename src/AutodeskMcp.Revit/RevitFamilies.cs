@@ -65,13 +65,10 @@ internal static class RevitFamilies
             return (JsonNode?)o;
         }).ToArray();
 
-        return new JsonObject
-        {
-            ["total"] = all.Count,
-            ["offset"] = offset,
-            ["returned"] = page.Length,
-            ["families"] = new JsonArray(page),
-        };
+        var result = new JsonObject();
+        Paging.Describe(result, all.Count, offset, page.Length);
+        result["families"] = new JsonArray(page);
+        return result;
     }
 
     public static JsonNode Audit(Document doc, JsonObject p)
@@ -177,20 +174,15 @@ internal static class RevitFamilies
 
     public static JsonNode ListFiles(IReadOnlyList<string> folders, JsonObject p)
     {
-        int limit = Compat.Clamp(p.Int("limit", 200), 1, 5000);
-        var files = FamilyFiles.Find(folders, p.Str("nameContains"));
-        return new JsonObject
+        var result = Paging.Page(p, "files", FamilyFiles.Find(folders, p.Str("nameContains")), e => (JsonNode?)new JsonObject
         {
-            ["folders"] = new JsonArray(folders.Select(f => (JsonNode?)new JsonObject { ["path"] = f, ["exists"] = Directory.Exists(f) }).ToArray()),
-            ["total"] = files.Count,
-            ["files"] = new JsonArray(files.Take(limit).Select(e => (JsonNode?)new JsonObject
-            {
-                ["folder"] = e.Folder,
-                ["file"] = e.File,
-                ["bytes"] = e.Bytes,
-                ["modified"] = e.Modified.ToString("yyyy-MM-dd"),
-            }).ToArray()),
-        };
+            ["folder"] = e.Folder,
+            ["file"] = e.File,
+            ["bytes"] = e.Bytes,
+            ["modified"] = e.Modified.ToString("yyyy-MM-dd"),
+        }, 200);
+        result["folders"] = new JsonArray(folders.Select(f => (JsonNode?)new JsonObject { ["path"] = f, ["exists"] = Directory.Exists(f) }).ToArray());
+        return result;
     }
 
     public static JsonNode Load(Document doc, IReadOnlyList<string> folders, JsonObject p)

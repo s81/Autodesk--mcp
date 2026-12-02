@@ -28,12 +28,16 @@
         "AUTODESK_MCP_ALLOW_CODE_EXECUTION": "${user_config.allow_code_execution}",
         "AUTODESK_MCP_TIMEOUT_SECONDS": "${user_config.main_thread_timeout_seconds}",
         "AUTODESK_MCP_EXPORT_FOLDER": "${user_config.export_folder}",
-        "AUTODESK_MCP_FAMILY_FOLDERS": "${user_config.family_folders}"
+        "AUTODESK_MCP_FAMILY_FOLDERS": "${user_config.family_folders}",
+        "AUTODESK_MCP_TOOLSETS": "${user_config.toolsets}",
+        "AUTODESK_MCP_MAX_RESPONSE_CHARS": "${user_config.max_response_chars}"
       }
     }
   },
   "tools": [
     { "name": "list_autodesk_instances", "description": "List running Revit and AutoCAD sessions that have the add-in loaded" },
+    { "name": "list_toolsets", "description": "List groups of tools and which are enabled" },
+    { "name": "enable_toolsets", "description": "Offer more groups of tools in this session" },
     { "name": "revit_get_session_info", "description": "Revit version, open documents, active view, units and selection count" },
     { "name": "revit_list_elements", "description": "Find elements in the active Revit document with combinable filters" },
     { "name": "revit_get_elements", "description": "Read Revit elements and their parameters by ID" },
@@ -123,6 +127,21 @@
       "title": "Export folder",
       "description": "The only folder the PDF, DWG, IFC and schedule exports write to. Leave empty for \"AutodeskMcp Exports\" in Documents. Restart Revit/AutoCAD after changing this.",
       "required": false
+    },
+    "toolsets": {
+      "type": "string",
+      "title": "Toolsets",
+      "description": "Which tools Claude is offered, separated by commas: all, revit, autocad, revit-core, revit-model, revit-docs, revit-families, autocad-core, autocad-annotation, export, scripts. Fewer tools use less of Claude's context. This is not a security setting.",
+      "default": "all",
+      "required": false
+    },
+    "max_response_chars": {
+      "type": "number",
+      "title": "Maximum reply size (characters)",
+      "description": "Longer tool replies are shortened and say so.",
+      "default": 60000,
+      "min": 4000,
+      "max": 400000
     },
     "family_folders": {
       "type": "string",

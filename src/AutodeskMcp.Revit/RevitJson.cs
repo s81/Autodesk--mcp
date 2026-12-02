@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 #if NETFRAMEWORK
 using AutodeskMcp.Bridge.Json;
@@ -134,9 +135,12 @@ internal static class RevitJson
         return o;
     }
 
-    public static JsonArray Parameters(Element e) => new(
+    /// <param name="wanted">When not empty, only parameters with these names (or BuiltInParameter names).</param>
+    public static JsonArray Parameters(Element e, ICollection<string>? wanted = null) => new(
         e.Parameters.Cast<Parameter>()
             .Where(p => p.Definition is not null)
+            .Where(p => wanted is null || wanted.Count == 0 || wanted.Contains(p.Definition.Name) ||
+                        (p.Definition is InternalDefinition d && wanted.Contains(d.BuiltInParameter.ToString())))
             .OrderBy(p => p.Definition.Name, StringComparer.OrdinalIgnoreCase)
             .Select(p => (JsonNode?)ParameterJson(p))
             .ToArray());

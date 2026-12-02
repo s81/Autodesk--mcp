@@ -10,8 +10,8 @@ Follow `autodesk-safe-edit`. Run `autodesk-session-check` first. Scan first, cha
 ## Scan (read-only)
 1. `autocad_get_session_info`: units, layouts, extents. Extents far from the origin or huge usually mean stray entities.
 2. `autocad_list_layers`: find layers that are off, frozen or locked (these hide problems), and empty layers (count entities per layer with `autocad_list_entities` and `layer`).
-3. `autocad_list_blocks`: blocks with zero references are unused. Skip `*` anonymous blocks and xref entries.
-4. `autocad_list_entities` in model space (page with `offset`): entities on layer `0`; entities far outside the main extents; zero-length lines; empty text.
+3. `autocad_list_blocks`: follow `nextOffset`; blocks with zero references are unused. Skip `*` anonymous blocks and xref entries.
+4. `autocad_list_entities` in model space (follow `nextOffset`): entities on layer `0`; entities far outside the main extents; zero-length lines; empty text.
 
 ## Report
 A table: issue, count, examples (handle or name, up to 10), proposed action. Separate **safe** (unused blocks, empty layers) from **judgment calls** (entities on layer 0, far-away entities, which may be intentional).

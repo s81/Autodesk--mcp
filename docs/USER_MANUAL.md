@@ -211,6 +211,13 @@ With the Claude Desktop extension, change `allowModifications`, `allowCodeExecut
 
 For most users, a safe start is `allowCodeExecution: false`; turn it on for people who need scripts.
 
+Two more settings (after 0.4.0) belong to the server, not to `config.json`. Set them in the extension's settings, or as environment variables of the server, and restart Claude:
+
+| Setting | Default | Effect when changed |
+| --- | --- | --- |
+| Toolsets (`AUTODESK_MCP_TOOLSETS`) | `all` | Offers Claude only some groups of tools, to save context. Comma separated: `revit`, `autocad`, `revit-core`, `revit-model`, `revit-docs`, `revit-families`, `autocad-core`, `autocad-annotation`, `export`, `scripts`. Claude can add a group during a conversation, so this is **not** a security setting |
+| Maximum reply size (`AUTODESK_MCP_MAX_RESPONSE_CHARS`) | 60000 characters | Longer replies are shortened and say so; Claude then reads the rest in pages |
+
 Security:
 
 - The connection is a local named pipe that accepts only the current Windows user, and each request carries a random 256-bit token stored in the user's profile. Nothing listens on the network.
@@ -440,6 +447,13 @@ powershell -ExecutionPolicy Bypass -File scripts\install.ps1 -Uninstall
 | `mainThreadTimeoutSeconds` | 120 | مدة انتظار الطلب لبرنامج مشغول قبل إلغائه (لا يُنفَّذ متأخرًا أبدًا) |
 
 بداية آمنة لمعظم المستخدمين هي `allowCodeExecution: false`؛ فعّلها لمن يحتاج السكربتات.
+
+هناك إعدادان آخران (بعد 0.4.0) يخصّان الخادم لا ملف `config.json`. اضبطهما في إعدادات الإضافة (extension) أو كمتغيرات بيئة للخادم، ثم أعد تشغيل Claude:
+
+| الإعداد | الافتراضي | الأثر عند التغيير |
+| --- | --- | --- |
+| مجموعات الأدوات (`AUTODESK_MCP_TOOLSETS`) | `all` | يعرض على Claude بعض مجموعات الأدوات فقط لتوفير سياق المحادثة. القيم مفصولة بفواصل: `revit`، `autocad`، `revit-core`، `revit-model`، `revit-docs`، `revit-families`، `autocad-core`، `autocad-annotation`، `export`، `scripts`. يستطيع Claude إضافة مجموعة أثناء المحادثة، لذلك هذا **ليس** إعدادًا أمنيًا |
+| الحد الأقصى لحجم الرد (`AUTODESK_MCP_MAX_RESPONSE_CHARS`) | 60000 حرف | تُختصر الردود الأطول ويُذكر ذلك فيها، ثم يقرأ Claude الباقي على صفحات |
 
 الأمان:
 

@@ -22,7 +22,7 @@ internal static class AcadCommands
     public static IEnumerable<BridgeCommand> Create(BridgeConfig config) => new[]
     {
         new BridgeCommand("session_info", _ => SessionInfo()),
-        new BridgeCommand("list_layers", _ => ListLayers()),
+        new BridgeCommand("list_layers", ListLayers),
         new BridgeCommand("list_entities", ListEntities),
         new BridgeCommand("get_entities", GetEntities),
         new BridgeCommand("list_blocks", ListBlocks),
@@ -171,15 +171,20 @@ internal static class AcadCommands
         return info;
     }
 
-    private static JsonNode ListLayers() => Read((db, tr) =>
+    private static JsonNode ListLayers(JsonObject p) => Read((db, tr) =>
     {
         var table = (LayerTable)tr.GetObject(db.LayerTableId, OpenMode.ForRead);
-        var result = new JsonArray();
+        var matched = new List<LayerTableRecord>();
         foreach (ObjectId id in table)
         {
-            var layer = (LayerTableRecord)tr.GetObject(id, OpenMode.ForRead);
+            var record = (LayerTableRecord)tr.GetObject(id, OpenMode.ForRead);
+            if (p.Str("nameContains") is not { Length: > 0 } fragment || Compat.ContainsIgnoreCase(record.Name, fragment))
+                matched.Add(record);
+        }
+        return (JsonNode)Paging.Page(p, "layers", matched, layer =>
+        {
             var linetype = tr.GetObject(layer.LinetypeObjectId, OpenMode.ForRead) as LinetypeTableRecord;
-            result.Add(new JsonObject
+            return (JsonNode?)new JsonObject
             {
                 ["name"] = layer.Name,
                 ["colorIndex"] = layer.Color.ColorIndex,
@@ -190,17 +195,16 @@ internal static class AcadCommands
                 ["isFrozen"] = layer.IsFrozen,
                 ["isLocked"] = layer.IsLocked,
                 ["isPlottable"] = layer.IsPlottable,
-                ["isCurrent"] = id == db.Clayer,
+                ["isCurrent"] = layer.ObjectId == db.Clayer,
                 ["isXref"] = layer.IsDependent,
                 ["description"] = layer.Description,
-            });
-        }
-        return (JsonNode)result;
+            };
+        }, 200);
     });
 
     private static JsonNode ListEntities(JsonObject p)
     {
-        int limit = Compat.Clamp(p.Int("limit", 500), 1, 10000);
+        int limit = Compat.Clamp(p.Int("limit", 200), 1, 10000);
         int offset = Math.Max(0, p.Int("offset", 0));
         var types = new HashSet<string>(p.Strings("types"), StringComparer.OrdinalIgnoreCase);
         string? layer = p.Str("layer");
@@ -219,14 +223,10 @@ internal static class AcadCommands
                 if (matched <= offset || items.Count >= limit) continue;
                 items.Add(AcadJson.Summary(e, tr));
             }
-            return (JsonNode)new JsonObject
-            {
-                ["space"] = space.Name,
-                ["total"] = matched,
-                ["offset"] = offset,
-                ["returned"] = items.Count,
-                ["entities"] = items,
-            };
+            var result = new JsonObject { ["space"] = space.Name };
+            Paging.Describe(result, matched, offset, items.Count);
+            result["entities"] = items;
+            return (JsonNode)result;
         });
     }
 
@@ -234,13 +234,14 @@ internal static class AcadCommands
     {
         var handles = p.Strings("handles");
         if (handles.Count == 0) throw new BridgeException("Pass at least one handle.");
+        int maxVertices = Compat.Clamp(p.Int("maxVertices", 1000), 1, 100000);
         return Read((db, tr) => (JsonNode)Arr(handles.Select(h =>
         {
             try
             {
                 var obj = tr.GetObject(ParseHandle(db, h), OpenMode.ForRead);
                 return obj is Entity e
-                    ? (JsonNode?)AcadJson.Summary(e, tr, details: true)
+                    ? (JsonNode?)AcadJson.Summary(e, tr, details: true, maxVertices)
                     : new JsonObject { ["handle"] = h, ["className"] = obj.GetType().Name, ["note"] = "not an entity" };
             }
             catch (BridgeException ex)
@@ -256,12 +257,16 @@ internal static class AcadCommands
         return Read((db, tr) =>
         {
             var table = (BlockTable)tr.GetObject(db.BlockTableId, OpenMode.ForRead);
-            var result = new JsonArray();
+            var matched = new List<BlockTableRecord>();
             foreach (ObjectId id in table)
             {
-                var btr = (BlockTableRecord)tr.GetObject(id, OpenMode.ForRead);
-                if (btr.IsLayout || (btr.IsAnonymous && !includeAnonymous)) continue;
-
+                var record = (BlockTableRecord)tr.GetObject(id, OpenMode.ForRead);
+                if (record.IsLayout || (record.IsAnonymous && !includeAnonymous)) continue;
+                if (p.Str("nameContains") is not { Length: > 0 } fragment || Compat.ContainsIgnoreCase(record.Name, fragment))
+                    matched.Add(record);
+            }
+            return (JsonNode)Paging.Page(p, "blocks", matched, btr =>
+            {
                 var tags = new JsonArray();
                 if (btr.HasAttributeDefinitions)
                 {
@@ -270,7 +275,7 @@ internal static class AcadCommands
                             tags.Add(ad.Tag);
                 }
 
-                result.Add(new JsonObject
+                return (JsonNode?)new JsonObject
                 {
                     ["name"] = btr.Name,
                     ["isDynamic"] = btr.IsDynamicBlock,
@@ -280,9 +285,8 @@ internal static class AcadCommands
                     ["attributeTags"] = tags,
                     ["referenceCount"] = btr.GetBlockReferenceIds(true, false).Count,
                     ["description"] = btr.Comments,
-                });
-            }
-            return (JsonNode)result;
+                };
+            }, 200);
         });
     }
 

@@ -10,12 +10,12 @@ Use only read tools: `revit_get_session_info`, `revit_list_levels`, `revit_list_
 ## Steps
 1. **Scope.** Ask only if unclear: whole model or specific categories (default: Walls, Doors, Windows, Rooms, Floors, Generic Models) and which parameters matter (default: Mark, Comments, Fire Rating, Level).
 2. **Overview.** Levels (count, names, elevations; flag duplicate elevations or default names like "Level 1" if the project uses a naming scheme), views and sheets (unplaced views, meaning no `placedOn` in `revit_list_views`; sheets without a number or title).
-3. **Per category.** `revit_list_elements` with `category`, paging with `limit`/`offset` until done. Count instances per type. Flag:
+3. **Per category.** `revit_list_elements` with `category`, following `nextOffset` until it is null. Count instances per type. Flag:
    - Elements with no level, or on an unexpected level
    - Types with zero instances (when `typesOnly` is compared to placed counts)
    - Default or placeholder type names ("Generic", "Default", "Type 1")
    - Unplaced rooms (category Rooms): they have no `location` and no level in the listing, so confirm with `revit_get_elements` (Area is 0 or "Not Placed") before reporting
-4. **Parameters.** For the elements in scope, `revit_get_elements` in batches of ~100 ids. Flag empty required parameters and duplicate Mark values. Keep the list of ids per finding.
+4. **Parameters.** For the elements in scope, `revit_get_elements` in batches of ~100 ids, naming only the `parameterNames` you check. Flag empty required parameters and duplicate Mark values. Keep the list of ids per finding.
 5. **Schedules.** If the user names a schedule, read it with `revit_get_schedule_data` and flag blank cells, zero or negative quantities, and rows that disagree with the element counts.
 6. **Families.** `revit_audit_families` for types and families without instances, in-place families and likely copies. Call them "without instances", not "unused": only entries with `revitSaysUnused` (Revit 2024+) have Revit's verdict, and categories in `usageNotCounted` were not judged.
 7. **Links.** `revit_list_links`: flag links that are not loaded, unpinned instances, mirrored or unexpectedly rotated instances, and absolute paths where the team uses relative ones. Reloading changes the session and cannot be undone: leave it to `autodesk-safe-edit`.

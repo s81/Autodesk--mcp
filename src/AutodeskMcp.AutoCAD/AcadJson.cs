@@ -39,7 +39,7 @@ internal static class AcadJson
     public static JsonArray P(Point3d p) => new(R(p.X), R(p.Y), R(p.Z));
 
     /// <param name="tr">Optional open transaction, used to resolve block names and attributes.</param>
-    public static JsonObject Summary(Entity e, Transaction? tr, bool details = false)
+    public static JsonObject Summary(Entity e, Transaction? tr, bool details = false, int? maxVertices = null)
     {
         var o = new JsonObject
         {
@@ -70,7 +70,7 @@ internal static class AcadJson
                 o["length"] = R(a.Length);
                 break;
             case Polyline pl:
-                int max = details ? 5000 : 200;
+                int max = maxVertices ?? (details ? 1000 : 200);
                 var vertices = new JsonArray();
                 for (int i = 0; i < pl.NumberOfVertices && i < max; i++)
                 {
@@ -81,6 +81,7 @@ internal static class AcadJson
                 o["vertexCount"] = pl.NumberOfVertices;
                 o["vertices"] = vertices;
                 o["verticesNote"] = "[x, y] or [x, y, bulge]";
+                if (pl.NumberOfVertices > max) o["verticesTruncated"] = true;
                 o["closed"] = pl.Closed;
                 o["elevation"] = R(pl.Elevation);
                 o["length"] = R(pl.Length);

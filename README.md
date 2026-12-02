@@ -54,6 +54,7 @@ add about seven DLLs that can clash with other add-ins loaded in the same Revit/
 | Tool | Description |
 |---|---|
 | `list_autodesk_instances` | Running Revit/AutoCAD sessions with the add-in, plus their policy flags |
+| `list_toolsets` / `enable_toolsets` | The groups of tools, and adding more of them during a session |
 | **Revit** | |
 | `revit_get_session_info` | Version, open documents, active view, project length unit, selection count |
 | `revit_list_elements` | Filter by category (`OST_Walls` or the UI name), class, view, type/instance, name; paged |
@@ -108,6 +109,40 @@ waits up to 30 minutes for one.
 **Family loading** (also after 0.4.0) reads only from `familyFolders` in `config.json`, full paths separated by
 `;` (default `Documents\AutodeskMcp Families` plus Revit's library paths). The caller passes a `.rfa` name
 relative to one of them, never an absolute path.
+
+### Paging and reply size (after 0.4.0)
+
+List tools return `total`, `offset`, `returned` and `nextOffset` (`null` at the end) and take `limit` and `offset`.
+`revit_list_views`, `autocad_list_layers` and `autocad_list_blocks` now return that object instead of a bare list.
+`revit_get_elements` takes `parameterNames`, and `autocad_get_entities` takes `maxVertices`.
+
+Replies are compact JSON, at most 60,000 characters (`AUTODESK_MCP_MAX_RESPONSE_CHARS`, minimum 4,000). A longer
+reply has its largest lists shortened and carries a `truncated` note; it is never turned into an error, so an
+applied change is not retried.
+
+### Toolsets (after 0.4.0)
+
+Every tool description Claude is offered uses context. Set `AUTODESK_MCP_TOOLSETS` (extension setting
+**Toolsets**) to offer only some, separated by commas. The default is `all`.
+
+| Toolset | Tools |
+|---|---|
+| `revit-core` | Session info, list/get/select elements, views, levels, set parameters, delete |
+| `revit-model` | Walls, quantity take-off, schedules |
+| `revit-docs` | Sheets, views, viewports, tags |
+| `revit-families` | Families and linked models |
+| `revit-export` / `revit-script` | Exports / `revit_execute_csharp` |
+| `autocad-core` | Session info, layers, entities, blocks |
+| `autocad-annotation` | Dimensions, multileaders, tables, attributes, explode |
+| `autocad-export` / `autocad-script` | Exports / `autocad_execute_csharp` and `autocad_send_command` |
+
+Shortcuts: `all`, `revit`, `autocad`, `core`, `export`, `scripts`. `list_autodesk_instances`, `list_toolsets`
+and `enable_toolsets` are always offered. In the test run `tools/list` was about 58,000 characters with all
+tools, 36,000 with `revit` and 9,000 with `revit-core`.
+
+`enable_toolsets` adds sets while the server runs and sends `tools/list_changed`; whether the new tools appear
+depends on the client. Toolsets save context; they are **not** a security control. Use `allowModifications` and
+`allowCodeExecution` for that.
 
 ## Build
 

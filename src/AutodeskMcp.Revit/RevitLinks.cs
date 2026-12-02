@@ -129,16 +129,15 @@ internal static class RevitLinks
             return (JsonNode?)o;
         }).ToArray();
 
-        return new JsonObject
+        var result = new JsonObject
         {
             ["linkedDocument"] = linked.Title,
             ["units"] = units,
             ["coordinates"] = "Locations and bounding boxes are in the host model's coordinates. linked...Id values (and element ids in parameters) belong to the linked model: never pass them to other revit_ tools. Parameter raw values are in feet.",
-            ["total"] = all.Count,
-            ["offset"] = offset,
-            ["returned"] = page.Length,
-            ["elements"] = new JsonArray(page),
         };
+        Paging.Describe(result, all.Count, offset, page.Length);
+        result["elements"] = new JsonArray(page);
+        return result;
     }
 
     public static JsonNode Reload(Document doc, JsonObject p)

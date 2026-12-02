@@ -103,6 +103,19 @@ Use a scratch project with tags, a curtain wall (profiles/mullions), an in-place
 | A7 | Explode a non-uniformly scaled block, an xref, a MINSERT | Handled or refused with a clear message | | |
 | A8 | `autocad_get_entities` on a table, a multileader and a dimension | Cells, text/arrows and style reported | | |
 
+## Large models and toolsets (never run in a live program yet)
+
+| # | Check | Expect | Pass | Notes |
+| - | ----- | ------ | ---- | ----- |
+| P1 | "List every wall" on a model with several thousand | Pages by `nextOffset` to the end; counts match a schedule; no client "output too large" error | | |
+| P2 | Views, layers and blocks in a large file, with and without a name filter | Paged object; `total` correct | | |
+| P3 | A long schedule | Rows continue by `offset` with none missing or repeated | | |
+| P4 | Parameters of 100 elements without `parameterNames` | Reply says it was shortened; Claude asks for less instead of guessing | | |
+| P5 | "Read only the Mark and Comments of these doors" (also in non-English Revit) | Uses `parameterNames`; only those returned | | |
+| T1 | Set Toolsets to `revit-core`, restart; check the tool list in Claude Desktop and Claude Code | Only core Revit tools and the three common ones | | |
+| T2 | Then ask for a sheet to be created | Claude calls `enable_toolsets`; note per client whether the new tools appear without a restart | | |
+| T3 | Leave the setting empty, and set a misspelled name | All tools; warning in the server log | | |
+
 ## Safety / behavior checks
 - [ ] Any write: Claude previews and asks before applying (autodesk-safe-edit).
 - [ ] After each write, Ctrl+Z in Revit reverses the whole batch in one step.
