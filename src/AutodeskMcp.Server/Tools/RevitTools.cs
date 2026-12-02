@@ -311,7 +311,7 @@ public sealed class RevitTools(HostGateway gateway, ScriptCompiler compiler)
 
     [McpServerTool(Name = "revit_list_linked_elements", ReadOnly = true, Idempotent = true, OpenWorld = false)]
     [Description("Elements of a loaded linked model, by category or class, with locations and bounding boxes in the host " +
-                 "model's coordinates; paged. Linked models cannot be edited.")]
+                 "model's coordinates; paged. Linked models cannot be edited, and the returned linked...Id values must not be passed to other revit_ tools.")]
     public Task<string> ListLinkedElements(
         [Description("Link instance id (instanceId under revit_list_links).")] long linkInstanceId,
         [Description("Category, e.g. 'OST_Walls'. This or className is required.")] string? category = null,

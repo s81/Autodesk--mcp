@@ -163,7 +163,15 @@ internal static class RevitFamilies
 #if REVIT2022 || REVIT2023
         return null;
 #else
-        return new HashSet<long>(doc.GetUnusedElements(new HashSet<ElementId>()).Select(id => id.IdValue()));
+        try
+        {
+            // An empty category set asks about every category.
+            return new HashSet<long>(doc.GetUnusedElements(new HashSet<ElementId>()).Select(id => id.IdValue()));
+        }
+        catch (Autodesk.Revit.Exceptions.ApplicationException)
+        {
+            return null; // the audit still reports its own counts
+        }
 #endif
     }
 

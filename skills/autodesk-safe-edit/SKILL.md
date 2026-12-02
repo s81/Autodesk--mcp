@@ -31,5 +31,6 @@ Follow this order for every change. Reading is free; writing needs a plan.
 
 ## Never
 - Delete or overwrite without a preview and a yes.
+- Pass an id from `revit_list_linked_elements` to any other Revit tool: it names a different element in the host model.
 - Retry a failed write blindly. Re-read state first; part of it may have applied (except all-or-nothing tools).
 - Work on a document the user did not name when several are open.

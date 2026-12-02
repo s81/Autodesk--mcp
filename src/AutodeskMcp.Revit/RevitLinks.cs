@@ -107,6 +107,10 @@ internal static class RevitLinks
         {
             var o = RevitJson.Summary(e);
             o.Remove("location"); // Summary gives the link's own coordinates in feet
+            // These ids mean other elements in the host, so they must not look like ids the host tools accept.
+            Rename(o, "id", "linkedElementId");
+            Rename(o, "typeId", "linkedTypeId");
+            Rename(o, "levelId", "linkedLevelId");
             switch (e.Location)
             {
                 case LocationPoint point:
@@ -129,7 +133,7 @@ internal static class RevitLinks
         {
             ["linkedDocument"] = linked.Title,
             ["units"] = units,
-            ["coordinates"] = "Locations and bounding boxes are in the host model's coordinates. Ids belong to the linked model; parameter raw values are in feet.",
+            ["coordinates"] = "Locations and bounding boxes are in the host model's coordinates. linked...Id values (and element ids in parameters) belong to the linked model: never pass them to other revit_ tools. Parameter raw values are in feet.",
             ["total"] = all.Count,
             ["offset"] = offset,
             ["returned"] = page.Length,
@@ -169,6 +173,14 @@ internal static class RevitLinks
             results.Add(o);
         }
         return results;
+    }
+
+    private static void Rename(JsonObject o, string from, string to)
+    {
+        if (o[from] is not { } value) return;
+        var copy = value.DeepClone();
+        o.Remove(from);
+        o[to] = copy;
     }
 
     private static JsonArray Point(XYZ p, ForgeTypeId unit) => new(
