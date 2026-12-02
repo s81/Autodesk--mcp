@@ -1,0 +1,24 @@
+---
+name: revit-model-audit
+description: Read-only quality audit of the open Revit model using the Autodesk MCP. Use when asked to check, audit, QA or review a Revit model, find missing parameters, unnamed or unplaced elements, duplicate marks, or summarize model contents. Changes nothing.
+---
+
+# Revit model audit (read-only)
+
+Use only read tools: `revit_get_session_info`, `revit_list_levels`, `revit_list_views`, `revit_list_elements`, `revit_get_elements`, `revit_get_schedule_data`. Do not change the model. Run `autodesk-session-check` first.
+
+## Steps
+1. **Scope.** Ask only if unclear: whole model or specific categories (default: Walls, Doors, Windows, Rooms, Floors, Generic Models) and which parameters matter (default: Mark, Comments, Fire Rating, Level).
+2. **Overview.** Levels (count, names, elevations; flag duplicate elevations or default names like "Level 1" if the project uses a naming scheme), views and sheets (unplaced views, sheets without a number or title).
+3. **Per category.** `revit_list_elements` with `category`, paging with `limit`/`offset` until done. Count instances per type. Flag:
+   - Elements with no level, or on an unexpected level
+   - Types with zero instances (when `typesOnly` is compared to placed counts)
+   - Default or placeholder type names ("Generic", "Default", "Type 1")
+4. **Parameters.** For the elements in scope, `revit_get_elements` in batches of ~100 ids. Flag empty required parameters and duplicate Mark values. Keep the list of ids per finding.
+5. **Schedules.** If the user names a schedule, read it with `revit_get_schedule_data` and flag blank cells, zero or negative quantities, and rows that disagree with the element counts.
+
+## Report
+- A short table: check, count, severity (error / warning / info).
+- For each finding: up to 10 example ids, then "+N more". Offer `revit_set_selection` to select a finding's ids in Revit so the user can see them.
+- State what was not checked (paged limits, categories skipped).
+- End with suggested fixes. Do not apply them. If the user wants fixes, switch to `autodesk-safe-edit`.

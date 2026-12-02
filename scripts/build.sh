@@ -99,10 +99,15 @@ mcpb_entries = [
     (os.path.join(art, "server"), "server"),
     (os.path.join(art, "autocad", "AutodeskMcp.bundle"), "addins/autocad/AutodeskMcp.bundle"),
     (os.path.join(root, "LICENSE"), "LICENSE"),
+    # Ready-made Claude skills. Claude Desktop does not load skills from an extension; they travel with it
+    # so they can be installed from here (see README, "Skills").
+    (os.path.join(root, "skills"), "skills"),
 ]
 for y in years:
     mcpb_entries.append((os.path.join(art, "revit", y), f"addins/revit/{y}"))
 make(f"AutodeskMcp-v{version}.mcpb", mcpb_entries)
+# The same skills on their own: one folder per skill, each with a SKILL.md.
+make(f"AutodeskMcp-Skills-v{version}.zip", [(os.path.join(root, "skills"), "skills")])
 # Everything + installer, laid out so scripts/install.ps1 runs straight from the extracted folder.
 make(f"AutodeskMcp-All-v{version}.zip", [
     (art, "artifacts"),
