@@ -305,7 +305,8 @@ public sealed class AutoCADTools(HostGateway gateway, ScriptCompiler compiler)
     [McpServerTool(Name = "autocad_send_command", ReadOnly = false, Destructive = true, Idempotent = false, OpenWorld = false)]
     [Description("Queues a command-line string in the active drawing exactly as if typed (e.g. '_.ZOOM _E ', '_.REGEN '). " +
                  "It runs asynchronously after this tool returns, so no result is reported; inspect the drawing afterwards. " +
-                 "End with a space or \\n to press Enter. Use English underscore-prefixed command names for language independence.")]
+                 "End with a space or \\n to press Enter. Use English underscore-prefixed command names for language independence. " +
+                 "Refused when code execution is disabled.")]
     public Task<string> SendCommand(
         [Description("Command string.")] string command,
         [Description(InstanceDesc)] string? instanceId = null,

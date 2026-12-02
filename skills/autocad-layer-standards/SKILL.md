@@ -20,7 +20,7 @@ Run `autodesk-session-check` first.
 5. **Fix only after a yes**, following `autodesk-safe-edit`:
    - Create or restyle: `autocad_create_layer` (updates only the properties you pass; the linetype must already be loaded).
    - Move entities: `autocad_modify_entities` with `handles` and `layer` (the target layer must exist, so create it first).
-   - Renaming and purging have no dedicated tool. Say so, and offer `autocad_send_command` (`-RENAME`, `-PURGE`) only with the user's approval and a warning that it may take several undo steps.
+   - Renaming and purging have no dedicated tool. Say so, and offer `autocad_send_command` (`-RENAME`, `-PURGE`) only with the user's approval and a warning that it may take several undo steps. Check `allowCodeExecution` in `list_autodesk_instances` first: if it is false the command is refused, so ask the user to run it themselves in AutoCAD.
 6. **Verify.** Re-list layers and counts, and report before/after.
 
 ## Notes

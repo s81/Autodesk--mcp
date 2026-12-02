@@ -178,12 +178,13 @@ public sealed class ToolsetTests
                               $"revit {(await revit.Tools()).Chars} chars; revit-core {offered.Names.Count} tools {offered.Chars} chars");
     }
 
-    private sealed class Server : IDisposable
+    internal sealed class Server : IDisposable
     {
         private readonly Process _process;
         private int _id;
         public JsonObject Capabilities { get; private set; } = new();
         public bool SawListChanged { get; private set; }
+        private Task<string> _errors = Task.FromResult("");
 
         private Server(Process process) => _process = process;
 
@@ -196,8 +197,7 @@ public sealed class ToolsetTests
             psi.Environment["AUTODESK_MCP_HOME"] = TestEnvironment.Home;
             psi.Environment[ToolsetManager.SettingVar] = toolsets ?? "";
             var process = Process.Start(psi)!;
-            _ = process.StandardError.ReadToEndAsync();
-            var server = new Server(process);
+            var server = new Server(process) { _errors = process.StandardError.ReadToEndAsync() };
             var init = await server.Rpc("initialize", new JsonObject
             {
                 ["protocolVersion"] = "2025-06-18",
@@ -234,6 +234,15 @@ public sealed class ToolsetTests
             var list = (await Rpc("tools/list"))["result"]!;
             return (list["tools"]!.AsArray().Select(t => t!["name"]!.GetValue<string>()).ToHashSet(), list.ToJsonString().Length);
         }
+
+        /// <summary>Stops the server and returns everything it logged.</summary>
+        public Task<string> StopAndReadLog()
+        {
+            _process.Kill(true);
+            return _errors;
+        }
+
+        public async Task<JsonArray> ToolList() => (await Rpc("tools/list"))["result"]!["tools"]!.AsArray();
 
         public async Task<string> Call(string tool, JsonObject arguments)
         {

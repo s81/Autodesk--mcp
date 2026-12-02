@@ -110,7 +110,7 @@ The full list, with what each skill does and a glossary of terms, is in the [ski
 | "busy" or a timeout | A dialog is open or a command is running | Close the dialog or press **Esc**, then ask again |
 | "… modifications are disabled" | IT turned off changes on this PC | Read-only use only; ask IT if you need changes |
 | Claude says a tool's output is too large | The reply is bigger than the Claude app accepts | Ask for less, or have IT lower the maximum reply size (Part 2) |
-| "Code execution is disabled" | IT turned off C# scripts | Ask for the result without C#, or ask IT |
+| "Code execution is disabled" | IT turned off C# scripts and AutoCAD command-line input | Ask for the result without them, type the AutoCAD command yourself, or ask IT |
 | Wrong element changed | The request was ambiguous | Press **Ctrl+Z**, then repeat with the element ID or handle |
 | addinSetup lists "problems" (extension only) | Revit/AutoCAD was open, so its add-in file was in use | Close Revit/AutoCAD, quit and reopen Claude, then start Revit/AutoCAD |
 
@@ -207,10 +207,10 @@ With the Claude Desktop extension, change `allowModifications`, `allowCodeExecut
 | `exportFolder` (after 0.4.0) | empty: `Documents\AutodeskMcp Exports` | A full path (local or network share): the only folder exports write to. Exports also work when changes are disabled |
 | `enabled` | true | false: the add-in does not accept connections at all |
 | `allowModifications` | true | false: read-only; every tool that changes a model or drawing is refused |
-| `allowCodeExecution` | true | false: C# scripts are refused |
+| `allowCodeExecution` | true | false: C# scripts are refused, and (after 0.4.0) so is `autocad_send_command`, which can run AutoLISP |
 | `mainThreadTimeoutSeconds` | 120 | How long a request waits for a busy program before it is cancelled (it never runs late) |
 
-For most users, a safe start is `allowCodeExecution: false`; turn it on for people who need scripts.
+For most users, a safe start is `allowCodeExecution: false`; turn it on for people who need scripts. For a one-page summary to give to a security review, see the [security and privacy note](SECURITY_PRIVACY.md).
 
 Two more settings (after 0.4.0) belong to the server, not to `config.json`. Set them in the extension's settings, or as environment variables of the server, and restart Claude:
 
@@ -349,7 +349,7 @@ Source code, issues and releases: [github.com/s81/Autodesk--mcp](https://github.
 | "… modifications are disabled" | أوقف فريق تقنية المعلومات التعديلات على هذا الجهاز | الاستخدام للقراءة فقط؛ اطلب من فريق تقنية المعلومات إذا احتجت للتعديل |
 | Claude says a tool's output is too large | The reply is bigger than the Claude app accepts | Ask for less, or have IT lower the maximum reply size (Part 2) |
 | يقول Claude إن ناتج الأداة أكبر من اللازم | الرد أكبر مما يقبله تطبيق Claude | اطلب بيانات أقل، أو اطلب من فريق تقنية المعلومات خفض الحد الأقصى لحجم الرد (الجزء الثاني) |
-| "Code execution is disabled" | أوقف فريق تقنية المعلومات سكربتات C# | اطلب النتيجة بدون C#، أو راجع فريق تقنية المعلومات |
+| "Code execution is disabled" | أوقف فريق تقنية المعلومات سكربتات C# وإدخال أوامر AutoCAD | اطلب النتيجة بدونهما، أو اكتب أمر AutoCAD بنفسك، أو راجع فريق تقنية المعلومات |
 | تغيّر عنصر خاطئ | الطلب كان غير واضح | اضغط **Ctrl+Z**، ثم أعد الطلب مع رقم العنصر أو الـ Handle |
 | ظهور "problems" في addinSetup (الإضافة فقط) | كان Revit/AutoCAD مفتوحًا، فكان ملف الإضافة مستخدمًا | أغلق Revit/AutoCAD، وأغلق Claude وافتحه من جديد، ثم شغّل Revit/AutoCAD |
 
@@ -446,10 +446,10 @@ powershell -ExecutionPolicy Bypass -File scripts\install.ps1 -Uninstall
 | `exportFolder` (بعد 0.4.0) | فارغ: `Documents\AutodeskMcp Exports` | مسار كامل (محلي أو مجلد شبكة): المجلد الوحيد الذي تكتب فيه أدوات التصدير. يعمل التصدير أيضًا عند إيقاف التعديلات |
 | `enabled` | true | false: لا تقبل الإضافة أي اتصال |
 | `allowModifications` | true | false: قراءة فقط؛ تُرفض كل أداة تغيّر النموذج أو الرسم |
-| `allowCodeExecution` | true | false: تُرفض سكربتات C# |
+| `allowCodeExecution` | true | false: تُرفض سكربتات C#، وكذلك (بعد 0.4.0) الأداة `autocad_send_command` لأنها تستطيع تشغيل AutoLISP |
 | `mainThreadTimeoutSeconds` | 120 | مدة انتظار الطلب لبرنامج مشغول قبل إلغائه (لا يُنفَّذ متأخرًا أبدًا) |
 
-بداية آمنة لمعظم المستخدمين هي `allowCodeExecution: false`؛ فعّلها لمن يحتاج السكربتات.
+بداية آمنة لمعظم المستخدمين هي `allowCodeExecution: false`؛ فعّلها لمن يحتاج السكربتات. ولمراجعة أمنية توجد [مذكرة الأمان والخصوصية](SECURITY_PRIVACY.md) في صفحة واحدة (بالإنجليزية).
 
 هناك إعدادان آخران (بعد 0.4.0) يخصّان الخادم لا ملف `config.json`. اضبطهما في إعدادات الإضافة (extension) أو كمتغيرات بيئة للخادم، ثم أعد تشغيل Claude:
 

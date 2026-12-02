@@ -51,6 +51,9 @@ add about seven DLLs that can clash with other add-ins loaded in the same Revit/
 
 ## Tools
 
+Every tool with its parameters and access level: [tool catalog](docs/tools.md). For IT: the one-page
+[security and privacy note](docs/SECURITY_PRIVACY.md).
+
 | Tool | Description |
 |---|---|
 | `list_autodesk_instances` | Running Revit/AutoCAD sessions with the add-in, plus their policy flags |
@@ -302,7 +305,7 @@ Where files go:
   ```json
   { "enabled": true, "allowModifications": true, "allowCodeExecution": true, "mainThreadTimeoutSeconds": 120, "exportFolder": "" }
   ```
-  Set `allowCodeExecution: false` to turn off the `*_execute_csharp` tools, and `allowModifications: false`
+  Set `allowCodeExecution: false` to turn off the `*_execute_csharp` tools and `autocad_send_command` (which can run AutoLISP; v0.4.0 does not block it), and `allowModifications: false`
   for read-only use (exports still write files into `exportFolder`). Restart the host app after changing the
   file.
 * **`*_execute_csharp` runs arbitrary code with your user rights inside Revit/AutoCAD.** Only connect

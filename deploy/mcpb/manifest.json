@@ -110,8 +110,8 @@
     },
     "allow_code_execution": {
       "type": "boolean",
-      "title": "Allow C# scripts",
-      "description": "Lets Claude run C# code inside Revit and AutoCAD with your Windows rights. Restart Revit/AutoCAD after changing this.",
+      "title": "Allow scripts and AutoCAD commands",
+      "description": "Lets Claude run C# code and AutoCAD command-line input (including AutoLISP) with your Windows rights. Restart Revit/AutoCAD after changing this.",
       "default": true
     },
     "main_thread_timeout_seconds": {
