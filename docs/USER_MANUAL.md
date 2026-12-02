@@ -347,7 +347,6 @@ Source code, issues and releases: [github.com/s81/Autodesk--mcp](https://github.
 | البرنامج ظاهر لكن `reachable: false`، أو رسالة "not owned by the current user" | أحد البرنامجين يعمل كمسؤول (administrator) والآخر لا | شغّل الاثنين بشكل عادي، وليس بـ "Run as administrator" |
 | "busy" أو انتهاء المهلة | نافذة حوار مفتوحة أو أمر قيد التنفيذ | أغلق النافذة أو اضغط **Esc**، ثم اطلب من جديد |
 | "… modifications are disabled" | أوقف فريق تقنية المعلومات التعديلات على هذا الجهاز | الاستخدام للقراءة فقط؛ اطلب من فريق تقنية المعلومات إذا احتجت للتعديل |
-| Claude says a tool's output is too large | The reply is bigger than the Claude app accepts | Ask for less, or have IT lower the maximum reply size (Part 2) |
 | يقول Claude إن ناتج الأداة أكبر من اللازم | الرد أكبر مما يقبله تطبيق Claude | اطلب بيانات أقل، أو اطلب من فريق تقنية المعلومات خفض الحد الأقصى لحجم الرد (الجزء الثاني) |
 | "Code execution is disabled" | أوقف فريق تقنية المعلومات سكربتات C# وإدخال أوامر AutoCAD | اطلب النتيجة بدونهما، أو اكتب أمر AutoCAD بنفسك، أو راجع فريق تقنية المعلومات |
 | تغيّر عنصر خاطئ | الطلب كان غير واضح | اضغط **Ctrl+Z**، ثم أعد الطلب مع رقم العنصر أو الـ Handle |
