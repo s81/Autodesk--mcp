@@ -13,6 +13,8 @@ Work from the symptom; ask the user to do only what is needed. The full steps ar
 | Tools missing in Claude | Restart Claude Desktop. Check the extension or config is installed and enabled. |
 | "Busy" or timeout | A dialog is open (Revit) or a command is running (AutoCAD). Close the dialog or press Esc. Requests older than the busy timeout (2 min default) were cancelled; re-send. |
 | Wrong document or session | Run `autodesk-session-check`. Pass `instanceId` on every call. |
+| Revit: "document is read-only" or "already has an open transaction" | Read-only file (central model, linked or opened read-only): save a local copy or reopen with edit rights. Open transaction: finish the active edit or command in Revit (Esc), then retry. Writes are rolled back on any error, so nothing partial is left. |
+| AutoCAD: "busy with a command" | A command is running; the user presses Esc, then retry. |
 | Script compile error | Read the error lines; fix and retry. Revit scripts must not start their own Transaction when `transactionName` is set. AutoCAD `commit:false` for read-only. |
 | Script or command tools unavailable | IT may have turned scripts off in settings (manual, Part 2). Use the dedicated tools instead. |
 | Parameter or layer change rejected | Read-only parameter, missing layer or unloaded linetype, locked layer. Read the error text, fix the cause, re-read state before retrying. |
