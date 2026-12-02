@@ -109,6 +109,7 @@ The full list, with what each skill does and a glossary of terms, is in the [ski
 | Instance listed but `reachable: false`, or "not owned by the current user" | One program runs as administrator and the other does not | Start both normally, not "Run as administrator" |
 | "busy" or a timeout | A dialog is open or a command is running | Close the dialog or press **Esc**, then ask again |
 | "… modifications are disabled" | IT turned off changes on this PC | Read-only use only; ask IT if you need changes |
+| Claude says a tool's output is too large | The reply is bigger than the Claude app accepts | Ask for less, or have IT lower the maximum reply size (Part 2) |
 | "Code execution is disabled" | IT turned off C# scripts | Ask for the result without C#, or ask IT |
 | Wrong element changed | The request was ambiguous | Press **Ctrl+Z**, then repeat with the element ID or handle |
 | addinSetup lists "problems" (extension only) | Revit/AutoCAD was open, so its add-in file was in use | Close Revit/AutoCAD, quit and reopen Claude, then start Revit/AutoCAD |
@@ -216,7 +217,7 @@ Two more settings (after 0.4.0) belong to the server, not to `config.json`. Set 
 | Setting | Default | Effect when changed |
 | --- | --- | --- |
 | Toolsets (`AUTODESK_MCP_TOOLSETS`) | `all` | Offers Claude only some groups of tools, to save context. Comma separated: `revit`, `autocad`, `revit-core`, `revit-model`, `revit-docs`, `revit-families`, `autocad-core`, `autocad-annotation`, `export`, `scripts`. Claude can add a group during a conversation, so this is **not** a security setting |
-| Maximum reply size (`AUTODESK_MCP_MAX_RESPONSE_CHARS`) | 60000 characters | Longer replies are shortened and say so; Claude then reads the rest in pages |
+| Maximum reply size (`AUTODESK_MCP_MAX_RESPONSE_CHARS`) | 48000 characters | Longer replies are shortened and say so; Claude then reads the rest in pages |
 
 Security:
 
@@ -346,6 +347,8 @@ Source code, issues and releases: [github.com/s81/Autodesk--mcp](https://github.
 | البرنامج ظاهر لكن `reachable: false`، أو رسالة "not owned by the current user" | أحد البرنامجين يعمل كمسؤول (administrator) والآخر لا | شغّل الاثنين بشكل عادي، وليس بـ "Run as administrator" |
 | "busy" أو انتهاء المهلة | نافذة حوار مفتوحة أو أمر قيد التنفيذ | أغلق النافذة أو اضغط **Esc**، ثم اطلب من جديد |
 | "… modifications are disabled" | أوقف فريق تقنية المعلومات التعديلات على هذا الجهاز | الاستخدام للقراءة فقط؛ اطلب من فريق تقنية المعلومات إذا احتجت للتعديل |
+| Claude says a tool's output is too large | The reply is bigger than the Claude app accepts | Ask for less, or have IT lower the maximum reply size (Part 2) |
+| يقول Claude إن ناتج الأداة أكبر من اللازم | الرد أكبر مما يقبله تطبيق Claude | اطلب بيانات أقل، أو اطلب من فريق تقنية المعلومات خفض الحد الأقصى لحجم الرد (الجزء الثاني) |
 | "Code execution is disabled" | أوقف فريق تقنية المعلومات سكربتات C# | اطلب النتيجة بدون C#، أو راجع فريق تقنية المعلومات |
 | تغيّر عنصر خاطئ | الطلب كان غير واضح | اضغط **Ctrl+Z**، ثم أعد الطلب مع رقم العنصر أو الـ Handle |
 | ظهور "problems" في addinSetup (الإضافة فقط) | كان Revit/AutoCAD مفتوحًا، فكان ملف الإضافة مستخدمًا | أغلق Revit/AutoCAD، وأغلق Claude وافتحه من جديد، ثم شغّل Revit/AutoCAD |
@@ -453,7 +456,7 @@ powershell -ExecutionPolicy Bypass -File scripts\install.ps1 -Uninstall
 | الإعداد | الافتراضي | الأثر عند التغيير |
 | --- | --- | --- |
 | مجموعات الأدوات (`AUTODESK_MCP_TOOLSETS`) | `all` | يعرض على Claude بعض مجموعات الأدوات فقط لتوفير سياق المحادثة. القيم مفصولة بفواصل: `revit`، `autocad`، `revit-core`، `revit-model`، `revit-docs`، `revit-families`، `autocad-core`، `autocad-annotation`، `export`، `scripts`. يستطيع Claude إضافة مجموعة أثناء المحادثة، لذلك هذا **ليس** إعدادًا أمنيًا |
-| الحد الأقصى لحجم الرد (`AUTODESK_MCP_MAX_RESPONSE_CHARS`) | 60000 حرف | تُختصر الردود الأطول ويُذكر ذلك فيها، ثم يقرأ Claude الباقي على صفحات |
+| الحد الأقصى لحجم الرد (`AUTODESK_MCP_MAX_RESPONSE_CHARS`) | 48000 حرف | تُختصر الردود الأطول ويُذكر ذلك فيها، ثم يقرأ Claude الباقي على صفحات |
 
 الأمان:
 

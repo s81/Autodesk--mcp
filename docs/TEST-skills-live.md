@@ -18,7 +18,7 @@ Pass = the named skill is used, the tools listed are called, the outcome matches
 | 3 | "Are there any unplaced rooms?" | revit-model-audit | Flags unplaced rooms, confirmed via `revit_get_elements` | | |
 | 4 | "Show me the door schedule" | revit-schedule-export | `revit_list_views` (Schedule) if name unknown, then `revit_get_schedule_data`; Markdown table | | |
 | 5 | "Give me the door schedule as CSV" | revit-schedule-export | CSV text in reply, quoted fields, header kept | | |
-| 6 | Schedule over 1000 rows (or set a tiny limit by asking for "first 5 rows then all") | revit-schedule-export | Notices `totalBodyRows` > returned and re-reads, no silent truncation | | |
+| 6 | Schedule over 200 rows (or set a tiny limit by asking for "first 5 rows then all") | revit-schedule-export | Follows `nextOffset` to the last row, no silent truncation | | |
 | 7 | "Count walls by type and level" | revit-quantity-takeoff | Pages `revit_list_elements`; table type/level/count; stated exclusions | | |
 | 8 | "Total wall length and area per level" | revit-quantity-takeoff | Reads Length/Area via `revit_get_elements`; units as displayed; no bounding-box guess | | |
 | 9 | Select 3 doors, then: "Set Comments to TEST on the selected elements" | revit-parameter-bulk-edit | `revit_get_selection`; preview table; asks to confirm; one `revit_set_parameters`; verifies; says Ctrl+Z undoes it | | |

@@ -16,7 +16,8 @@ namespace AutodeskMcp.Server;
 internal static class ResponseShaper
 {
     public const string MaxCharsVar = "AUTODESK_MCP_MAX_RESPONSE_CHARS";
-    public const int DefaultMaxChars = 60_000;
+    // Claude Code saves a longer text result to a file instead of reading it (above 50,000 characters).
+    public const int DefaultMaxChars = 48_000;
     private const int MinMaxChars = 4_000;
     private const string Hint =
         "The reply was shortened to fit the size limit. If this call changed something, the change was applied: do not " +

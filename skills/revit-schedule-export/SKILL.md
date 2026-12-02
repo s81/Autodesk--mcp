@@ -7,7 +7,7 @@ description: Read a Revit schedule through the Autodesk MCP and turn it into a c
 
 Run `autodesk-session-check` first. Reading is read-only.
 
-1. **Find the schedule.** If the user gave a name, use `scheduleName` (exact). Otherwise `revit_list_views` with `viewType: "Schedule"`, show the names, and ask which. Pass `scheduleId` once known.
+1. **Find the schedule.** If the user gave a name, use `scheduleName` (exact). Otherwise `revit_list_views` with `viewType: "Schedule"` (follow `nextOffset`), show the names, and ask which. Pass `scheduleId` once known.
 2. **Read** with `revit_get_schedule_data`. It returns 200 body rows at a time (`maxRows`); call again with `offset` set to `nextOffset` until it is null, and never silently stop early. The `header` section is capped at 100 rows and usually starts with the schedule title row; the column headings may be its last row or the first row of `body`, so check both.
 3. **Shape the output.** Rows come back as displayed text, exactly as in Revit, so numbers carry their units and formatting.
    - Table: show it as Markdown, header first. For more than ~40 rows show the first 40 and offer the rest.

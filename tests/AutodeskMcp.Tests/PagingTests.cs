@@ -108,6 +108,8 @@ public sealed class ResponseShaperTests
         var result = Shaped(page);
         Assert.Equal(2, result["returned"]!.GetValue<int>());
         Assert.Null(result["nextOffset"]);
+        Assert.Contains("\"nextOffset\":null", result.ToJsonString());
+        Assert.Contains("\"nextOffset\":null", ResponseShaper.Render(new JsonObject { ["nextOffset"] = null }, 4000));
     }
 
     [Fact]

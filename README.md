@@ -116,7 +116,7 @@ List tools return `total`, `offset`, `returned` and `nextOffset` (`null` at the 
 `revit_list_views`, `autocad_list_layers` and `autocad_list_blocks` now return that object instead of a bare list.
 `revit_get_elements` takes `parameterNames`, and `autocad_get_entities` takes `maxVertices`.
 
-Replies are compact JSON, at most 60,000 characters (`AUTODESK_MCP_MAX_RESPONSE_CHARS`, minimum 4,000). A longer
+Replies are compact JSON, at most 48,000 characters (`AUTODESK_MCP_MAX_RESPONSE_CHARS`, minimum 4,000). A longer
 reply has its largest lists shortened and carries a `truncated` note; it is never turned into an error, so an
 applied change is not retried.
 
