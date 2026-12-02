@@ -152,7 +152,7 @@ public sealed class AutoCADTools(HostGateway gateway, ScriptCompiler compiler)
         => Call(instanceId, "insert_block", new { blockName, position, scale, rotation, layer, attributes, space }, ct);
 
     private Task<string> Export(string? instanceId, string method, object p, CancellationToken ct) =>
-        gateway.CallAsync(HostGateway.AutoCAD, instanceId, method, p, ct, HostGateway.ExportTimeout);
+        gateway.CallAsync(HostGateway.AutoCAD, instanceId, method, p, ct, HostGateway.LongTimeout);
 
     [McpServerTool(Name = "autocad_export_pdf", ReadOnly = false, Destructive = false, Idempotent = false, OpenWorld = false)]
     [Description("Plots layouts to one PDF (DWG To PDF.pc3) in the export folder (see list_autodesk_instances). " +

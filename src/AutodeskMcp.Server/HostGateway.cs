@@ -20,8 +20,11 @@ public sealed class HostGateway(ILogger<HostGateway> logger)
     public static TimeSpan CallTimeout { get; set; } = TimeSpan.FromSeconds(
         int.TryParse(Environment.GetEnvironmentVariable("AUTODESK_MCP_TIMEOUT_SECONDS"), out int s) && s > 0 ? s : 300);
 
-    /// <summary>Exports (IFC, many PDF sheets) can run far longer than ordinary calls; giving up would lose the result.</summary>
-    public static TimeSpan ExportTimeout => CallTimeout > TimeSpan.FromMinutes(30) ? CallTimeout : TimeSpan.FromMinutes(30);
+    /// <summary>
+    /// For exports and batch creation, which can run far longer than ordinary calls. Giving up would lose the
+    /// result, or report a failure for a change that was applied (and invite a duplicate retry).
+    /// </summary>
+    public static TimeSpan LongTimeout => CallTimeout > TimeSpan.FromMinutes(30) ? CallTimeout : TimeSpan.FromMinutes(30);
 
     public InstanceInfo Resolve(string product, string? instanceId)
     {

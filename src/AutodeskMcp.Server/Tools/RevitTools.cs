@@ -34,6 +34,63 @@ public sealed class WallSpec
     public double[] End { get; set; } = Array.Empty<double>();
 }
 
+public sealed class ViewSpec
+{
+    [Description("'floorPlan', 'ceilingPlan', 'structuralPlan', '3d' (isometric), 'drafting' or 'duplicate'.")]
+    public string Kind { get; set; } = "";
+
+    [Description("Level id; required for the plan kinds.")]
+    public long? LevelId { get; set; }
+
+    [Description("View to copy; required for 'duplicate'.")]
+    public long? SourceViewId { get; set; }
+
+    [Description("For 'duplicate': 'plain' (default), 'withDetailing' or 'dependent'.")]
+    public string? Duplicate { get; set; }
+
+    [Description("Optional view name; must be unique. Revit names the view if omitted.")]
+    public string? Name { get; set; }
+
+    [Description("Optional scale denominator, e.g. 100 for 1:100.")]
+    public int? Scale { get; set; }
+
+    [Description("Optional view template id (revit_list_views templatesOnly=true).")]
+    public long? TemplateId { get; set; }
+
+    [Description("Optional view family type id; defaults to the first type of the kind.")]
+    public long? ViewFamilyTypeId { get; set; }
+}
+
+public sealed class SheetSpec
+{
+    [Description("Sheet number; must be unique.")]
+    public string Number { get; set; } = "";
+
+    [Description("Sheet name.")]
+    public string Name { get; set; } = "";
+
+    [Description("Title block type id (revit_list_elements category 'OST_TitleBlocks' typesOnly=true). Defaults to the project's default title block, or none.")]
+    public long? TitleBlockTypeId { get; set; }
+}
+
+public sealed class PlacementSpec
+{
+    [Description("View, legend or schedule id.")]
+    public long ViewId { get; set; }
+
+    [Description("Position [x, y] on the sheet in the tool's 'units': the viewport's center, or a schedule's upper-left corner. Defaults to the sheet's center.")]
+    public double[]? Center { get; set; }
+}
+
+public sealed class ViewportMove
+{
+    [Description("Viewport id (see revit_get_sheet), not the view id.")]
+    public long ViewportId { get; set; }
+
+    [Description("New viewport center [x, y] on the sheet in the tool's 'units'.")]
+    public double[] Center { get; set; } = Array.Empty<double>();
+}
+
 [McpServerToolType]
 public sealed class RevitTools(HostGateway gateway, ScriptCompiler compiler)
 {
@@ -87,12 +144,14 @@ public sealed class RevitTools(HostGateway gateway, ScriptCompiler compiler)
         => Call(instanceId, "set_selection", new { elementIds }, ct);
 
     [McpServerTool(Name = "revit_list_views", ReadOnly = true, Idempotent = true, OpenWorld = false)]
-    [Description("Lists views and sheets (templates excluded) with id, name, view type, level and sheet number.")]
+    [Description("Lists views and sheets with id, name, view type, level and sheet number; 'placedOn' gives the sheets a view or schedule is on. View templates are excluded unless asked for.")]
     public Task<string> ListViews(
         [Description("Optional ViewType filter, e.g. 'FloorPlan', 'Section', 'ThreeD', 'DrawingSheet', 'Schedule'.")] string? viewType = null,
+        [Description("Also list view templates.")] bool includeTemplates = false,
+        [Description("List only view templates.")] bool templatesOnly = false,
         [Description(InstanceDesc)] string? instanceId = null,
         CancellationToken ct = default)
-        => Call(instanceId, "list_views", new { viewType }, ct);
+        => Call(instanceId, "list_views", new { viewType, includeTemplates, templatesOnly }, ct);
 
     [McpServerTool(Name = "revit_list_levels", ReadOnly = true, Idempotent = true, OpenWorld = false)]
     [Description("Lists levels with id, name and elevation (feet and project display units).")]
@@ -109,10 +168,88 @@ public sealed class RevitTools(HostGateway gateway, ScriptCompiler compiler)
         CancellationToken ct = default)
         => Call(instanceId, "get_schedule_data", new { scheduleId, scheduleName, maxRows }, ct);
 
+    private Task<string> Batch(string? instanceId, string method, object p, CancellationToken ct) =>
+        gateway.CallAsync(HostGateway.Revit, instanceId, method, p, ct, HostGateway.LongTimeout);
+
+    [McpServerTool(Name = "revit_get_sheet", ReadOnly = true, Idempotent = true, OpenWorld = false)]
+    [Description("A sheet's outline, title blocks, viewports (id, view, detail number, center, outline) and placed schedules. " +
+                 "Use the outlines to lay out views without overlap.")]
+    public Task<string> GetSheet(
+        [Description("Sheet id (revit_list_views viewType 'DrawingSheet').")] long sheetId,
+        [Description("Unit for returned positions: 'mm' (default), 'cm', 'm', 'ft' or 'in'.")] string units = "mm",
+        [Description(InstanceDesc)] string? instanceId = null,
+        CancellationToken ct = default)
+        => Call(instanceId, "get_sheet", new { sheetId, units }, ct);
+
+    [McpServerTool(Name = "revit_open_view", ReadOnly = false, Destructive = false, Idempotent = true, OpenWorld = false)]
+    [Description("Switches the Revit window to a view or sheet (does not change the model).")]
+    public Task<string> OpenView(
+        [Description("View or sheet id.")] long viewId,
+        [Description(InstanceDesc)] string? instanceId = null,
+        CancellationToken ct = default)
+        => Call(instanceId, "open_view", new { viewId }, ct);
+
+    [McpServerTool(Name = "revit_create_views", ReadOnly = false, Destructive = false, Idempotent = false, OpenWorld = false)]
+    [Description("Creates floor, ceiling and structural plans, isometric 3D and drafting views, or duplicates views, in one undoable " +
+                 "transaction. Sections, elevations and area plans are not covered (use revit_execute_csharp). Rename or " +
+                 "change views later with revit_set_parameters; remove them with revit_delete_elements.")]
+    public Task<string> CreateViews(
+        [Description("Views to create.")] List<ViewSpec> views,
+        [Description(InstanceDesc)] string? instanceId = null,
+        CancellationToken ct = default)
+        => Batch(instanceId, "create_views", new { views }, ct);
+
+    [McpServerTool(Name = "revit_create_sheets", ReadOnly = false, Destructive = false, Idempotent = false, OpenWorld = false)]
+    [Description("Creates sheets with number, name and title block in one undoable transaction; all are created or none. " +
+                 "Renumber or rename later with revit_set_parameters.")]
+    public Task<string> CreateSheets(
+        [Description("Sheets to create.")] List<SheetSpec> sheets,
+        [Description(InstanceDesc)] string? instanceId = null,
+        CancellationToken ct = default)
+        => Batch(instanceId, "create_sheets", new { sheets }, ct);
+
+    [McpServerTool(Name = "revit_place_views", ReadOnly = false, Destructive = false, Idempotent = false, OpenWorld = false)]
+    [Description("Places views, legends and schedules on a sheet in one undoable transaction and returns the new viewports with " +
+                 "their outlines. A view (other than a legend or schedule) can be on only one sheet. Deleting a viewport with " +
+                 "revit_delete_elements takes the view off the sheet; deleting the view also removes its viewport.")]
+    public Task<string> PlaceViews(
+        [Description("Sheet id.")] long sheetId,
+        [Description("Length unit of positions on the paper: 'mm', 'cm', 'm', 'ft' or 'in'.")] string units,
+        [Description("What to place and where. Without a center, items land on top of each other in the middle.")] List<PlacementSpec> placements,
+        [Description(InstanceDesc)] string? instanceId = null,
+        CancellationToken ct = default)
+        => Batch(instanceId, "place_views", new { sheetId, units, placements }, ct);
+
+    [McpServerTool(Name = "revit_move_viewports", ReadOnly = false, Destructive = false, Idempotent = true, OpenWorld = false)]
+    [Description("Moves viewports on their sheets in one undoable transaction. Returns the new outlines.")]
+    public Task<string> MoveViewports(
+        [Description("Length unit of the centers: 'mm', 'cm', 'm', 'ft' or 'in'.")] string units,
+        [Description("Viewports to move.")] List<ViewportMove> moves,
+        [Description(InstanceDesc)] string? instanceId = null,
+        CancellationToken ct = default)
+        => Batch(instanceId, "move_viewports", new { units, moves }, ct);
+
+    [McpServerTool(Name = "revit_tag_elements", ReadOnly = false, Destructive = false, Idempotent = false, OpenWorld = false)]
+    [Description("Tags elements, rooms, spaces or areas in a view, in one undoable transaction. Pass elementIds, or a category " +
+                 "to tag everything of it visible in the view. Rooms, spaces and areas are tagged in plan views only. Elements already tagged there, not visible or not placed are" +
+                 "skipped and listed with the reason; any other failure changes nothing. The tag family must be loaded.")]
+    public Task<string> TagElements(
+        [Description("View to tag in: a plan, section, elevation, drafting or locked 3D view.")] long viewId,
+        [Description("Elements to tag. Either this or category.")] long[]? elementIds = null,
+        [Description("Category to tag, e.g. 'OST_Doors' or 'OST_Rooms'.")] string? category = null,
+        [Description("Tag type id. Omit for Revit's default tag for the category.")] long? tagTypeId = null,
+        [Description("Draw a leader (default false).")] bool leader = false,
+        [Description("'horizontal' (default) or 'vertical'. Ignored for room, space and area tags.")] string? orientation = null,
+        [Description("Shift [x, y] of each tag from the element, in model distances given in 'units'.")] double[]? offset = null,
+        [Description("Unit of offset: 'mm', 'cm', 'm', 'ft' or 'in'.")] string? units = null,
+        [Description(InstanceDesc)] string? instanceId = null,
+        CancellationToken ct = default)
+        => Batch(instanceId, "tag_elements", new { viewId, elementIds, category, tagTypeId, leader, orientation, offset, units }, ct);
+
     private const string FileNameDesc = "Optional file name without folder; the extension is added. Existing files are never overwritten.";
 
     private Task<string> Export(string? instanceId, string method, object p, CancellationToken ct) =>
-        gateway.CallAsync(HostGateway.Revit, instanceId, method, p, ct, HostGateway.ExportTimeout);
+        gateway.CallAsync(HostGateway.Revit, instanceId, method, p, ct, HostGateway.LongTimeout);
 
     [McpServerTool(Name = "revit_export_pdf", ReadOnly = false, Destructive = false, Idempotent = false, OpenWorld = false)]
     [Description("Exports views or sheets to PDF in the export folder (see list_autodesk_instances). Does not change the model. " +

@@ -281,7 +281,8 @@ public sealed class BridgeTests
     [Fact]
     public async Task Mcp_server_lists_tools_and_proxies_a_call_to_the_host()
     {
-        using var revit = new FakeHost("revit");
+        using var revit = new FakeHost("revit",
+            extra: new[] { new BridgeCommand("place_views", p => p.DeepClone()) { Modifies = true } });
         string serverDll = Path.Combine(AppContext.BaseDirectory, "AutodeskMcp.Server.dll");
         var psi = new ProcessStartInfo("dotnet", $"\"{serverDll}\"")
         {
@@ -329,6 +330,8 @@ public sealed class BridgeTests
                          "autocad_modify_entities", "autocad_execute_csharp",
                          "revit_export_pdf", "revit_export_dwg", "revit_export_ifc", "revit_export_schedule",
                          "autocad_export_pdf", "autocad_export_dwg",
+                         "revit_get_sheet", "revit_open_view", "revit_create_views", "revit_create_sheets",
+                         "revit_place_views", "revit_move_viewports", "revit_tag_elements",
                      })
                 Assert.Contains(expected, tools);
 
@@ -339,6 +342,26 @@ public sealed class BridgeTests
             });
             string text = call["result"]!["content"]![0]!["text"]!.GetValue<string>();
             Assert.True(JsonNode.Parse(text)!["fake"]!.GetValue<bool>(), text);
+
+            // Batch arguments reach the add-in under the names its handlers read.
+            var place = await Rpc(5, "tools/call", new JsonObject
+            {
+                ["name"] = "revit_place_views",
+                ["arguments"] = new JsonObject
+                {
+                    ["instanceId"] = revit.Info.InstanceId,
+                    ["sheetId"] = 10,
+                    ["units"] = "mm",
+                    ["placements"] = new JsonArray(
+                        new JsonObject { ["viewId"] = 11, ["center"] = new JsonArray(100, 200) },
+                        new JsonObject { ["viewId"] = 12 }),
+                },
+            });
+            var echoed = JsonNode.Parse(place["result"]!["content"]![0]!["text"]!.GetValue<string>())!.AsObject();
+            Assert.Equal(10, echoed["sheetId"]!.GetValue<long>());
+            Assert.Equal(11, echoed["placements"]![0]!["viewId"]!.GetValue<long>());
+            Assert.Equal(200, echoed["placements"]![0]!["center"]![1]!.GetValue<double>());
+            Assert.Null(echoed["placements"]![1]!["center"]);
 
             // A missing AutoCAD instance surfaces as a readable tool error, not a crash.
             var missing = await Rpc(4, "tools/call", new JsonObject { ["name"] = "autocad_get_session_info", ["arguments"] = new JsonObject() });

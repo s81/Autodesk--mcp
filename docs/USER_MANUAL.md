@@ -19,7 +19,7 @@ Claude works on the file open in Revit or AutoCAD 2022–2027 on the same PC. No
 | Area | Revit | AutoCAD |
 | --- | --- | --- |
 | Read | Project info, levels, views, elements and their parameters, the current selection, schedule data | Drawing info, layers, entities and their properties, blocks |
-| Change | Set parameters, create walls, delete elements, change the selection | Create layers, draw lines, polylines, arcs, circles and text, move or modify entities, insert blocks, run commands |
+| Change | Set parameters, create walls, delete elements, change the selection; after version 0.4.0 also create views and sheets, place views on sheets and tag elements | Create layers, draw lines, polylines, arcs, circles and text, move or modify entities, insert blocks, run commands |
 | Export (after version 0.4.0) | PDF and DWG from views and sheets, IFC, schedules as CSV or Excel (XLSX) | PDF from layouts, a DWG copy (optionally an older format) |
 | Advanced | Run a short C# script for anything else | Run a short C# script for anything else |
 
@@ -50,6 +50,8 @@ Write what you want in plain words, in English or Arabic. Name the program when 
 | Schedules | "Show the data of the Door Schedule." |
 | Export | "Export sheets A101 and A102 to one PDF." / "Save the Door Schedule as Excel." |
 | Model | "Create a wall on Level 1 from 0,0 to 6000,0 mm, 3000 mm high." |
+| Views and sheets | "Create sheet A101 'Ground Floor' and put the Level 1 floor plan in the middle of it." |
+| Tags | "Tag all doors and rooms in the Level 1 floor plan." |
 | AutoCAD layers | "Create a layer A-ANNO-DIMS in yellow." |
 | AutoCAD drawing | "On layer S-STEEL draw a rectangle from 0,0 to 300,150." |
 | AutoCAD edits | "Move everything on layer TEMP by 500,0." |
@@ -238,7 +240,7 @@ Source code, issues and releases: [github.com/s81/Autodesk--mcp](https://github.
 | المجال | Revit | AutoCAD |
 | --- | --- | --- |
 | القراءة | بيانات المشروع، المستويات (Levels)، المناظر (Views)، العناصر ومعاملاتها (Parameters)، التحديد الحالي، بيانات الجداول (Schedules) | بيانات الرسم، الطبقات (Layers)، الكائنات وخصائصها، البلوكات (Blocks) |
-| التعديل | تعبئة المعاملات، إنشاء الجدران، حذف العناصر، تغيير التحديد | إنشاء الطبقات، رسم الخطوط والخطوط المتعددة والأقواس والدوائر والنصوص، نقل الكائنات أو تعديلها، إدراج البلوكات، تنفيذ الأوامر |
+| التعديل | تعبئة المعاملات، إنشاء الجدران، حذف العناصر، تغيير التحديد؛ وبعد الإصدار 0.4.0 أيضًا إنشاء المناظر واللوحات، ووضع المناظر على اللوحات، ووضع الوسوم (Tags) على العناصر | إنشاء الطبقات، رسم الخطوط والخطوط المتعددة والأقواس والدوائر والنصوص، نقل الكائنات أو تعديلها، إدراج البلوكات، تنفيذ الأوامر |
 | التصدير (بعد الإصدار 0.4.0) | PDF وDWG من المناظر واللوحات (Sheets)، وIFC، والجداول بصيغة CSV أو Excel (XLSX) | PDF من الـ Layouts، ونسخة DWG (بصيغة أقدم اختياريًا) |
 | متقدم | تشغيل سكربت C# قصير لأي مهمة أخرى | تشغيل سكربت C# قصير لأي مهمة أخرى |
 
@@ -269,6 +271,8 @@ Source code, issues and releases: [github.com/s81/Autodesk--mcp](https://github.
 | الجداول | "اعرض بيانات Door Schedule." |
 | التصدير | "صدّر اللوحتين A101 وA102 في ملف PDF واحد." / "احفظ Door Schedule كملف Excel." |
 | النمذجة | "أنشئ جدارًا في Level 1 من 0,0 إلى 6000,0 ملم بارتفاع 3000 ملم." |
+| المناظر واللوحات | "أنشئ اللوحة A101 باسم 'Ground Floor' وضع مسقط Level 1 في وسطها." |
+| الوسوم (Tags) | "ضع وسومًا على كل الأبواب والغرف في مسقط Level 1." |
 | طبقات AutoCAD | "أنشئ طبقة A-ANNO-DIMS باللون الأصفر." |
 | الرسم في AutoCAD | "على الطبقة S-STEEL ارسم مستطيلًا من 0,0 إلى 300,150." |
 | التعديل في AutoCAD | "انقل كل ما على الطبقة TEMP بمقدار 500,0." |
