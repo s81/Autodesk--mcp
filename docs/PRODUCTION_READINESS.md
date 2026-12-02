@@ -1,0 +1,28 @@
+# Production readiness (v0.4.0, 2026-12-02)
+
+Honest status for a team rollout. "Verified" means checked; "Open" means not yet checked in a live session.
+
+## Verified
+- All 12 add-in variants (Revit and AutoCAD × 2022–2027) build with warnings as errors; server publishes; tests pass on Linux and Windows (CI, every PR).
+- Release assets build and publish from a tag (`v0.4.0`): `.mcpb`, per-year add-in zips, server zip, skills zip, `SHA256SUMS.txt`.
+- AutoCAD 2024: instance listing, session info, layer and entity create/list/modify/delete exercised live.
+- Skills: frontmatter valid, every tool and parameter they name exists, behavior matches the add-in code. 12 skills ship in the `.mcpb` and the skills zip.
+- Security defaults: same-user pipe only, no network listener, `allowModifications` and `allowCodeExecution` switches (manual, Part 2).
+
+## Open before a wide rollout
+1. **Live Revit.** No Revit session has run the add-in or the Revit skills. Run `docs/TEST-skills-live.md` on each Revit year you deploy.
+2. **Other years.** Only AutoCAD 2024 was tested live. Smoke-test each deployed year (README "Status": instance file appears, `reachable: true`, one read, one write plus Undo, one script).
+3. **Skill triggering.** Not yet checked that Claude picks the right skill from plain prompts (trigger table in `docs/TEST-skills-live.md`).
+4. **Code signing.** The `.mcpb` and add-ins are unsigned; Claude and Windows may show warnings. Decide whether IT needs signed builds.
+5. **Skills install is manual.** Claude Desktop does not load skills from an extension. IT must distribute them (or script the copy to `%USERPROFILE%\.claude\skills`).
+6. **.NET 8** went out of support on 10 Nov 2026; Revit/AutoCAD 2025–2026 add-ins still target it because those products run on it.
+7. **Scratch state** from the AutoCAD test (unsaved `Drawing1.dwg` with layer `SKILLTEST`; AutoCAD may be waiting at a `-PURGE` prompt): press Esc, then close without saving.
+
+## Suggested rollout
+1. Pilot with 2–3 users on one Revit and one AutoCAD year; run the checklist.
+2. Fix findings in 0.4.1; re-run.
+3. Roll out with `allowCodeExecution: false` unless the team needs scripts; keep `allowModifications` on only for trained users at first.
+4. Give users the manual (`docs/USER_MANUAL.md`) and the glossary (`docs/SKILLS_GLOSSARY.md`).
+
+## Release process
+Bump `<Version>` in `Directory.Build.props`, the entries in `deploy/AutoCAD/AutodeskMcp.bundle/PackageContents.xml` and the version/date in the manual (English and Arabic); merge; `git tag vX.Y.Z && git push origin vX.Y.Z`; check the release assets.

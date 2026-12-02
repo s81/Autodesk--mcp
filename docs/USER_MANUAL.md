@@ -57,6 +57,27 @@ Tips:
 - For C# requests, add *"without committing"* when you only want to read data.
 - If Claude picks the wrong element, give the element ID (Revit) or handle (AutoCAD).
 
+### Skills (ready-made workflows)
+
+Skills teach Claude how to do common jobs safely, such as a model audit, a quantity take-off, a schedule export, a bulk parameter edit, drawing cleanup or a layer-standards check. You do not name a skill: ask for the job and Claude uses the right one. Every skill that changes something shows a preview and waits for your confirmation first.
+
+| Say | Skill used |
+| --- | --- |
+| "Audit my Revit model" | `revit-model-audit` (read-only) |
+| "Count doors by level" | `revit-quantity-takeoff` (read-only) |
+| "Show the door schedule as CSV" | `revit-schedule-export` (read-only) |
+| "Set Comments to 'Phase 2' on the selected elements" | `revit-parameter-bulk-edit` |
+| "Draw a 6 m × 4 m room on Level 1" | `revit-walls-from-description` |
+| "Check my layers against AIA" | `autocad-layer-standards` |
+| "Clean up this drawing" | `autocad-drawing-cleanup` |
+| "Insert this block at these points" | `autocad-block-placement` |
+| "Put the Revit level names on the drawing" | `revit-to-autocad-handoff` |
+| "It's not working" | `autodesk-troubleshooting` |
+
+The full list, with what each skill does and a glossary of terms, is in the [skills glossary](SKILLS_GLOSSARY.md).
+
+**Installing skills (once per PC):** they are in `AutodeskMcp-Skills-v<version>.zip` on the release page. Claude Code: extract so each skill is at `%USERPROFILE%\.claude\skills\<skill-name>\SKILL.md`. Claude Desktop: zip one skill folder at a time and add it in **Settings → Skills**. Installing the extension does not install skills by itself. Restart Claude afterwards.
+
 ### Safety and undo
 
 - **Allow prompts:** Claude asks before using a tool. Read what it is about to do, then click **Allow** or **Deny**. Look closely at delete requests and C# scripts.
@@ -248,6 +269,27 @@ Source code, issues and releases: [github.com/s81/Autodesk--mcp](https://github.
 - اطلب من Claude أن **يعرض أولًا** قبل أي تغيير كبير: *"اسرد الجدران التي ستغيّرها، لكن لا تغيّرها الآن."*
 - في طلبات C#، أضف *"بدون حفظ التغييرات"* (without committing) عندما تريد قراءة البيانات فقط.
 - إذا اختار Claude عنصرًا خاطئًا، أعطه رقم العنصر (Element ID في Revit) أو الـ Handle (في AutoCAD).
+
+### المهارات (Skills): سير عمل جاهز
+
+تعلّم المهارات Claude كيف ينفّذ المهام الشائعة بأمان، مثل تدقيق النموذج، وحصر الكميات، وتصدير الجداول، والتعديل الجماعي للمعاملات، وتنظيف الرسم، والتحقق من معايير الطبقات. لا تحتاج إلى ذكر اسم المهارة: اطلب المهمة وسيستخدم Claude المهارة المناسبة. كل مهارة تغيّر شيئًا تعرض معاينة أولًا وتنتظر موافقتك.
+
+| قل | المهارة المستخدمة |
+| --- | --- |
+| "دقّق نموذج Revit" | `revit-model-audit` (قراءة فقط) |
+| "عُدّ الأبواب في كل مستوى" | `revit-quantity-takeoff` (قراءة فقط) |
+| "اعرض جدول الأبواب بصيغة CSV" | `revit-schedule-export` (قراءة فقط) |
+| "اكتب 'Phase 2' في Comments للعناصر المحددة" | `revit-parameter-bulk-edit` |
+| "ارسم غرفة 6 م × 4 م في Level 1" | `revit-walls-from-description` |
+| "قارن طبقاتي بمعيار AIA" | `autocad-layer-standards` |
+| "نظّف هذا الرسم" | `autocad-drawing-cleanup` |
+| "أدرج هذا البلوك في هذه النقاط" | `autocad-block-placement` |
+| "ضع أسماء المستويات من Revit على الرسم" | `revit-to-autocad-handoff` |
+| "لا يعمل" | `autodesk-troubleshooting` |
+
+القائمة الكاملة، مع شرح كل مهارة ومسرد المصطلحات، في [مسرد المهارات](SKILLS_GLOSSARY.md) (بالإنجليزية).
+
+**تثبيت المهارات (مرة واحدة لكل جهاز):** تجدها في `AutodeskMcp-Skills-v<version>.zip` في صفحة الإصدار. Claude Code: فكّ الضغط بحيث تكون كل مهارة في `%USERPROFILE%\.claude\skills\<skill-name>\SKILL.md`. Claude Desktop: اضغط مجلد مهارة واحدة في كل مرة وأضفه من **Settings → Skills**. تثبيت الإضافة (extension) لا يثبّت المهارات تلقائيًا. أعد تشغيل Claude بعد ذلك.
 
 ### الأمان والتراجع
 

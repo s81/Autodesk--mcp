@@ -167,6 +167,10 @@ extension, so install them separately:
 * **Claude Code:** extract the zip so each skill sits in `%USERPROFILE%\.claude\skills\<skill-name>\SKILL.md`.
 * **Claude Desktop:** zip one skill folder at a time and add it in **Settings → Skills**.
 
+See [docs/SKILLS_GLOSSARY.md](docs/SKILLS_GLOSSARY.md) for what each skill does, the user manual
+([docs/USER_MANUAL.md](docs/USER_MANUAL.md)) for everyday use, and
+[docs/PRODUCTION_READINESS.md](docs/PRODUCTION_READINESS.md) for rollout status.
+
 ### Alternative: zip + PowerShell installer
 
 1. Download `AutodeskMcp-All-v<version>.zip` from the latest release and **extract the whole zip** to a
@@ -265,7 +269,7 @@ session. Before production use, test each year you deploy, at minimum:
 
 * **AutoCAD 2027 ships its own local MCP server** for Autodesk Assistant. This project is independent of
   it. Both can be installed at the same time.
-* **.NET 8 reaches end of support on 10 Nov 2026.** Revit and AutoCAD 2025/2026 still run on .NET 8, so
+* **.NET 8 reached end of support on 10 Nov 2026.** Revit and AutoCAD 2025/2026 still run on .NET 8, so
   those add-ins target it. The MCP server is self-contained .NET 10.
 * **`AutoCAD.NET` 25.0.2 and 25.1.1 target net10.0 on NuGet**, which conflicts with the .NET 8 runtime
   documented for AutoCAD 2025/2026. This project pins 25.0.1 and 25.1.0, which target net8.0.

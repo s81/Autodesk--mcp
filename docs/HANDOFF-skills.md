@@ -2,7 +2,7 @@
 
 ## State
 - 12 Claude skills for Revit and AutoCAD work are on `main` in `skills/` (PR #20, merge commit `a6523e0`).
-- They ship inside the `.mcpb` under `skills/` and as `AutodeskMcp-Skills-v<version>.zip`. This was checked with a draft release run (since deleted). **No published release contains them yet**; the next version bump will.
+- They ship inside the `.mcpb` under `skills/` and as `AutodeskMcp-Skills-v<version>.zip`. They first shipped in release **v0.4.0** (2026-12-02). See `docs/SKILLS_GLOSSARY.md` and `docs/PRODUCTION_READINESS.md`.
 - Claude Desktop does not load skills from an extension (the MCPB manifest has no skills field), so users install them separately. The README "Skills" section explains how. The server does not copy skills anywhere on its own.
 
 | Group | Skills |
