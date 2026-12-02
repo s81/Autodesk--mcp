@@ -332,6 +332,8 @@ public sealed class BridgeTests
                          "autocad_export_pdf", "autocad_export_dwg",
                          "revit_get_sheet", "revit_open_view", "revit_create_views", "revit_create_sheets",
                          "revit_place_views", "revit_move_viewports", "revit_tag_elements",
+                         "revit_list_families", "revit_audit_families", "revit_list_family_files", "revit_load_families",
+                         "revit_list_links", "revit_list_linked_elements", "revit_reload_links",
                      })
                 Assert.Contains(expected, tools);
 

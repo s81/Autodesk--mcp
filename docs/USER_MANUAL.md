@@ -18,12 +18,14 @@ Claude works on the file open in Revit or AutoCAD 2022–2027 on the same PC. No
 
 | Area | Revit | AutoCAD |
 | --- | --- | --- |
-| Read | Project info, levels, views, elements and their parameters, the current selection, schedule data | Drawing info, layers, entities and their properties, blocks |
-| Change | Set parameters, create walls, delete elements, change the selection; after version 0.4.0 also create views and sheets, place views on sheets and tag elements | Create layers, draw lines, polylines, arcs, circles and text, move or modify entities, insert blocks, run commands |
+| Read | Project info, levels, views, elements and their parameters, the current selection, schedule data; after version 0.4.0 also families (with an audit) and linked models | Drawing info, layers, entities and their properties, blocks |
+| Change | Set parameters, create walls, delete elements, change the selection; after version 0.4.0 also create views and sheets, place views on sheets, tag elements, load families and reload linked models | Create layers, draw lines, polylines, arcs, circles and text, move or modify entities, insert blocks, run commands |
 | Export (after version 0.4.0) | PDF and DWG from views and sheets, IFC, schedules as CSV or Excel (XLSX) | PDF from layouts, a DWG copy (optionally an older format) |
 | Advanced | Run a short C# script for anything else | Run a short C# script for anything else |
 
 Exported files go to **Documents\AutodeskMcp Exports** (IT can choose another folder). Nothing there is overwritten: a taken name gets " (2)".
+
+Families can be loaded only from **Documents\AutodeskMcp Families** and Revit's own library folders (IT can choose other folders). A family already in the project is kept unless you ask to overwrite it. Reloading a linked model **cannot be undone**.
 
 It also works in AutoCAD-based products such as Civil 3D and Advance Steel, but not in AutoCAD LT.
 
@@ -51,6 +53,8 @@ Write what you want in plain words, in English or Arabic. Name the program when 
 | Export | "Export sheets A101 and A102 to one PDF." / "Save the Door Schedule as Excel." |
 | Model | "Create a wall on Level 1 from 0,0 to 6000,0 mm, 3000 mm high." |
 | Views and sheets | "Create sheet A101 'Ground Floor' and put the Level 1 floor plan in the middle of it." |
+| Families | "Audit the families in this project." / "Load the single door from the family folder." |
+| Linked models | "Which links are not loaded?" / "List the levels in the structural link." |
 | Tags | "Tag all doors and rooms in the Level 1 floor plan." |
 | AutoCAD layers | "Create a layer A-ANNO-DIMS in yellow." |
 | AutoCAD drawing | "On layer S-STEEL draw a rectangle from 0,0 to 300,150." |
@@ -180,7 +184,7 @@ Then delete the `autodesk` entry from the Claude config. Settings and logs stay 
 
 Policy lives in `%LOCALAPPDATA%\AutodeskMcp\config.json`. Create it if it is missing; Revit and AutoCAD read it when they start, so restart them after a change. The add-in enforces it, so Claude cannot bypass it.
 
-With the Claude Desktop extension, change `allowModifications`, `allowCodeExecution`, `mainThreadTimeoutSeconds` and the export folder in the extension's settings instead: it writes them to this file each time Claude starts, so hand edits to those keys are replaced. (Leaving the export folder empty in the extension keeps whatever the file already says.)
+With the Claude Desktop extension, change `allowModifications`, `allowCodeExecution`, `mainThreadTimeoutSeconds`, the export folder and the family folders in the extension's settings instead: it writes them to this file each time Claude starts, so hand edits to those keys are replaced. (Leaving a folder setting empty in the extension keeps whatever the file already says.)
 
 ```json
 {
@@ -188,12 +192,14 @@ With the Claude Desktop extension, change `allowModifications`, `allowCodeExecut
   "allowModifications": true,
   "allowCodeExecution": true,
   "mainThreadTimeoutSeconds": 120,
-  "exportFolder": ""
+  "exportFolder": "",
+  "familyFolders": ""
 }
 ```
 
 | Setting | Default | Effect when changed |
 | --- | --- | --- |
+| `familyFolders` (after 0.4.0) | empty: `Documents\AutodeskMcp Families` and Revit's library paths | Full paths separated by `;`: the only folders families can be loaded from |
 | `exportFolder` (after 0.4.0) | empty: `Documents\AutodeskMcp Exports` | A full path (local or network share): the only folder exports write to. Exports also work when changes are disabled |
 | `enabled` | true | false: the add-in does not accept connections at all |
 | `allowModifications` | true | false: read-only; every tool that changes a model or drawing is refused |
@@ -239,12 +245,14 @@ Source code, issues and releases: [github.com/s81/Autodesk--mcp](https://github.
 
 | المجال | Revit | AutoCAD |
 | --- | --- | --- |
-| القراءة | بيانات المشروع، المستويات (Levels)، المناظر (Views)، العناصر ومعاملاتها (Parameters)، التحديد الحالي، بيانات الجداول (Schedules) | بيانات الرسم، الطبقات (Layers)، الكائنات وخصائصها، البلوكات (Blocks) |
-| التعديل | تعبئة المعاملات، إنشاء الجدران، حذف العناصر، تغيير التحديد؛ وبعد الإصدار 0.4.0 أيضًا إنشاء المناظر واللوحات، ووضع المناظر على اللوحات، ووضع الوسوم (Tags) على العناصر | إنشاء الطبقات، رسم الخطوط والخطوط المتعددة والأقواس والدوائر والنصوص، نقل الكائنات أو تعديلها، إدراج البلوكات، تنفيذ الأوامر |
+| القراءة | بيانات المشروع، المستويات (Levels)، المناظر (Views)، العناصر ومعاملاتها (Parameters)، التحديد الحالي، بيانات الجداول (Schedules)؛ وبعد الإصدار 0.4.0 أيضًا العائلات (Families) مع تدقيقها، والنماذج المرتبطة (Links) | بيانات الرسم، الطبقات (Layers)، الكائنات وخصائصها، البلوكات (Blocks) |
+| التعديل | تعبئة المعاملات، إنشاء الجدران، حذف العناصر، تغيير التحديد؛ وبعد الإصدار 0.4.0 أيضًا إنشاء المناظر واللوحات، ووضع المناظر على اللوحات، ووضع الوسوم (Tags) على العناصر، وتحميل العائلات، وإعادة تحميل النماذج المرتبطة | إنشاء الطبقات، رسم الخطوط والخطوط المتعددة والأقواس والدوائر والنصوص، نقل الكائنات أو تعديلها، إدراج البلوكات، تنفيذ الأوامر |
 | التصدير (بعد الإصدار 0.4.0) | PDF وDWG من المناظر واللوحات (Sheets)، وIFC، والجداول بصيغة CSV أو Excel (XLSX) | PDF من الـ Layouts، ونسخة DWG (بصيغة أقدم اختياريًا) |
 | متقدم | تشغيل سكربت C# قصير لأي مهمة أخرى | تشغيل سكربت C# قصير لأي مهمة أخرى |
 
 تُحفظ الملفات المصدَّرة في **Documents\AutodeskMcp Exports** (يمكن لفريق تقنية المعلومات اختيار مجلد آخر). لا يُستبدَل أي ملف موجود: الاسم المستخدَم يُضاف إليه " (2)".
+
+لا يمكن تحميل العائلات إلا من **Documents\AutodeskMcp Families** ومن مجلدات مكتبة Revit نفسها (يمكن لفريق تقنية المعلومات اختيار مجلدات أخرى). العائلة الموجودة في المشروع تبقى كما هي ما لم تطلب استبدالها. إعادة تحميل نموذج مرتبط **لا يمكن التراجع عنها**.
 
 يعمل أيضًا في البرامج المبنية على AutoCAD مثل Civil 3D وAdvance Steel، لكنه لا يعمل في AutoCAD LT.
 
@@ -272,6 +280,8 @@ Source code, issues and releases: [github.com/s81/Autodesk--mcp](https://github.
 | التصدير | "صدّر اللوحتين A101 وA102 في ملف PDF واحد." / "احفظ Door Schedule كملف Excel." |
 | النمذجة | "أنشئ جدارًا في Level 1 من 0,0 إلى 6000,0 ملم بارتفاع 3000 ملم." |
 | المناظر واللوحات | "أنشئ اللوحة A101 باسم 'Ground Floor' وضع مسقط Level 1 في وسطها." |
+| العائلات | "دقّق العائلات في هذا المشروع." / "حمّل عائلة الباب المفرد من مجلد العائلات." |
+| النماذج المرتبطة | "ما الروابط غير المحمّلة؟" / "اسرد المستويات في الرابط الإنشائي." |
 | الوسوم (Tags) | "ضع وسومًا على كل الأبواب والغرف في مسقط Level 1." |
 | طبقات AutoCAD | "أنشئ طبقة A-ANNO-DIMS باللون الأصفر." |
 | الرسم في AutoCAD | "على الطبقة S-STEEL ارسم مستطيلًا من 0,0 إلى 300,150." |
@@ -401,7 +411,7 @@ powershell -ExecutionPolicy Bypass -File scripts\install.ps1 -Uninstall
 
 السياسة محفوظة في `%LOCALAPPDATA%\AutodeskMcp\config.json`. أنشئ الملف إن لم يكن موجودًا؛ يقرؤه Revit وAutoCAD عند التشغيل، لذا أعد تشغيلهما بعد أي تغيير. الإضافة هي التي تطبّق السياسة، فلا يستطيع Claude تجاوزها.
 
-مع إضافة Claude Desktop، غيّر `allowModifications` و`allowCodeExecution` و`mainThreadTimeoutSeconds` ومجلد التصدير من إعدادات الإضافة بدلًا من ذلك: فهي تكتبها في هذا الملف في كل مرة يبدأ فيها Claude، فتُستبدَل أي تعديلات يدوية على هذه المفاتيح. (ترك مجلد التصدير فارغًا في الإضافة يُبقي القيمة الموجودة في الملف.)
+مع إضافة Claude Desktop، غيّر `allowModifications` و`allowCodeExecution` و`mainThreadTimeoutSeconds` ومجلد التصدير ومجلدات العائلات من إعدادات الإضافة بدلًا من ذلك: فهي تكتبها في هذا الملف في كل مرة يبدأ فيها Claude، فتُستبدَل أي تعديلات يدوية على هذه المفاتيح. (ترك إعداد المجلد فارغًا في الإضافة يُبقي القيمة الموجودة في الملف.)
 
 ```json
 {
@@ -409,12 +419,14 @@ powershell -ExecutionPolicy Bypass -File scripts\install.ps1 -Uninstall
   "allowModifications": true,
   "allowCodeExecution": true,
   "mainThreadTimeoutSeconds": 120,
-  "exportFolder": ""
+  "exportFolder": "",
+  "familyFolders": ""
 }
 ```
 
 | الإعداد | الافتراضي | الأثر عند التغيير |
 | --- | --- | --- |
+| `familyFolders` (بعد 0.4.0) | فارغ: `Documents\AutodeskMcp Families` ومجلدات مكتبة Revit | مسارات كاملة مفصولة بـ `;`: المجلدات الوحيدة التي يمكن تحميل العائلات منها |
 | `exportFolder` (بعد 0.4.0) | فارغ: `Documents\AutodeskMcp Exports` | مسار كامل (محلي أو مجلد شبكة): المجلد الوحيد الذي تكتب فيه أدوات التصدير. يعمل التصدير أيضًا عند إيقاف التعديلات |
 | `enabled` | true | false: لا تقبل الإضافة أي اتصال |
 | `allowModifications` | true | false: قراءة فقط؛ تُرفض كل أداة تغيّر النموذج أو الرسم |
