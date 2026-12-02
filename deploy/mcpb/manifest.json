@@ -26,7 +26,8 @@
         "AUTODESK_MCP_INSTALL_ADDINS": "${user_config.install_addins}",
         "AUTODESK_MCP_ALLOW_MODIFICATIONS": "${user_config.allow_modifications}",
         "AUTODESK_MCP_ALLOW_CODE_EXECUTION": "${user_config.allow_code_execution}",
-        "AUTODESK_MCP_TIMEOUT_SECONDS": "${user_config.main_thread_timeout_seconds}"
+        "AUTODESK_MCP_TIMEOUT_SECONDS": "${user_config.main_thread_timeout_seconds}",
+        "AUTODESK_MCP_EXPORT_FOLDER": "${user_config.export_folder}"
       }
     }
   },
@@ -40,6 +41,10 @@
     { "name": "revit_list_views", "description": "List Revit views and sheets" },
     { "name": "revit_list_levels", "description": "List Revit levels and elevations" },
     { "name": "revit_get_schedule_data", "description": "Read the rows of a Revit schedule" },
+    { "name": "revit_export_pdf", "description": "Export Revit views or sheets to PDF" },
+    { "name": "revit_export_dwg", "description": "Export Revit views or sheets to DWG" },
+    { "name": "revit_export_ifc", "description": "Export the Revit project to IFC" },
+    { "name": "revit_export_schedule", "description": "Export a Revit schedule to CSV or XLSX" },
     { "name": "revit_set_parameters", "description": "Set Revit element parameters (one undoable step)" },
     { "name": "revit_create_walls", "description": "Create Revit walls (one undoable step)" },
     { "name": "revit_delete_elements", "description": "Delete Revit elements (one undoable step)" },
@@ -53,6 +58,8 @@
     { "name": "autocad_modify_entities", "description": "Move, rotate, scale, re-layer, recolor or delete AutoCAD entities" },
     { "name": "autocad_list_blocks", "description": "List AutoCAD block definitions" },
     { "name": "autocad_insert_block", "description": "Insert an AutoCAD block with attributes" },
+    { "name": "autocad_export_pdf", "description": "Plot AutoCAD layouts to PDF" },
+    { "name": "autocad_export_dwg", "description": "Save a DWG copy of the AutoCAD drawing" },
     { "name": "autocad_send_command", "description": "Send a command string to the AutoCAD command line" },
     { "name": "autocad_execute_csharp", "description": "Run a C# snippet inside AutoCAD" }
   ],
@@ -88,6 +95,12 @@
       "default": 120,
       "min": 10,
       "max": 600
+    },
+    "export_folder": {
+      "type": "directory",
+      "title": "Export folder",
+      "description": "The only folder the PDF, DWG, IFC and schedule exports write to. Leave empty for \"AutodeskMcp Exports\" in Documents. Restart Revit/AutoCAD after changing this.",
+      "required": false
     }
   }
 }

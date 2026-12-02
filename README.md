@@ -61,6 +61,9 @@ add about seven DLLs that can clash with other add-ins loaded in the same Revit/
 | `revit_get_selection` / `revit_set_selection` | Read or set the UI selection |
 | `revit_list_views` / `revit_list_levels` | Views and sheets; levels with elevations |
 | `revit_get_schedule_data` | Schedule header and body cells, as displayed |
+| `revit_export_pdf` / `revit_export_dwg` | Views and sheets to PDF (combined or one per view) or DWG (optional saved export setup and format) |
+| `revit_export_ifc` | The project (or one view's content) to IFC; the model is left unchanged |
+| `revit_export_schedule` | A whole schedule to CSV or XLSX |
 | `revit_set_parameters` | Batch parameter edits in one transaction; all apply or none do |
 | `revit_create_walls` | Straight walls; **explicit `units` required** (mm/cm/m/ft/in) |
 | `revit_delete_elements` | Delete (reports dependents that Revit also deleted) |
@@ -72,6 +75,7 @@ add about seven DLLs that can clash with other add-ins loaded in the same Revit/
 | `autocad_create_entities` | line, polyline, circle, arc, point, text, mtext |
 | `autocad_modify_entities` | Change layer/color, move, rotate, scale, delete |
 | `autocad_list_blocks` / `autocad_insert_block` | Block definitions; insert with attribute values |
+| `autocad_export_pdf` / `autocad_export_dwg` | Plot layouts to one PDF; save a DWG copy, optionally in an older format. No IFC: plain AutoCAD has no IFC exporter |
 | `autocad_send_command` | Queue a command-line string (runs asynchronously) |
 | `autocad_execute_csharp` | Run a C# method body with `doc`, `db`, `ed`, `tr`, `output`; commit or abort |
 
@@ -80,6 +84,12 @@ C# scripts: they may take several Undo steps, and some effects, such as writing 
 that way. Revit warnings are collected and returned instead of opening dialogs that would block Revit.
 Revit errors roll the transaction back with a readable message. AutoCAD writes are refused while a user
 command is running.
+
+**Exports** (not yet in a release; they ship after 0.4.0) write only into one folder, `exportFolder` in
+`config.json` (default `Documents\AutodeskMcp Exports`). The caller passes a file name, never a path, and
+nothing is overwritten: a taken name gets ` (2)`, and an export that produces several files gets its own
+sub-folder. Exports don't change the model, so they also work with `allowModifications: false`. The server
+waits up to 30 minutes for one.
 
 ## Build
 
@@ -237,10 +247,11 @@ Where files go:
 * Policy lives in `%LOCALAPPDATA%\AutodeskMcp\config.json` (see `deploy/config.example.json`). The add-in
   enforces it, so an MCP client can't bypass it:
   ```json
-  { "enabled": true, "allowModifications": true, "allowCodeExecution": true, "mainThreadTimeoutSeconds": 120 }
+  { "enabled": true, "allowModifications": true, "allowCodeExecution": true, "mainThreadTimeoutSeconds": 120, "exportFolder": "" }
   ```
   Set `allowCodeExecution: false` to turn off the `*_execute_csharp` tools, and `allowModifications: false`
-  for read-only use. Restart the host app after changing the file.
+  for read-only use (exports still write files into `exportFolder`). Restart the host app after changing the
+  file.
 * **`*_execute_csharp` runs arbitrary code with your user rights inside Revit/AutoCAD.** Only connect
   MCP clients you trust, and review the code your client asks to run. Most clients show tool arguments
   before you approve them.

@@ -28,6 +28,7 @@ internal static class AddinSetup
     internal const string AllowModificationsVar = "AUTODESK_MCP_ALLOW_MODIFICATIONS";
     internal const string AllowCodeExecutionVar = "AUTODESK_MCP_ALLOW_CODE_EXECUTION";
     internal const string TimeoutVar = "AUTODESK_MCP_TIMEOUT_SECONDS";
+    internal const string ExportFolderVar = "AUTODESK_MCP_EXPORT_FOLDER";
 
     /// <summary>What the last <see cref="RunAtStartup"/> did; null when it did not run.</summary>
     public static SetupResult? Last { get; private set; }
@@ -177,7 +178,8 @@ internal static class AddinSetup
         bool? allowModifications = ParseBool(env(AllowModificationsVar));
         bool? allowCode = ParseBool(env(AllowCodeExecutionVar));
         int? timeout = ParseTimeout(env(TimeoutVar));
-        if (allowModifications is null && allowCode is null && timeout is null) return;
+        string? exportFolder = ParseFolder(env(ExportFolderVar));
+        if (allowModifications is null && allowCode is null && timeout is null && exportFolder is null) return;
 
         try
         {
@@ -202,6 +204,7 @@ internal static class AddinSetup
             if (allowModifications is bool m) Set("allowModifications", JsonValue.Create(m));
             if (allowCode is bool c) Set("allowCodeExecution", JsonValue.Create(c));
             if (timeout is int t) Set("mainThreadTimeoutSeconds", JsonValue.Create(t));
+            if (exportFolder is not null) Set("exportFolder", JsonValue.Create(exportFolder)!);
             if (!changed) return;
 
             Directory.CreateDirectory(Path.GetDirectoryName(configPath)!);
@@ -224,6 +227,10 @@ internal static class AddinSetup
         "false" or "0" => false,
         _ => null,
     };
+
+    // An empty setting reaches us empty or as the unsubstituted "${user_config...}" placeholder.
+    internal static string? ParseFolder(string? value) =>
+        string.IsNullOrWhiteSpace(value) || value.Contains("${") ? null : value.Trim();
 
     internal static int? ParseTimeout(string? value) =>
         double.TryParse(value, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double d)

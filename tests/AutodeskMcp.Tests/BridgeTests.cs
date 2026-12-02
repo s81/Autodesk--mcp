@@ -327,6 +327,8 @@ public sealed class BridgeTests
                          "list_autodesk_instances", "revit_get_session_info", "revit_list_elements", "revit_set_parameters",
                          "revit_create_walls", "revit_execute_csharp", "autocad_get_session_info", "autocad_create_entities",
                          "autocad_modify_entities", "autocad_execute_csharp",
+                         "revit_export_pdf", "revit_export_dwg", "revit_export_ifc", "revit_export_schedule",
+                         "autocad_export_pdf", "autocad_export_dwg",
                      })
                 Assert.Contains(expected, tools);
 

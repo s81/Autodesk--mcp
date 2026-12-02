@@ -87,12 +87,19 @@ public sealed class BridgeHost : IDisposable
             ["runtimeVersion"] = _info.RuntimeVersion,
             ["allowModifications"] = _config.AllowModifications,
             ["allowCodeExecution"] = _config.AllowCodeExecution,
+            ["exportFolder"] = ExportFolderForPing(),
             ["methods"] = new JsonArray(_commands.Keys.OrderBy(k => k).Select(k => (JsonNode?)k).ToArray()),
         }) { RequiresMainThread = false };
 
         _commands["__script_references"] = new BridgeCommand("__script_references",
             _ => new JsonArray(ScriptRunner.GetReferencePaths().Select(p => (JsonNode?)p).ToArray()))
         { RequiresMainThread = false };
+    }
+
+    private string ExportFolderForPing()
+    {
+        try { return ExportFiles.ResolveFolder(_config); }
+        catch (BridgeException ex) { return ex.Message; }
     }
 
     public static string NewToken() => Compat.RandomHex(32);

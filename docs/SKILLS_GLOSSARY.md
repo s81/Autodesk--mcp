@@ -33,7 +33,7 @@ Key: **R** = read-only (never changes the model or drawing). **W** = changes the
 ### Revit
 - **`revit-model-audit`**: read-only QA of levels, views and sheets, element types and counts, empty parameters and duplicate marks. Reports counts and example ids, and can select the findings in Revit. Fixes are offered, not applied.
 - **`revit-quantity-takeoff`**: counts and measures (length, area, volume) by category, type and level, in the project's units, with totals and a list of what was excluded.
-- **`revit-schedule-export`**: reads a schedule as displayed and gives a table, CSV text, totals or a check against the model. Warns when a schedule is longer than what was read.
+- **`revit-schedule-export`**: reads a schedule as displayed and gives a table, CSV text, totals or a check against the model, and on request saves a CSV or XLSX file in the export folder. Warns when a schedule is longer than what was read.
 - **`revit-parameter-bulk-edit`**: sets one parameter on many elements (selected, or found by category, level, type). Shows a preview table first; the whole batch is one undo step. Type parameters are set on the type id and affect every instance of the type.
 - **`revit-walls-from-description`**: turns a description or coordinates into straight walls on a level, with a chosen wall type and height. Curved walls and openings need a script, which Claude shows first.
 
@@ -62,6 +62,8 @@ Key: **R** = read-only (never changes the model or drawing). **W** = changes the
 | **Mark** | Revit's identifier parameter, often a door or window number; should be unique. |
 | **Schedule** | A Revit table view of element data (door schedule, room schedule). |
 | **Level** | A Revit floor reference with an elevation. |
+| **Export folder** | The one folder export tools write PDF, DWG, IFC, CSV and XLSX files to. |
+| **IFC** | Industry Foundation Classes: the open file format for exchanging building models. |
 | **Layer** | AutoCAD's way of grouping entities with a colour, linetype and lock state. |
 | **Block / attribute** | A reusable AutoCAD symbol, and the text fields inside it (tag, value). |
 | **Locked layer** | A layer whose entities cannot be modified until it is unlocked. |

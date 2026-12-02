@@ -43,7 +43,7 @@ public sealed class BridgeApplication : IExternalApplication
 
             // ExternalEvent.Create must be called in a valid API context; OnStartup is one.
             var dispatcher = new RevitDispatcher();
-            _host = new BridgeHost(_info, config, dispatcher, RevitCommands.Create(dispatcher), Log);
+            _host = new BridgeHost(_info, config, dispatcher, RevitCommands.Create(dispatcher, config), Log);
             _host.Start();
             InstanceRegistry.Register(_info);
             Log($"Ready: {_info.InstanceId}");

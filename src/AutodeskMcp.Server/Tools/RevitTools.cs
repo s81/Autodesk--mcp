@@ -109,6 +109,57 @@ public sealed class RevitTools(HostGateway gateway, ScriptCompiler compiler)
         CancellationToken ct = default)
         => Call(instanceId, "get_schedule_data", new { scheduleId, scheduleName, maxRows }, ct);
 
+    private const string FileNameDesc = "Optional file name without folder; the extension is added. Existing files are never overwritten.";
+
+    private Task<string> Export(string? instanceId, string method, object p, CancellationToken ct) =>
+        gateway.CallAsync(HostGateway.Revit, instanceId, method, p, ct, HostGateway.ExportTimeout);
+
+    [McpServerTool(Name = "revit_export_pdf", ReadOnly = false, Destructive = false, Idempotent = false, OpenWorld = false)]
+    [Description("Exports views or sheets to PDF in the export folder (see list_autodesk_instances). Does not change the model. " +
+                 "Returns the paths written.")]
+    public Task<string> ExportPdf(
+        [Description("View or sheet ids (see revit_list_views).")] long[] viewIds,
+        [Description(FileNameDesc + " Used only when combine is true; otherwise Revit names each file.")] string? fileName = null,
+        [Description("true (default): one PDF; false: one PDF per view.")] bool combine = true,
+        [Description(InstanceDesc)] string? instanceId = null,
+        CancellationToken ct = default)
+        => Export(instanceId, "export_pdf", new { viewIds, fileName, combine }, ct);
+
+    [McpServerTool(Name = "revit_export_dwg", ReadOnly = false, Destructive = false, Idempotent = false, OpenWorld = false)]
+    [Description("Exports views or sheets to DWG in the export folder. Does not change the model. Returns the paths written.")]
+    public Task<string> ExportDwg(
+        [Description("View or sheet ids (see revit_list_views).")] long[] viewIds,
+        [Description(FileNameDesc + " With several views Revit adds each view's name.")] string? fileName = null,
+        [Description("Name of a DWG export setup saved in the project. Omit for Revit's defaults.")] string? setupName = null,
+        [Description("DWG format, e.g. 'R2013' or 'R2018'. Omit for the setup's or Revit's default.")] string? version = null,
+        [Description("true: views on a sheet are merged into the sheet's file; false: written as xref files. Default true without a setupName.")] bool? mergeViews = null,
+        [Description(InstanceDesc)] string? instanceId = null,
+        CancellationToken ct = default)
+        => Export(instanceId, "export_dwg", new { viewIds, fileName, setupName, version, mergeViews }, ct);
+
+    [McpServerTool(Name = "revit_export_ifc", ReadOnly = false, Destructive = false, Idempotent = false, OpenWorld = false)]
+    [Description("Exports the active project to IFC in the export folder. The model is left unchanged. Large models take several minutes.")]
+    public Task<string> ExportIfc(
+        [Description(FileNameDesc)] string? fileName = null,
+        [Description("IFC version, e.g. 'IFC2x3CV2', 'IFC4RV' or 'IFC4DTV'. Omit for Revit's default.")] string? version = null,
+        [Description("Only export what this view shows.")] long? viewId = null,
+        [Description("Include base quantities (default false).")] bool baseQuantities = false,
+        [Description(InstanceDesc)] string? instanceId = null,
+        CancellationToken ct = default)
+        => Export(instanceId, "export_ifc", new { fileName, version, viewId, baseQuantities }, ct);
+
+    [McpServerTool(Name = "revit_export_schedule", ReadOnly = false, Destructive = false, Idempotent = false, OpenWorld = false)]
+    [Description("Writes a whole schedule, as displayed in Revit (title and header rows, then every body row), to a CSV or " +
+                 "XLSX file in the export folder. Does not change the model.")]
+    public Task<string> ExportSchedule(
+        [Description("Schedule view id. Either this or scheduleName is required.")] long? scheduleId = null,
+        [Description("Exact schedule name.")] string? scheduleName = null,
+        [Description("'csv' (default) or 'xlsx'.")] string format = "csv",
+        [Description(FileNameDesc + " Defaults to the schedule name.")] string? fileName = null,
+        [Description(InstanceDesc)] string? instanceId = null,
+        CancellationToken ct = default)
+        => Export(instanceId, "export_schedule", new { scheduleId, scheduleName, format, fileName }, ct);
+
     [McpServerTool(Name = "revit_set_parameters", ReadOnly = false, Destructive = true, Idempotent = true, OpenWorld = false)]
     [Description("Sets parameter values on elements in one undoable transaction. All updates succeed or none are applied.")]
     public Task<string> SetParameters(
