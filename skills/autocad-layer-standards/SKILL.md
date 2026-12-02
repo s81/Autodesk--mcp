@@ -25,5 +25,5 @@ Run `autodesk-session-check` first.
 
 ## Notes
 - Layers named in the standard but absent are created only on request; do not create the whole standard unasked.
-- Do not touch locked or frozen layers without telling the user; the dedicated tool may fail on them.
+- Locked layers: `autocad_modify_entities` fails on entities on a locked layer (`eOnLockedLayer`, nothing changed), including when moving them off it. Tell the user, unlock with `autocad_create_layer` (`isLocked: false`), move the entities, and re-lock the layers afterwards.
 - Xref layers (`xref|layer`) belong to another drawing. Report them but do not change them.

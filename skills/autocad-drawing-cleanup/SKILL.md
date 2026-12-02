@@ -20,6 +20,7 @@ A table: issue, count, examples (handle or name, up to 10), proposed action. Sep
 - Move entities to a proper layer: `autocad_modify_entities` with `handles` and `layer` (create the layer first with `autocad_create_layer`).
 - Delete specific stray entities: `autocad_modify_entities` with `delete: true`, handles listed in the preview.
 - Purge unused blocks and layers, and `AUDIT`: no dedicated tool. Offer `autocad_send_command` (`-PURGE`, `AUDIT`) with a warning that commands may need several undo steps; suggest saving first.
-- Never delete locked or frozen layer content without telling the user.
+- Entities on locked layers cannot be modified or deleted (`eOnLockedLayer`). Tell the user, unlock with `autocad_create_layer` (`isLocked: false`), then re-lock afterwards.
+- `-PURGE` asks several questions and can leave AutoCAD stuck at a prompt that only the user can clear with Esc. Prefer asking the user to run `PURGE` themselves.
 
 Verify by re-listing and show before/after counts. Xref content belongs to another file; report, do not edit.
