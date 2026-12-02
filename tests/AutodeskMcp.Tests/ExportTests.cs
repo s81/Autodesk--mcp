@@ -13,8 +13,24 @@ using AutodeskMcp.Server;
 namespace AutodeskMcp.Tests;
 
 /// <summary>The export folder policy and the schedule file writers shared by the add-ins.</summary>
+// Same collection as BridgeTests: some of these register fake hosts in the shared registry folder.
+[Collection("bridge")]
 public sealed class ExportTests : IDisposable
 {
+    [Fact]
+    public async Task Started_work_outlives_the_busy_timeout()
+    {
+        var config = new BridgeConfig { MainThreadTimeoutSeconds = 1 };
+        var slow = new BridgeCommand("slow", _ =>
+        {
+            Thread.Sleep(2500);
+            return "done";
+        });
+        using var host = new FakeHost("revit", config, new[] { slow });
+
+        Assert.Equal("done", (await host.Call("slow"))!.GetValue<string>());
+    }
+
     private readonly string _root = Path.Combine(Path.GetTempPath(), "amcp-export-" + Guid.NewGuid().ToString("N"));
     private BridgeConfig Config => new() { ExportFolder = _root };
 
