@@ -74,7 +74,7 @@ internal static class RevitQuantities
                     GroupFor(doc, groups, e, groupBy, null, false).Add(
                         Number(e, BuiltInParameter.CURVE_ELEM_LENGTH, BuiltInParameter.INSTANCE_LENGTH_PARAM),
                         Number(e, BuiltInParameter.HOST_AREA_COMPUTED, BuiltInParameter.ROOM_AREA),
-                        Number(e, BuiltInParameter.HOST_VOLUME_COMPUTED, BuiltInParameter.ROOM_VOLUME));
+                        Volume(e));
                     continue;
                 }
 
@@ -176,6 +176,12 @@ internal static class RevitQuantities
                 return p.AsDouble();
         return null;
     }
+
+    // Rooms report a volume of 0 when the project computes areas only: that is no data, not a quantity.
+    private static double? Volume(Element e) =>
+        Number(e, BuiltInParameter.HOST_VOLUME_COMPUTED, BuiltInParameter.ROOM_VOLUME) is double v && (v > 0 || e is not SpatialElement)
+            ? v
+            : null;
 
     private static (ForgeTypeId Area, ForgeTypeId Volume) AreaAndVolume(ForgeTypeId length)
     {

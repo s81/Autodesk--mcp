@@ -175,9 +175,10 @@ internal static class AcadAnnotation
         else
         {
             for (int c = 0; c < columns; c++)
-                table.Columns[c].Width = widths[c] is JsonValue v && v.TryGetValue(out double w) && w > 0
-                    ? w
-                    : throw new BridgeException("columnWidths must be positive numbers.");
+            {
+                double width = Params.ToDouble(widths[c] ?? throw new BridgeException("columnWidths must be numbers."), $"columnWidths[{c}]");
+                table.Columns[c].Width = width > 0 ? width : throw new BridgeException("columnWidths must be positive numbers.");
+            }
         }
 
         // The style merges its first row as a title. Undo that, then merge only when there is a title.
@@ -222,7 +223,7 @@ internal static class AcadAnnotation
         foreach (var kv in given) values[kv.Key] = kv.Value?.ToString() ?? "";
         if (values.Count == 0) throw new BridgeException("'attributes' is empty.");
 
-        var handles = p.Strings("handles");
+        var handles = p.Strings("handles").Distinct(StringComparer.OrdinalIgnoreCase).ToList();
         string blockName = p.Str("blockName") ?? "";
         if ((handles.Count == 0) == (blockName.Length == 0)) throw new BridgeException("Pass either handles or blockName.");
 
@@ -248,7 +249,7 @@ internal static class AcadAnnotation
                 RequireUnlocked(tr, attribute);
 
                 string before = attribute.IsMTextAttribute ? attribute.MTextAttribute.Contents : attribute.TextString;
-                attribute.UpgradeOpen();
+                if (!attribute.IsWriteEnabled) attribute.UpgradeOpen();
                 if (attribute.IsMTextAttribute)
                 {
                     var text = attribute.MTextAttribute;
@@ -267,7 +268,12 @@ internal static class AcadAnnotation
                 if (changes.Count < MaxReported)
                     changes.Add(new JsonObject { ["handle"] = reference.Handle.ToString(), ["tag"] = attribute.Tag, ["old"] = before, ["new"] = value });
             }
-            if (any) { reference.UpgradeOpen(); reference.RecordGraphicsModified(true); touched++; }
+            if (any)
+            {
+                if (!reference.IsWriteEnabled) reference.UpgradeOpen();
+                reference.RecordGraphicsModified(true);
+                touched++;
+            }
         }
 
         // Constant attributes have no per-reference object; find them on the definition.
