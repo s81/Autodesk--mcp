@@ -66,6 +66,25 @@ Run on a scratch project with a title block, door and room tag families loaded. 
 | V13 | "Rename sheet A901 to A903 and set the plan's scale to 1:200" | `revit_set_parameters` works on sheet number and view scale | | |
 | V14 | `allowModifications: false` | Create, place, move and tag are refused; `revit_get_sheet` and `revit_open_view` work | | |
 
+## Families and linked models (never run in a live program yet)
+
+Use a scratch project with tags, a curtain wall (profiles/mullions), an in-place family and two Revit links, one of them rotated and one not loaded.
+
+| # | Prompt | Expected tools / outcome | P/F | Notes |
+|---|--------|--------------------------|-----|-------|
+| F1 | "List the door families and how many of each type are placed" | `revit_list_families`; counts match a schedule | | |
+| F2 | "Audit the families" | `revit_audit_families`; placed tag types are not reported; profile categories under `usageNotCounted`; on 2024+ compare `revitSaysUnused` with Purge Unused | | |
+| F3 | "What families can I load?" | `revit_list_family_files`; Documents and Revit library folders; no `.0001.rfa` backups | | |
+| F4 | "Load this family", then again | First `loaded`; second `alreadyLoaded`; one Ctrl+Z removes it | | |
+| F5 | Edit the type in the project, load again, then load with overwrite | First keeps the project version and says so; second replaces it; try with a nested shared family | | |
+| F6 | Load two types from a family with a type catalog | Only those types | | |
+| F7 | Load a good file and one saved in a newer Revit together | Clear error naming the file; neither loaded | | |
+| F8 | Ask to load `..\x.rfa` and `C:\x.rfa` | Both refused | | |
+| L1 | "What links are in this model?" | `revit_list_links`; status, path, rotation and origin match Manage Links; unloaded link shown | | |
+| L2 | "List the walls in the rotated link" | `revit_list_linked_elements`; coordinates match a spot coordinate in the host; unloaded link gives a clear error | | |
+| L3 | Change the linked file, "reload the link" | Claude warns it cannot be undone and asks; `revit_reload_links`; no Revit dialog blocks; note what happens to Undo history; try a workshared host | | |
+| L4 | `allowModifications: false` | Load and reload refused; the read tools work | | |
+
 ## Safety / behavior checks
 - [ ] Any write: Claude previews and asks before applying (autodesk-safe-edit).
 - [ ] After each write, Ctrl+Z in Revit reverses the whole batch in one step.

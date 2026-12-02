@@ -24,6 +24,12 @@ public sealed class BridgeConfig
     /// <summary>The only folder export tools write to. Empty: "AutodeskMcp Exports" under Documents.</summary>
     public string? ExportFolder { get; set; }
 
+    /// <summary>
+    /// The only folders Revit families may be loaded from, separated by ';'. Empty: "AutodeskMcp Families" under
+    /// Documents plus Revit's own library paths.
+    /// </summary>
+    public string? FamilyFolders { get; set; }
+
     public static string FilePath => Path.Combine(InstanceRegistry.RootDirectory, "config.json");
 
     public static BridgeConfig Load(Action<string>? log = null)

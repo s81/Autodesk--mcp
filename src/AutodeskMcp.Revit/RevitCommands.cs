@@ -39,6 +39,13 @@ internal static class RevitCommands
         new BridgeCommand("place_views", p => RevitDocumentation.PlaceViews(Doc, p)) { Modifies = true },
         new BridgeCommand("move_viewports", p => RevitDocumentation.MoveViewports(Doc, p)) { Modifies = true },
         new BridgeCommand("tag_elements", p => RevitDocumentation.Tag(Doc, p)) { Modifies = true },
+        new BridgeCommand("list_families", p => RevitFamilies.List(Doc, p)),
+        new BridgeCommand("audit_families", p => RevitFamilies.Audit(Doc, p)),
+        new BridgeCommand("list_family_files", p => RevitFamilies.ListFiles(FamilyFolders(config), p)),
+        new BridgeCommand("load_families", p => RevitFamilies.Load(Doc, FamilyFolders(config), p)) { Modifies = true },
+        new BridgeCommand("list_links", p => RevitLinks.List(Doc, p)),
+        new BridgeCommand("list_linked_elements", p => RevitLinks.Elements(Doc, p)),
+        new BridgeCommand("reload_links", p => RevitLinks.Reload(Doc, p)) { Modifies = true },
         new BridgeCommand("set_parameters", SetParameters) { Modifies = true },
         new BridgeCommand("create_walls", CreateWalls) { Modifies = true },
         new BridgeCommand("delete_elements", DeleteElements) { Modifies = true },
@@ -51,6 +58,9 @@ internal static class RevitCommands
         App.ActiveUIDocument ?? throw new BridgeException("No active Revit document. Open a project or family first.");
 
     private static Document Doc => UiDoc.Document;
+
+    private static IReadOnlyList<string> FamilyFolders(BridgeConfig config) => FamilyFiles.Folders(config,
+        new[] { FamilyFiles.DefaultFolder }.Concat(App.Application.GetLibraryPaths().Values));
 
     private static ElementId Id(long value) => RevitCompat.ToElementId(value);
 
@@ -119,7 +129,7 @@ internal static class RevitCommands
         throw new BridgeException($"Unknown category '{category}'. Use a BuiltInCategory name like 'OST_Walls' or the category name shown in Revit.");
     }
 
-    private static Type ResolveClass(string className)
+    internal static Type ResolveClass(string className)
     {
         var asm = typeof(Element).Assembly;
         var type = asm.GetType(className, false, true)

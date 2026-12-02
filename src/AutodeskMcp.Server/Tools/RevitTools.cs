@@ -91,6 +91,18 @@ public sealed class ViewportMove
     public double[] Center { get; set; } = Array.Empty<double>();
 }
 
+public sealed class FamilyLoadSpec
+{
+    [Description("Family file relative to a family folder, e.g. 'Doors/M_Door-Single.rfa' (see revit_list_family_files).")]
+    public string File { get; set; } = "";
+
+    [Description("Which family folder; only needed if the same file name exists in several.")]
+    public string? Folder { get; set; }
+
+    [Description("Load only these types (for families with type catalogs). Omit to load the family.")]
+    public string[]? Types { get; set; }
+}
+
 [McpServerToolType]
 public sealed class RevitTools(HostGateway gateway, ScriptCompiler compiler)
 {
@@ -245,6 +257,83 @@ public sealed class RevitTools(HostGateway gateway, ScriptCompiler compiler)
         [Description(InstanceDesc)] string? instanceId = null,
         CancellationToken ct = default)
         => Batch(instanceId, "tag_elements", new { viewId, elementIds, category, tagTypeId, leader, orientation, offset, units }, ct);
+
+    [McpServerTool(Name = "revit_list_families", ReadOnly = true, Idempotent = true, OpenWorld = false)]
+    [Description("Loaded families (doors, furniture, tags, ...) with category, types and instance counts; paged. System families " +
+                 "such as walls and floors are not families here: use revit_list_elements with typesOnly=true.")]
+    public Task<string> ListFamilies(
+        [Description("Optional category, e.g. 'OST_Doors'.")] string? category = null,
+        [Description("Optional part of the family name.")] string? nameContains = null,
+        [Description("Include each family's types (default true).")] bool includeTypes = true,
+        [Description("Maximum families (default 100).")] int limit = 100,
+        [Description("Families to skip.")] int offset = 0,
+        [Description(InstanceDesc)] string? instanceId = null,
+        CancellationToken ct = default)
+        => Batch(instanceId, "list_families", new { category, nameContains, includeTypes, limit, offset }, ct);
+
+    [McpServerTool(Name = "revit_audit_families", ReadOnly = true, Idempotent = true, OpenWorld = false)]
+    [Description("Audits loaded families: counts per category, families and types without placed instances (with Revit's own " +
+                 "purge verdict on 2024 and later), in-place families and names that look like copies. Deletes nothing.")]
+    public Task<string> AuditFamilies(
+        [Description("Maximum entries listed per finding (default 100); totals are always complete.")] int limit = 100,
+        [Description(InstanceDesc)] string? instanceId = null,
+        CancellationToken ct = default)
+        => Batch(instanceId, "audit_families", new { limit }, ct);
+
+    [McpServerTool(Name = "revit_list_family_files", ReadOnly = true, Idempotent = true, OpenWorld = false)]
+    [Description("The folders families may be loaded from and the .rfa files in them.")]
+    public Task<string> ListFamilyFiles(
+        [Description("Optional part of the file or sub-folder name.")] string? nameContains = null,
+        [Description("Maximum files (default 200).")] int limit = 200,
+        [Description(InstanceDesc)] string? instanceId = null,
+        CancellationToken ct = default)
+        => Batch(instanceId, "list_family_files", new { nameContains, limit }, ct);
+
+    [McpServerTool(Name = "revit_load_families", ReadOnly = false, Destructive = true, Idempotent = true, OpenWorld = false)]
+    [Description("Loads families from the allowed family folders in one undoable transaction. A family already in the project " +
+                 "is kept unless overwrite is true. Any file that cannot be loaded cancels the whole call.")]
+    public Task<string> LoadFamilies(
+        [Description("Families to load.")] List<FamilyLoadSpec> families,
+        [Description("Replace families that are already loaded with the file's version (default false).")] bool overwrite = false,
+        [Description("With overwrite: also replace parameter values of existing types (default false).")] bool overwriteParameterValues = false,
+        [Description(InstanceDesc)] string? instanceId = null,
+        CancellationToken ct = default)
+        => Batch(instanceId, "load_families", new { families, overwrite, overwriteParameterValues }, ct);
+
+    [McpServerTool(Name = "revit_list_links", ReadOnly = true, Idempotent = true, OpenWorld = false)]
+    [Description("Linked Revit models: load status, path, attachment, nesting, and each placed instance's origin, rotation and " +
+                 "pinned state. CAD links are not included.")]
+    public Task<string> ListLinks(
+        [Description("Unit for origins: 'mm' (default), 'cm', 'm', 'ft' or 'in'.")] string units = "mm",
+        [Description(InstanceDesc)] string? instanceId = null,
+        CancellationToken ct = default)
+        => Call(instanceId, "list_links", new { units }, ct);
+
+    [McpServerTool(Name = "revit_list_linked_elements", ReadOnly = true, Idempotent = true, OpenWorld = false)]
+    [Description("Elements of a loaded linked model, by category or class, with locations and bounding boxes in the host " +
+                 "model's coordinates; paged. Linked models cannot be edited, and the returned linked...Id values must not be passed to other revit_ tools.")]
+    public Task<string> ListLinkedElements(
+        [Description("Link instance id (instanceId under revit_list_links).")] long linkInstanceId,
+        [Description("Category, e.g. 'OST_Walls'. This or className is required.")] string? category = null,
+        [Description("API class name, e.g. 'Wall' or 'Level'.")] string? className = null,
+        [Description("Optional part of the element name.")] string? nameContains = null,
+        [Description("Include instance parameters (default false).")] bool includeParameters = false,
+        [Description("Unit for coordinates: 'mm' (default), 'cm', 'm', 'ft' or 'in'.")] string units = "mm",
+        [Description("Maximum elements (default 100).")] int limit = 100,
+        [Description("Elements to skip.")] int offset = 0,
+        [Description(InstanceDesc)] string? instanceId = null,
+        CancellationToken ct = default)
+        => Batch(instanceId, "list_linked_elements",
+            new { linkInstanceId, category, className, nameContains, includeParameters, units, limit, offset }, ct);
+
+    [McpServerTool(Name = "revit_reload_links", ReadOnly = false, Destructive = true, Idempotent = true, OpenWorld = false)]
+    [Description("Reloads linked Revit models from their current paths. This CANNOT be undone and may clear Revit's Undo " +
+                 "history. Each link reports its own result.")]
+    public Task<string> ReloadLinks(
+        [Description("Link type ids (linkTypeId under revit_list_links).")] long[] linkTypeIds,
+        [Description(InstanceDesc)] string? instanceId = null,
+        CancellationToken ct = default)
+        => Batch(instanceId, "reload_links", new { linkTypeIds }, ct);
 
     private const string FileNameDesc = "Optional file name without folder; the extension is added. Existing files are never overwritten.";
 

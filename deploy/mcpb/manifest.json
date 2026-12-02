@@ -27,7 +27,8 @@
         "AUTODESK_MCP_ALLOW_MODIFICATIONS": "${user_config.allow_modifications}",
         "AUTODESK_MCP_ALLOW_CODE_EXECUTION": "${user_config.allow_code_execution}",
         "AUTODESK_MCP_TIMEOUT_SECONDS": "${user_config.main_thread_timeout_seconds}",
-        "AUTODESK_MCP_EXPORT_FOLDER": "${user_config.export_folder}"
+        "AUTODESK_MCP_EXPORT_FOLDER": "${user_config.export_folder}",
+        "AUTODESK_MCP_FAMILY_FOLDERS": "${user_config.family_folders}"
       }
     }
   },
@@ -52,6 +53,13 @@
     { "name": "revit_export_dwg", "description": "Export Revit views or sheets to DWG" },
     { "name": "revit_export_ifc", "description": "Export the Revit project to IFC" },
     { "name": "revit_export_schedule", "description": "Export a Revit schedule to CSV or XLSX" },
+    { "name": "revit_list_families", "description": "List loaded Revit families and their types" },
+    { "name": "revit_audit_families", "description": "Audit Revit families: no instances, in-place, likely copies" },
+    { "name": "revit_list_family_files", "description": "List family files available to load" },
+    { "name": "revit_load_families", "description": "Load Revit families from the allowed folders (one undoable step)" },
+    { "name": "revit_list_links", "description": "List linked Revit models, their status and placement" },
+    { "name": "revit_list_linked_elements", "description": "Read elements of a linked Revit model in host coordinates" },
+    { "name": "revit_reload_links", "description": "Reload linked Revit models (not undoable)" },
     { "name": "revit_set_parameters", "description": "Set Revit element parameters (one undoable step)" },
     { "name": "revit_create_walls", "description": "Create Revit walls (one undoable step)" },
     { "name": "revit_delete_elements", "description": "Delete Revit elements (one undoable step)" },
@@ -107,6 +115,12 @@
       "type": "directory",
       "title": "Export folder",
       "description": "The only folder the PDF, DWG, IFC and schedule exports write to. Leave empty for \"AutodeskMcp Exports\" in Documents. Restart Revit/AutoCAD after changing this.",
+      "required": false
+    },
+    "family_folders": {
+      "type": "string",
+      "title": "Family folders",
+      "description": "The only folders Revit families may be loaded from, as full paths separated by ';'. Leave empty for \"AutodeskMcp Families\" in Documents plus Revit's library paths. Restart Revit after changing this.",
       "required": false
     }
   }

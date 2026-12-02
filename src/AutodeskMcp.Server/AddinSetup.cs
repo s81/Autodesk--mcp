@@ -29,6 +29,7 @@ internal static class AddinSetup
     internal const string AllowCodeExecutionVar = "AUTODESK_MCP_ALLOW_CODE_EXECUTION";
     internal const string TimeoutVar = "AUTODESK_MCP_TIMEOUT_SECONDS";
     internal const string ExportFolderVar = "AUTODESK_MCP_EXPORT_FOLDER";
+    internal const string FamilyFoldersVar = "AUTODESK_MCP_FAMILY_FOLDERS";
 
     /// <summary>What the last <see cref="RunAtStartup"/> did; null when it did not run.</summary>
     public static SetupResult? Last { get; private set; }
@@ -179,7 +180,8 @@ internal static class AddinSetup
         bool? allowCode = ParseBool(env(AllowCodeExecutionVar));
         int? timeout = ParseTimeout(env(TimeoutVar));
         string? exportFolder = ParseFolder(env(ExportFolderVar));
-        if (allowModifications is null && allowCode is null && timeout is null && exportFolder is null) return;
+        string? familyFolders = ParseFolder(env(FamilyFoldersVar));
+        if (allowModifications is null && allowCode is null && timeout is null && exportFolder is null && familyFolders is null) return;
 
         try
         {
@@ -205,6 +207,7 @@ internal static class AddinSetup
             if (allowCode is bool c) Set("allowCodeExecution", JsonValue.Create(c));
             if (timeout is int t) Set("mainThreadTimeoutSeconds", JsonValue.Create(t));
             if (exportFolder is not null) Set("exportFolder", JsonValue.Create(exportFolder)!);
+            if (familyFolders is not null) Set("familyFolders", JsonValue.Create(familyFolders)!);
             if (!changed) return;
 
             Directory.CreateDirectory(Path.GetDirectoryName(configPath)!);

@@ -31,7 +31,7 @@ Key: **R** = read-only (never changes the model or drawing). **W** = changes the
 - **`autodesk-troubleshooting`**: walks through "no instances", add-in not loading, busy and timeout errors, wrong session and script errors, and points to the manual.
 
 ### Revit
-- **`revit-model-audit`**: read-only QA of levels, views and sheets, element types and counts, empty parameters and duplicate marks. Reports counts and example ids, and can select the findings in Revit. Fixes are offered, not applied.
+- **`revit-model-audit`**: read-only QA of levels, views and sheets, element types and counts, empty parameters and duplicate marks, loaded families and linked models. Reports counts and example ids, and can select the findings in Revit. Fixes are offered, not applied.
 - **`revit-quantity-takeoff`**: counts and measures (length, area, volume) by category, type and level, in the project's units, with totals and a list of what was excluded.
 - **`revit-schedule-export`**: reads a schedule as displayed and gives a table, CSV text, totals or a check against the model, and on request saves a CSV or XLSX file in the export folder. Warns when a schedule is longer than what was read.
 - **`revit-parameter-bulk-edit`**: sets one parameter on many elements (selected, or found by category, level, type). Shows a preview table first; the whole batch is one undo step. Type parameters are set on the type id and affect every instance of the type.
@@ -62,6 +62,10 @@ Key: **R** = read-only (never changes the model or drawing). **W** = changes the
 | **Mark** | Revit's identifier parameter, often a door or window number; should be unique. |
 | **Schedule** | A Revit table view of element data (door schedule, room schedule). |
 | **Level** | A Revit floor reference with an elevation. |
+| **Family / type** | A reusable Revit component (a door, a chair) saved as an `.rfa` file, and its sizes or variants. |
+| **System family / in-place family** | Walls, floors and the like, built into Revit and not loadable; a one-off component modelled inside the project. |
+| **Family folder** | A folder families may be loaded from. |
+| **Linked model / link instance** | Another Revit file referenced by the project, and each placement of it. A nested link arrives inside another link. |
 | **View / view template** | A plan, section, 3D or other way of looking at the Revit model; a template is a saved set of view settings applied to views. |
 | **Sheet / title block** | A Revit drawing sheet, and the border-and-title family on it. |
 | **Viewport** | The window on a sheet that shows one view. Deleting it takes the view off the sheet but keeps the view. |

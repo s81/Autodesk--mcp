@@ -1,11 +1,11 @@
 ---
 name: revit-model-audit
-description: Read-only quality audit of the open Revit model using the Autodesk MCP. Use when asked to check, audit, QA or review a Revit model, find missing parameters, unnamed or unplaced elements, duplicate marks, or summarize model contents. Changes nothing.
+description: Read-only quality audit of the open Revit model using the Autodesk MCP. Use when asked to check, audit, QA or review a Revit model, find missing parameters, unnamed or unplaced elements, duplicate marks, or summarize model contents, audit loaded families or check linked models. Changes nothing.
 ---
 
 # Revit model audit (read-only)
 
-Use only read tools: `revit_get_session_info`, `revit_list_levels`, `revit_list_views`, `revit_list_elements`, `revit_get_elements`, `revit_get_schedule_data`. Do not change the model. Run `autodesk-session-check` first.
+Use only read tools: `revit_get_session_info`, `revit_list_levels`, `revit_list_views`, `revit_list_elements`, `revit_get_elements`, `revit_get_schedule_data`, `revit_audit_families`, `revit_list_families`, `revit_list_links`. Do not change the model. Run `autodesk-session-check` first.
 
 ## Steps
 1. **Scope.** Ask only if unclear: whole model or specific categories (default: Walls, Doors, Windows, Rooms, Floors, Generic Models) and which parameters matter (default: Mark, Comments, Fire Rating, Level).
@@ -17,6 +17,8 @@ Use only read tools: `revit_get_session_info`, `revit_list_levels`, `revit_list_
    - Unplaced rooms (category Rooms): they have no `location` and no level in the listing, so confirm with `revit_get_elements` (Area is 0 or "Not Placed") before reporting
 4. **Parameters.** For the elements in scope, `revit_get_elements` in batches of ~100 ids. Flag empty required parameters and duplicate Mark values. Keep the list of ids per finding.
 5. **Schedules.** If the user names a schedule, read it with `revit_get_schedule_data` and flag blank cells, zero or negative quantities, and rows that disagree with the element counts.
+6. **Families.** `revit_audit_families` for types and families without instances, in-place families and likely copies. Call them "without instances", not "unused": only entries with `revitSaysUnused` (Revit 2024+) have Revit's verdict, and categories in `usageNotCounted` were not judged.
+7. **Links.** `revit_list_links`: flag links that are not loaded, unpinned instances, mirrored or unexpectedly rotated instances, and absolute paths where the team uses relative ones. Reloading changes the session and cannot be undone: leave it to `autodesk-safe-edit`.
 
 ## Report
 - A short table: check, count, severity (error / warning / info).

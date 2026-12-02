@@ -65,6 +65,10 @@ add about seven DLLs that can clash with other add-ins loaded in the same Revit/
 | `revit_create_sheets` | Batch of sheets with number, name and title block |
 | `revit_place_views` / `revit_move_viewports` | Views, legends and schedules onto a sheet; move viewports (**explicit `units`**) |
 | `revit_tag_elements` | Tag elements, rooms, spaces and areas in a view, by id or category; skips what is already tagged |
+| `revit_list_families` / `revit_audit_families` | Loaded families and types with instance counts; audit of types without instances, in-place families and likely copies (Revit's purge verdict on 2024+) |
+| `revit_list_family_files` / `revit_load_families` | Browse and load `.rfa` files from the allowed family folders; loaded families are kept unless `overwrite` |
+| `revit_list_links` / `revit_list_linked_elements` | Linked Revit models with status, path and placement; their elements in host coordinates |
+| `revit_reload_links` | Reload linked models (**cannot be undone**) |
 | `revit_get_schedule_data` | Schedule header and body cells, as displayed |
 | `revit_export_pdf` / `revit_export_dwg` | Views and sheets to PDF (combined or one per view) or DWG (optional saved export setup and format) |
 | `revit_export_ifc` | The project (or one view's content) to IFC; the model is left unchanged |
@@ -95,6 +99,10 @@ command is running.
 nothing is overwritten: a taken name gets ` (2)`, and an export that produces several files gets its own
 sub-folder. Exports don't change the model, so they also work with `allowModifications: false`. The server
 waits up to 30 minutes for one.
+
+**Family loading** (also after 0.4.0) reads only from `familyFolders` in `config.json`, full paths separated by
+`;` (default `Documents\AutodeskMcp Families` plus Revit's library paths). The caller passes a `.rfa` name
+relative to one of them, never an absolute path.
 
 ## Build
 

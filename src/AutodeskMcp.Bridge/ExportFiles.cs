@@ -34,7 +34,7 @@ public static class ExportFiles
     }
 
     // Path.IsPathRooted also accepts "\folder" and "C:folder", which depend on the host's current directory.
-    private static bool IsFullPath(string path)
+    internal static bool IsFullPath(string path)
     {
         if (Path.DirectorySeparatorChar == '/') return path.StartsWith("/", StringComparison.Ordinal);
         if (path.StartsWith(@"\\", StringComparison.Ordinal)) return true;
