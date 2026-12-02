@@ -231,7 +231,7 @@ public sealed class RevitTools(HostGateway gateway, ScriptCompiler compiler)
 
     [McpServerTool(Name = "revit_tag_elements", ReadOnly = false, Destructive = false, Idempotent = false, OpenWorld = false)]
     [Description("Tags elements, rooms, spaces or areas in a view, in one undoable transaction. Pass elementIds, or a category " +
-                 "to tag everything of it visible in the view. Elements already tagged there, not visible or not placed are " +
+                 "to tag everything of it visible in the view. Rooms, spaces and areas are tagged in plan views only. Elements already tagged there, not visible or not placed are" +
                  "skipped and listed with the reason; any other failure changes nothing. The tag family must be loaded.")]
     public Task<string> TagElements(
         [Description("View to tag in: a plan, section, elevation, drafting or locked 3D view.")] long viewId,

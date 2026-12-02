@@ -357,6 +357,8 @@ internal static class RevitDocumentation
                 var element = doc.GetElement(RevitCompat.ToElementId(id)) ?? throw new BridgeException($"Element {id} not found.");
                 if (tagged.Contains(id)) { Skip(id, "already tagged in this view"); continue; }
                 if (element is SpatialElement { Location: null }) { Skip(id, "not placed"); continue; }
+                // Their tags are positioned in plan coordinates, which mean nothing in a section or 3D view.
+                if (element is SpatialElement && view is not ViewPlan) { Skip(id, "rooms, spaces and areas are only tagged in plan views"); continue; }
                 if (!visible.Contains(id)) { Skip(id, "not visible in this view"); continue; }
                 var anchor = Anchor(element, view);
                 if (anchor is null) { Skip(id, "no location to put a tag at"); continue; }

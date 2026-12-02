@@ -60,8 +60,8 @@ Run on a scratch project with a title block, door and room tag families loaded. 
 | V7 | Place the same plan on A902 | Error says it is already on A901; a legend can go on both | | |
 | V8 | "Move that viewport to the left half of the sheet" | `revit_get_sheet` then `revit_move_viewports`; units correct | | |
 | V9 | "Tag all doors in the Level 1 plan", then repeat | First run tags them; second run creates nothing and lists them as already tagged | | |
-| V10 | "Tag all rooms" (include an unplaced room), then repeat | Room tags placed; unplaced room skipped; no duplicates on repeat | | |
-| V11 | Tag in a section, in a locked 3D view, and in an unlocked 3D view | First two work; unlocked 3D is refused | | |
+| V10 | "Tag all rooms" (include an unplaced room and a placed but not enclosed one), then repeat | Room tags placed; unplaced room skipped; note what happens to the unenclosed room; no duplicates on repeat | | |
+| V11 | Tag doors in a section, in a locked 3D view, and in an unlocked 3D view; then rooms in the section | Doors work in the first two; unlocked 3D is refused; rooms are skipped as plan-only | | |
 | V12 | Tag with a leader, vertical, and offset 500 mm; and with a specific tag type | As asked | | |
 | V13 | "Rename sheet A901 to A903 and set the plan's scale to 1:200" | `revit_set_parameters` works on sheet number and view scale | | |
 | V14 | `allowModifications: false` | Create, place, move and tag are refused; `revit_get_sheet` and `revit_open_view` work | | |

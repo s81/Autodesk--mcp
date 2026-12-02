@@ -12,7 +12,7 @@ Follow this order for every change. Reading is free; writing needs a plan.
 3. **Preview.** Tell the user the count and a short sample (id/handle, name, current value, new value). For more than ~20 items, show the first 10 and the total. Stop here if the user said "show me first".
 4. **Confirm anything destructive.** Deletes, `revit_set_parameters` on many elements, `autocad_modify_entities` with `delete`, and any script or command need a clear yes for that specific change.
 5. **Use the dedicated tool.** Prefer, in this order:
-   - Revit: `revit_set_parameters`, `revit_create_walls`, `revit_delete_elements`, `revit_set_selection`
+   - Revit: `revit_set_parameters`, `revit_create_walls`, `revit_delete_elements`, `revit_set_selection`, `revit_create_views`, `revit_create_sheets`, `revit_place_views`, `revit_move_viewports`, `revit_tag_elements`
    - AutoCAD: `autocad_create_layer`, `autocad_create_entities`, `autocad_modify_entities`, `autocad_insert_block`
    - Last resort: `revit_execute_csharp`, `autocad_execute_csharp`, `autocad_send_command`. Say why no dedicated tool fits.
 6. **Batch into one call** where the tool allows it. `revit_set_parameters` is all-or-nothing and one undo step; many small calls are many undo steps.
