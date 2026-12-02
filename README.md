@@ -157,6 +157,16 @@ git push origin v0.1.0
 Removing the extension in Claude does not remove the add-ins; run `install.ps1 -Uninstall` from the
 `AutodeskMcp-All` zip for that. Use only one method on a PC: the extension or the zip installer below.
 
+### Skills
+
+The release includes 12 ready-made Claude skills (safe editing, session check, model audit, parameter
+bulk edit, schedule export, layer standards, drawing cleanup and more) in `AutodeskMcp-Skills-v<version>.zip`.
+The same files are inside the `.mcpb` under `skills/`, but Claude Desktop does not load skills from an
+extension, so install them separately:
+
+* **Claude Code:** extract the zip so each skill sits in `%USERPROFILE%\.claude\skills\<skill-name>\SKILL.md`.
+* **Claude Desktop:** zip one skill folder at a time and add it in **Settings → Skills**.
+
 ### Alternative: zip + PowerShell installer
 
 1. Download `AutodeskMcp-All-v<version>.zip` from the latest release and **extract the whole zip** to a

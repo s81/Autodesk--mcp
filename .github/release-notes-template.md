@@ -7,6 +7,7 @@ Autodesk MCP Bridge: an MCP server plus add-ins that let MCP clients (Claude Des
 | File | What it is | Extract to |
 |---|---|---|
 | `AutodeskMcp-v{{VERSION}}.mcpb` | Claude Desktop extension: server + all add-ins | install from Claude Desktop (no extracting) |
+| `AutodeskMcp-Skills-v{{VERSION}}.zip` | 12 Claude skills for Revit and AutoCAD work (also inside the .mcpb under `skills/`) | Claude Code: `%USERPROFILE%\.claude\skills\`; Claude Desktop: add each skill folder as a zip in Settings → Skills |
 | `AutodeskMcp-All-v{{VERSION}}.zip` | Everything + `scripts/install.ps1` (auto-detects your installed years) | anywhere, then run `powershell -ExecutionPolicy Bypass -File scripts\install.ps1` inside the extracted folder |
 | `AutodeskMcp-Server-win-x64-v{{VERSION}}.zip` | MCP server, self-contained (no .NET install needed) | anywhere; point your MCP client at `AutodeskMcp.Server.exe` |
 | `AutodeskMcp-Revit2022-v{{VERSION}}.zip` | Revit 2022 add-in (.NET Framework 4.8) | `%APPDATA%\Autodesk\Revit\Addins\2022\` |
