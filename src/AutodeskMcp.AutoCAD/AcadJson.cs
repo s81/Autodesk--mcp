@@ -102,6 +102,35 @@ internal static class AcadJson
             case DBPoint pt:
                 o["position"] = P(pt.Position);
                 break;
+            case Table table: // a Table is also a BlockReference, so this comes first
+                o["position"] = P(table.Position);
+                o["rows"] = table.Rows.Count;
+                o["columns"] = table.Columns.Count;
+                if (details)
+                {
+                    var cells = new JsonArray();
+                    for (int r = 0; r < table.Rows.Count && r < 200; r++)
+                    {
+                        var line = new JsonArray();
+                        for (int c = 0; c < table.Columns.Count && c < 50; c++) line.Add(table.Cells[r, c].TextString);
+                        cells.Add(line);
+                    }
+                    o["cells"] = cells;
+                }
+                break;
+            case MLeader leader:
+                if (leader.ContentType == ContentType.MTextContent)
+                {
+                    using var content = leader.MText;
+                    o["text"] = content.Text;
+                    o["textLocation"] = P(content.Location);
+                }
+                var arrows = new JsonArray();
+                foreach (int cluster in leader.GetLeaderIndexes())
+                    foreach (int line in leader.GetLeaderLineIndexes(cluster))
+                        arrows.Add(P(leader.GetFirstVertex(line)));
+                o["arrowPoints"] = arrows;
+                break;
             case BlockReference br:
                 o["blockName"] = EffectiveName(br, tr);
                 o["position"] = P(br.Position);
@@ -131,6 +160,7 @@ internal static class AcadJson
             case Dimension d:
                 o["measurement"] = R(d.Measurement);
                 o["dimensionText"] = d.DimensionText;
+                o["dimensionStyle"] = d.DimensionStyleName;
                 break;
             case Hatch h:
                 o["patternName"] = h.PatternName;

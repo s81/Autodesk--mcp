@@ -33,6 +33,11 @@ internal static class AcadCommands
         new BridgeCommand("create_entities", CreateEntities) { Modifies = true },
         new BridgeCommand("modify_entities", ModifyEntities) { Modifies = true },
         new BridgeCommand("insert_block", InsertBlock) { Modifies = true },
+        new BridgeCommand("create_dimensions", p => Write((db, tr) => AcadAnnotation.CreateDimensions(db, tr, p))) { Modifies = true },
+        new BridgeCommand("create_mleaders", p => Write((db, tr) => AcadAnnotation.CreateMLeaders(db, tr, p))) { Modifies = true },
+        new BridgeCommand("create_table", p => Write((db, tr) => AcadAnnotation.CreateTable(db, tr, p))) { Modifies = true },
+        new BridgeCommand("set_attributes", p => Write((db, tr) => AcadAnnotation.SetAttributes(db, tr, p))) { Modifies = true },
+        new BridgeCommand("explode_blocks", p => Write((db, tr) => AcadAnnotation.ExplodeBlocks(db, tr, p))) { Modifies = true },
         new BridgeCommand("send_command", SendCommand) { Modifies = true },
         new BridgeCommand("execute_script", ExecuteScript) { Modifies = true, ExecutesCode = true },
     };
@@ -73,7 +78,7 @@ internal static class AcadCommands
                 $"AutoCAD is busy with a command ({doc.CommandInProgress}). Finish or cancel it (Esc), then retry.");
     }
 
-    private static ObjectId ParseHandle(Database db, string handle)
+    internal static ObjectId ParseHandle(Database db, string handle)
     {
         try
         {
@@ -89,7 +94,7 @@ internal static class AcadCommands
         }
     }
 
-    private static ObjectId SpaceId(Database db, Transaction tr, string? space)
+    internal static ObjectId SpaceId(Database db, Transaction tr, string? space)
     {
         if (space is null || string.IsNullOrWhiteSpace(space) || space.Equals("model", StringComparison.OrdinalIgnoreCase) ||
             space.Equals("modelspace", StringComparison.OrdinalIgnoreCase))
@@ -116,13 +121,13 @@ internal static class AcadCommands
             .ToList();
     }
 
-    private static Point3d Pt(JsonNode? node, string what)
+    internal static Point3d Pt(JsonNode? node, string what)
     {
         var p = Params.Point(node, what);
         return new Point3d(p[0], p[1], p[2]);
     }
 
-    private static double Rad(double degrees) => degrees * Math.PI / 180.0;
+    internal static double Rad(double degrees) => degrees * Math.PI / 180.0;
 
     // ---------------------------------------------------------------- read
 
@@ -283,7 +288,7 @@ internal static class AcadCommands
 
     // ---------------------------------------------------------------- write
 
-    private static ObjectId RequireLayer(Database db, Transaction tr, string name)
+    internal static ObjectId RequireLayer(Database db, Transaction tr, string name)
     {
         var table = (LayerTable)tr.GetObject(db.LayerTableId, OpenMode.ForRead);
         if (!table.Has(name)) throw new BridgeException($"Layer '{name}' does not exist. Create it with autocad_create_layer.");

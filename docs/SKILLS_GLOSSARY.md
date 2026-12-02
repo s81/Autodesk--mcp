@@ -15,7 +15,7 @@ Key: **R** = read-only (never changes the model or drawing). **W** = changes the
 | `autodesk-troubleshooting` | Both | R | "It's not working", "Claude can't see Revit", a tool timed out |
 | `revit-model-audit` | Revit | R | "Audit my model", "any unplaced rooms?", "find missing parameters" |
 | `revit-quantity-takeoff` | Revit | R | "Count doors by level", "total wall length and area" |
-| `revit-schedule-export` | Revit | R | "Show the door schedule", "give it to me as CSV" |
+| `revit-schedule-export` | Revit | R or W | "Show the door schedule", "give it to me as CSV" |
 | `revit-parameter-bulk-edit` | Revit | W | "Set Comments to X on the selected elements", "number the doors D-101…" |
 | `revit-walls-from-description` | Revit | W | "Draw a 6 m × 4 m room on Level 1" |
 | `autocad-layer-standards` | AutoCAD | R or W | "Check my layers against AIA", "move entities to the right layers" |
@@ -33,14 +33,14 @@ Key: **R** = read-only (never changes the model or drawing). **W** = changes the
 ### Revit
 - **`revit-model-audit`**: read-only QA of levels, views and sheets, element types and counts, empty parameters and duplicate marks, loaded families and linked models. Reports counts and example ids, and can select the findings in Revit. Fixes are offered, not applied.
 - **`revit-quantity-takeoff`**: counts and measures (length, area, volume) by category, type and level, in the project's units, with totals and a list of what was excluded.
-- **`revit-schedule-export`**: reads a schedule as displayed and gives a table, CSV text, totals or a check against the model, and on request saves a CSV or XLSX file in the export folder. Warns when a schedule is longer than what was read.
+- **`revit-schedule-export`**: reads a schedule as displayed and gives a table, CSV text, totals or a check against the model, and on request saves a CSV or XLSX file in the export folder. Warns when a schedule is longer than what was read. Can also create a schedule or material take-off, after your confirmation.
 - **`revit-parameter-bulk-edit`**: sets one parameter on many elements (selected, or found by category, level, type). Shows a preview table first; the whole batch is one undo step. Type parameters are set on the type id and affect every instance of the type.
 - **`revit-walls-from-description`**: turns a description or coordinates into straight walls on a level, with a chosen wall type and height. Curved walls and openings need a script, which Claude shows first.
 
 ### AutoCAD
 - **`autocad-layer-standards`**: compares layers and entities with a naming and property standard (AIA/NCS or yours), then reports or fixes. Locked layers must be unlocked first.
 - **`autocad-drawing-cleanup`**: finds entities on layer 0, empty layers, unused blocks, stray text and tiny entities, and fixes what you approve.
-- **`autocad-block-placement`**: inserts blocks at many points from a list or table, filling attributes. The block must already exist in the drawing.
+- **`autocad-block-placement`**: inserts blocks at many points from a list or table, filling attributes, and edits attributes on placed blocks. The block must already exist in the drawing.
 
 ### Both programs
 - **`revit-to-autocad-handoff`**: reads data from Revit (levels, rooms, schedules) and draws it in AutoCAD as text and layers. Revit is only read. Claude asks where the origin sits, because the two coordinate systems are not linked.
@@ -62,6 +62,9 @@ Key: **R** = read-only (never changes the model or drawing). **W** = changes the
 | **Mark** | Revit's identifier parameter, often a door or window number; should be unique. |
 | **Schedule** | A Revit table view of element data (door schedule, room schedule). |
 | **Level** | A Revit floor reference with an elevation. |
+| **Material take-off** | Quantities (area, volume) of each material inside elements, as a calculation or a Revit schedule. |
+| **Dimension style / table style / multileader** | AutoCAD's saved looks for dimensions and tables; a multileader is a note with one or more arrows. |
+| **Attribute / explode** | A text field in a block; exploding replaces a block with its separate parts. |
 | **Family / type** | A reusable Revit component (a door, a chair) saved as an `.rfa` file, and its sizes or variants. |
 | **System family / in-place family** | Walls, floors and the like, built into Revit and not loadable; a one-off component modelled inside the project. |
 | **Family folder** | A folder families may be loaded from. |

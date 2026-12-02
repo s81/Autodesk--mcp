@@ -334,6 +334,9 @@ public sealed class BridgeTests
                          "revit_place_views", "revit_move_viewports", "revit_tag_elements",
                          "revit_list_families", "revit_audit_families", "revit_list_family_files", "revit_load_families",
                          "revit_list_links", "revit_list_linked_elements", "revit_reload_links",
+                         "revit_quantity_takeoff", "revit_create_schedule",
+                         "autocad_create_dimensions", "autocad_create_mleaders", "autocad_create_table",
+                         "autocad_set_attributes", "autocad_explode_blocks",
                      })
                 Assert.Contains(expected, tools);
 
@@ -369,6 +372,34 @@ public sealed class BridgeTests
             var missing = await Rpc(4, "tools/call", new JsonObject { ["name"] = "autocad_get_session_info", ["arguments"] = new JsonObject() });
             Assert.True(missing["result"]!["isError"]!.GetValue<bool>());
             Assert.Contains("No running autocad instance", missing["result"]!["content"]![0]!["text"]!.GetValue<string>());
+
+            // Nested rows and tag/value maps arrive intact too.
+            using var autocad = new FakeHost("autocad", extra: new[]
+            {
+                new BridgeCommand("create_table", p => p.DeepClone()) { Modifies = true },
+                new BridgeCommand("set_attributes", p => p.DeepClone()) { Modifies = true },
+            });
+            async Task<JsonObject> Echo(int id, string tool, JsonObject arguments)
+            {
+                arguments["instanceId"] = autocad.Info.InstanceId;
+                var reply = await Rpc(id, "tools/call", new JsonObject { ["name"] = tool, ["arguments"] = arguments });
+                return JsonNode.Parse(reply["result"]!["content"]![0]!["text"]!.GetValue<string>())!.AsObject();
+            }
+            var table = await Echo(6, "autocad_create_table", new JsonObject
+            {
+                ["position"] = new JsonArray(0, 0),
+                ["headers"] = new JsonArray("Door", "Count"),
+                ["rows"] = new JsonArray(new JsonArray("D1", "3"), new JsonArray("D2", "5")),
+            });
+            Assert.Equal("5", table["rows"]![1]![1]!.GetValue<string>());
+            Assert.Equal("Count", table["headers"]![1]!.GetValue<string>());
+            var attributes = await Echo(7, "autocad_set_attributes", new JsonObject
+            {
+                ["attributes"] = new JsonObject { ["TAG_NO"] = "A-1" },
+                ["blockName"] = "TITLE",
+            });
+            Assert.Equal("A-1", attributes["attributes"]!["TAG_NO"]!.GetValue<string>());
+            Assert.Equal("TITLE", attributes["blockName"]!.GetValue<string>());
 
             Console.WriteLine($"MCP server exposes {tools.Count} tools: {string.Join(", ", tools.Order())}");
         }

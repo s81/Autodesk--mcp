@@ -18,8 +18,8 @@ Claude works on the file open in Revit or AutoCAD 2022–2027 on the same PC. No
 
 | Area | Revit | AutoCAD |
 | --- | --- | --- |
-| Read | Project info, levels, views, elements and their parameters, the current selection, schedule data; after version 0.4.0 also families (with an audit) and linked models | Drawing info, layers, entities and their properties, blocks |
-| Change | Set parameters, create walls, delete elements, change the selection; after version 0.4.0 also create views and sheets, place views on sheets, tag elements, load families and reload linked models | Create layers, draw lines, polylines, arcs, circles and text, move or modify entities, insert blocks, run commands |
+| Read | Project info, levels, views, elements and their parameters, the current selection, schedule data; after version 0.4.0 also families (with an audit), linked models and quantity take-offs | Drawing info, layers, entities and their properties, blocks |
+| Change | Set parameters, create walls, delete elements, change the selection; after version 0.4.0 also create views and sheets, place views on sheets, tag elements, load families, reload linked models and create schedules | Create layers, draw lines, polylines, arcs, circles and text, move or modify entities, insert blocks, run commands; after version 0.4.0 also dimensions, multileaders, tables, attribute editing and block explode |
 | Export (after version 0.4.0) | PDF and DWG from views and sheets, IFC, schedules as CSV or Excel (XLSX) | PDF from layouts, a DWG copy (optionally an older format) |
 | Advanced | Run a short C# script for anything else | Run a short C# script for anything else |
 
@@ -58,6 +58,9 @@ Write what you want in plain words, in English or Arabic. Name the program when 
 | Tags | "Tag all doors and rooms in the Level 1 floor plan." |
 | AutoCAD layers | "Create a layer A-ANNO-DIMS in yellow." |
 | AutoCAD drawing | "On layer S-STEEL draw a rectangle from 0,0 to 300,150." |
+| Quantities | "Take off wall areas and volumes by level in square metres." / "Create a material take-off schedule for floors." |
+| AutoCAD annotation | "Dimension this wall line." / "Add a leader saying 'See detail 5'." / "Draw this list as a table." |
+| AutoCAD blocks | "Change REV to B on every title block." / "Explode the selected block." |
 | AutoCAD edits | "Move everything on layer TEMP by 500,0." |
 | Anything else | "Using C#, list every family type in the project with its instance count." |
 
@@ -245,8 +248,8 @@ Source code, issues and releases: [github.com/s81/Autodesk--mcp](https://github.
 
 | المجال | Revit | AutoCAD |
 | --- | --- | --- |
-| القراءة | بيانات المشروع، المستويات (Levels)، المناظر (Views)، العناصر ومعاملاتها (Parameters)، التحديد الحالي، بيانات الجداول (Schedules)؛ وبعد الإصدار 0.4.0 أيضًا العائلات (Families) مع تدقيقها، والنماذج المرتبطة (Links) | بيانات الرسم، الطبقات (Layers)، الكائنات وخصائصها، البلوكات (Blocks) |
-| التعديل | تعبئة المعاملات، إنشاء الجدران، حذف العناصر، تغيير التحديد؛ وبعد الإصدار 0.4.0 أيضًا إنشاء المناظر واللوحات، ووضع المناظر على اللوحات، ووضع الوسوم (Tags) على العناصر، وتحميل العائلات، وإعادة تحميل النماذج المرتبطة | إنشاء الطبقات، رسم الخطوط والخطوط المتعددة والأقواس والدوائر والنصوص، نقل الكائنات أو تعديلها، إدراج البلوكات، تنفيذ الأوامر |
+| القراءة | بيانات المشروع، المستويات (Levels)، المناظر (Views)، العناصر ومعاملاتها (Parameters)، التحديد الحالي، بيانات الجداول (Schedules)؛ وبعد الإصدار 0.4.0 أيضًا العائلات (Families) مع تدقيقها، والنماذج المرتبطة (Links) وحصر الكميات | بيانات الرسم، الطبقات (Layers)، الكائنات وخصائصها، البلوكات (Blocks) |
+| التعديل | تعبئة المعاملات، إنشاء الجدران، حذف العناصر، تغيير التحديد؛ وبعد الإصدار 0.4.0 أيضًا إنشاء المناظر واللوحات، ووضع المناظر على اللوحات، ووضع الوسوم (Tags) على العناصر، وتحميل العائلات، وإعادة تحميل النماذج المرتبطة، وإنشاء الجداول | إنشاء الطبقات، رسم الخطوط والخطوط المتعددة والأقواس والدوائر والنصوص، نقل الكائنات أو تعديلها، إدراج البلوكات، تنفيذ الأوامر؛ وبعد الإصدار 0.4.0 أيضًا الأبعاد (Dimensions) وأسهم الملاحظات (Multileaders) والجداول وتعديل سمات البلوكات (Attributes) وتفكيك البلوكات (Explode) |
 | التصدير (بعد الإصدار 0.4.0) | PDF وDWG من المناظر واللوحات (Sheets)، وIFC، والجداول بصيغة CSV أو Excel (XLSX) | PDF من الـ Layouts، ونسخة DWG (بصيغة أقدم اختياريًا) |
 | متقدم | تشغيل سكربت C# قصير لأي مهمة أخرى | تشغيل سكربت C# قصير لأي مهمة أخرى |
 
@@ -285,6 +288,9 @@ Source code, issues and releases: [github.com/s81/Autodesk--mcp](https://github.
 | الوسوم (Tags) | "ضع وسومًا على كل الأبواب والغرف في مسقط Level 1." |
 | طبقات AutoCAD | "أنشئ طبقة A-ANNO-DIMS باللون الأصفر." |
 | الرسم في AutoCAD | "على الطبقة S-STEEL ارسم مستطيلًا من 0,0 إلى 300,150." |
+| الكميات | "احصر مساحات وأحجام الجدران حسب المستوى بالمتر المربع." / "أنشئ جدول حصر مواد للأرضيات." |
+| التوضيح في AutoCAD | "ضع بُعدًا على خط الجدار هذا." / "أضف سهم ملاحظة نصه 'See detail 5'." / "ارسم هذه القائمة كجدول." |
+| البلوكات في AutoCAD | "غيّر REV إلى B في كل بلوكات العنوان." / "فكّك البلوك المحدد." |
 | التعديل في AutoCAD | "انقل كل ما على الطبقة TEMP بمقدار 500,0." |
 | أي شيء آخر | "باستخدام C#، اسرد كل أنواع العائلات (Family Types) في المشروع مع عدد النسخ من كل نوع." |
 

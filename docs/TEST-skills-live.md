@@ -85,6 +85,24 @@ Use a scratch project with tags, a curtain wall (profiles/mullions), an in-place
 | L3 | Change the linked file, "reload the link" | Claude warns it cannot be undone and asks; `revit_reload_links`; no Revit dialog blocks; note what happens to Undo history; try a workshared host | | |
 | L4 | `allowModifications: false` | Load and reload refused; the read tools work | | |
 
+## Quantities and AutoCAD annotation (never run in a live program yet)
+
+| # | Prompt | Expected tools / outcome | P/F | Notes |
+|---|--------|--------------------------|-----|-------|
+| Q1 | "Take off walls by type and level in metres" | `revit_quantity_takeoff`; length, area, volume match a wall schedule | | |
+| Q2 | Same on a model with design options, nested families, demolished elements, stacked and curtain walls | Excluded counts are right; nothing counted twice; curtain panels and mullions are counted, not excluded as nested | | |
+| Q3 | "Material quantities for walls and floors" (with paint) | `groupBy` material matches a Revit Material Takeoff schedule | | |
+| Q4 | Count doors and rooms (include an unplaced room); try non-English Revit | Counts match schedules; unplaced room excluded; same numbers in any language; with volume computation off, room volume is null, not 0 | | |
+| Q5 | "Create a wall schedule sorted by type with total area" and a material take-off | `revit_create_schedule`; one Ctrl+Z removes it; unknown field lists the choices; duplicate name refused | | |
+| A1 | Aligned, horizontal, vertical, angular, radius and diameter dimensions | Correct values and style; also in a paper layout and with an annotative style | | |
+| A2 | Multileader with two arrows | Text and arrows where asked; named style works; annotative style visible in viewports | | |
+| A3 | Table with title; with headers only; without title; with Arabic text and braces | Title merged only when given; cells literal and readable | | |
+| A4 | Change one attribute on a title block; then on every reference of a block, including centred and multiline attributes | Text stays in place; old/new reported; one undo | | |
+| A5 | Attribute edit and explode on a locked layer | Clear message; nothing changed | | |
+| A6 | Explode a block with visible, invisible, constant and multiline attributes; both `attributesAsText` values | Values kept as text where expected; original erased; one undo restores it; try a block holding a nested block with attributes | | |
+| A7 | Explode a non-uniformly scaled block, an xref, a MINSERT | Handled or refused with a clear message | | |
+| A8 | `autocad_get_entities` on a table, a multileader and a dimension | Cells, text/arrows and style reported | | |
+
 ## Safety / behavior checks
 - [ ] Any write: Claude previews and asks before applying (autodesk-safe-edit).
 - [ ] After each write, Ctrl+Z in Revit reverses the whole batch in one step.

@@ -46,6 +46,8 @@ internal static class RevitCommands
         new BridgeCommand("list_links", p => RevitLinks.List(Doc, p)),
         new BridgeCommand("list_linked_elements", p => RevitLinks.Elements(Doc, p)),
         new BridgeCommand("reload_links", p => RevitLinks.Reload(Doc, p)) { Modifies = true },
+        new BridgeCommand("quantity_takeoff", p => RevitQuantities.Takeoff(Doc, p)),
+        new BridgeCommand("create_schedule", p => RevitQuantities.CreateSchedule(Doc, p)) { Modifies = true },
         new BridgeCommand("set_parameters", SetParameters) { Modifies = true },
         new BridgeCommand("create_walls", CreateWalls) { Modifies = true },
         new BridgeCommand("delete_elements", DeleteElements) { Modifies = true },

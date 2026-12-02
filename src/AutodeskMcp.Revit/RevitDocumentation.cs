@@ -468,7 +468,7 @@ internal static class RevitDocumentation
     }
 
     // Revit enforces unique view names and sheet numbers; model content is never renamed to work around it.
-    private static void Rename(Action set, string what)
+    internal static void Rename(Action set, string what)
     {
         try { set(); }
         catch (Autodesk.Revit.Exceptions.ArgumentException ex)
