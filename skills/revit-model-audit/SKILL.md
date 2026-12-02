@@ -14,6 +14,7 @@ Use only read tools: `revit_get_session_info`, `revit_list_levels`, `revit_list_
    - Elements with no level, or on an unexpected level
    - Types with zero instances (when `typesOnly` is compared to placed counts)
    - Default or placeholder type names ("Generic", "Default", "Type 1")
+   - Unplaced rooms (category Rooms): they have no `location` and no level in the listing, so confirm with `revit_get_elements` (Area is 0 or "Not Placed") before reporting
 4. **Parameters.** For the elements in scope, `revit_get_elements` in batches of ~100 ids. Flag empty required parameters and duplicate Mark values. Keep the list of ids per finding.
 5. **Schedules.** If the user names a schedule, read it with `revit_get_schedule_data` and flag blank cells, zero or negative quantities, and rows that disagree with the element counts.
 
