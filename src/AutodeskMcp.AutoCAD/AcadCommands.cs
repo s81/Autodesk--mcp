@@ -38,7 +38,8 @@ internal static class AcadCommands
         new BridgeCommand("create_table", p => Write((db, tr) => AcadAnnotation.CreateTable(db, tr, p))) { Modifies = true },
         new BridgeCommand("set_attributes", p => Write((db, tr) => AcadAnnotation.SetAttributes(db, tr, p))) { Modifies = true },
         new BridgeCommand("explode_blocks", p => Write((db, tr) => AcadAnnotation.ExplodeBlocks(db, tr, p))) { Modifies = true },
-        new BridgeCommand("send_command", SendCommand) { Modifies = true },
+        // The command line runs AutoLISP, so it counts as code execution.
+        new BridgeCommand("send_command", SendCommand) { Modifies = true, ExecutesCode = true },
         new BridgeCommand("execute_script", ExecuteScript) { Modifies = true, ExecutesCode = true },
     };
 

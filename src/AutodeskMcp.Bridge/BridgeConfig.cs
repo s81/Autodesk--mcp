@@ -15,7 +15,7 @@ public sealed class BridgeConfig
     /// <summary>When false every tool that changes the model/drawing is rejected.</summary>
     public bool AllowModifications { get; set; } = true;
 
-    /// <summary>When false the execute_csharp tools are rejected.</summary>
+    /// <summary>When false the execute_csharp tools and autocad_send_command are rejected.</summary>
     public bool AllowCodeExecution { get; set; } = true;
 
     /// <summary>How long a request may wait for the host's main thread before it is cancelled (it then never runs).</summary>

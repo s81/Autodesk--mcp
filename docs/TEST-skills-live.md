@@ -116,6 +116,12 @@ Use a scratch project with tags, a curtain wall (profiles/mullions), an in-place
 | T2 | Then ask for a sheet to be created | Claude calls `enable_toolsets`; note per client whether the new tools appear without a restart | | |
 | T3 | Leave the setting empty, and set a misspelled name | All tools; warning in the server log | | |
 
+## Code-execution switch (AutoCAD, never run live)
+
+| # | Check | Expect | Pass | Notes |
+| - | ----- | ------ | ---- | ----- |
+| S1 | Set `allowCodeExecution: false`, restart AutoCAD, ask for a zoom through the command line | `autocad_send_command` refused with a clear message; dedicated edit tools still work | | |
+
 ## Safety / behavior checks
 - [ ] Any write: Claude previews and asks before applying (autodesk-safe-edit).
 - [ ] After each write, Ctrl+Z in Revit reverses the whole batch in one step.

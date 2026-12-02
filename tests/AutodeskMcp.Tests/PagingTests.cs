@@ -178,7 +178,7 @@ public sealed class ToolsetTests
                               $"revit {(await revit.Tools()).Chars} chars; revit-core {offered.Names.Count} tools {offered.Chars} chars");
     }
 
-    private sealed class Server : IDisposable
+    internal sealed class Server : IDisposable
     {
         private readonly Process _process;
         private int _id;
@@ -234,6 +234,8 @@ public sealed class ToolsetTests
             var list = (await Rpc("tools/list"))["result"]!;
             return (list["tools"]!.AsArray().Select(t => t!["name"]!.GetValue<string>()).ToHashSet(), list.ToJsonString().Length);
         }
+
+        public async Task<JsonArray> ToolList() => (await Rpc("tools/list"))["result"]!["tools"]!.AsArray();
 
         public async Task<string> Call(string tool, JsonObject arguments)
         {

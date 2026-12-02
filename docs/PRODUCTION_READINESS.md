@@ -22,6 +22,7 @@ Honest status for a team rollout. "Verified" means checked; "Open" means not yet
 10. **Families and linked models** (added after 0.4.0) compile on all Revit years but have never run in a live Revit. Run rows F1–F8 and L1–L4. Decide whether the default family folders (Documents plus Revit's library paths) suit your team, or set `familyFolders`.
 11. **Quantity take-off, schedule creation and AutoCAD annotation tools** (added after 0.4.0) compile on all years but have never run in a live program. Run rows Q1–Q5 and A1–A8.
 12. **Paging, the reply size cap and toolsets** (added after 0.4.0) are tested against a fake host only. Run rows P1–P5 and T1–T3. Unknown until then: whether each Claude client refreshes its tool list after `enable_toolsets`, and whether 48,000 characters stays under the client's own limit (Claude Code: 25,000 tokens, and results over 50,000 characters go to a file) for text such as Arabic.
+13. **`autocad_send_command` and `allowCodeExecution`.** In v0.4.0 the switch does not block it, although the AutoCAD command line runs AutoLISP. Fixed after 0.4.0 (row S1). Until you deploy a newer build, use `allowModifications: false` where code execution must be off.
 
 ## Suggested rollout
 1. Pilot with 2–3 users on one Revit and one AutoCAD year; run the checklist.
