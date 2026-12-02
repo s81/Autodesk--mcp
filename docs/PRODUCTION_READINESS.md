@@ -18,6 +18,7 @@ Honest status for a team rollout. "Verified" means checked; "Open" means not yet
 6. **.NET 8** went out of support on 10 Nov 2026; Revit/AutoCAD 2025–2026 add-ins still target it because those products run on it.
 7. **Scratch state** from the AutoCAD test (unsaved `Drawing1.dwg` with layer `SKILLTEST`; AutoCAD may be waiting at a `-PURGE` prompt): press Esc, then close without saving.
 8. **Export tools** (added after 0.4.0) compile on all years but have never run in a live Revit or AutoCAD. Run rows E1–E10 in `docs/TEST-skills-live.md`. Also unchecked: whether the Claude client waits for an export that takes several minutes.
+9. **Views, sheets, viewports and tags** (added after 0.4.0) compile on all Revit years but have never run in a live Revit. Run rows V1–V14 in `docs/TEST-skills-live.md`.
 
 ## Suggested rollout
 1. Pilot with 2–3 users on one Revit and one AutoCAD year; run the checklist.

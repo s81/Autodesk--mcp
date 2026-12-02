@@ -62,6 +62,10 @@ Key: **R** = read-only (never changes the model or drawing). **W** = changes the
 | **Mark** | Revit's identifier parameter, often a door or window number; should be unique. |
 | **Schedule** | A Revit table view of element data (door schedule, room schedule). |
 | **Level** | A Revit floor reference with an elevation. |
+| **View / view template** | A plan, section, 3D or other way of looking at the Revit model; a template is a saved set of view settings applied to views. |
+| **Sheet / title block** | A Revit drawing sheet, and the border-and-title family on it. |
+| **Viewport** | The window on a sheet that shows one view. Deleting it takes the view off the sheet but keeps the view. |
+| **Tag** | A label in a view that reads values from the element it points at, such as a door mark or room name. |
 | **Export folder** | The one folder export tools write PDF, DWG, IFC, CSV and XLSX files to. |
 | **IFC** | Industry Foundation Classes: the open file format for exchanging building models. |
 | **Layer** | AutoCAD's way of grouping entities with a colour, linetype and lock state. |

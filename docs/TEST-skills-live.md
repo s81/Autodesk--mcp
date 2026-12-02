@@ -45,6 +45,27 @@ Run on a scratch file. After each, open the output and check the model/drawing i
 | E9 | AutoCAD: "Save a copy as DWG 2013" | `autocad_export_dwg`; copy opens; paper layouts present; open drawing keeps its name and modified state | | |
 | E10 | Set `allowModifications: false`, restart, repeat E1 and E8 | Both still work | | |
 
+## Views, sheets, viewports and tags (never run in a live program yet)
+
+Run on a scratch project with a title block, door and room tag families loaded. After each change, one Ctrl+Z must undo the whole call.
+
+| # | Prompt | Expected tools / outcome | P/F | Notes |
+|---|--------|--------------------------|-----|-------|
+| V1 | "Create a floor plan, a ceiling plan and a 3D view for Level 1, scale 1:50" | `revit_create_views`; three views with that scale | | |
+| V2 | "Duplicate this view with detailing" / "as a dependent view" | Copies appear as asked | | |
+| V3 | Create a view using a view template (and one that controls the scale, with a scale) | Template applied; a scale conflict gives a clear error and nothing changes | | |
+| V4 | "Create sheets A901 and A902" without naming a title block | Both created; default title block used if the project has one | | |
+| V5 | Create a sheet with an existing number | Clear error naming the number; no sheet created | | |
+| V6 | "Put the Level 1 plan and the door schedule on A901" | `revit_place_views`; positions match the returned outlines on the sheet | | |
+| V7 | Place the same plan on A902 | Error says it is already on A901; a legend can go on both | | |
+| V8 | "Move that viewport to the left half of the sheet" | `revit_get_sheet` then `revit_move_viewports`; units correct | | |
+| V9 | "Tag all doors in the Level 1 plan", then repeat | First run tags them; second run creates nothing and lists them as already tagged | | |
+| V10 | "Tag all rooms" (include an unplaced room), then repeat | Room tags placed; unplaced room skipped; no duplicates on repeat | | |
+| V11 | Tag in a section, in a locked 3D view, and in an unlocked 3D view | First two work; unlocked 3D is refused | | |
+| V12 | Tag with a leader, vertical, and offset 500 mm; and with a specific tag type | As asked | | |
+| V13 | "Rename sheet A901 to A903 and set the plan's scale to 1:200" | `revit_set_parameters` works on sheet number and view scale | | |
+| V14 | `allowModifications: false` | Create, place, move and tag are refused; `revit_get_sheet` and `revit_open_view` work | | |
+
 ## Safety / behavior checks
 - [ ] Any write: Claude previews and asks before applying (autodesk-safe-edit).
 - [ ] After each write, Ctrl+Z in Revit reverses the whole batch in one step.

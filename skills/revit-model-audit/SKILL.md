@@ -9,7 +9,7 @@ Use only read tools: `revit_get_session_info`, `revit_list_levels`, `revit_list_
 
 ## Steps
 1. **Scope.** Ask only if unclear: whole model or specific categories (default: Walls, Doors, Windows, Rooms, Floors, Generic Models) and which parameters matter (default: Mark, Comments, Fire Rating, Level).
-2. **Overview.** Levels (count, names, elevations; flag duplicate elevations or default names like "Level 1" if the project uses a naming scheme), views and sheets (unplaced views, sheets without a number or title).
+2. **Overview.** Levels (count, names, elevations; flag duplicate elevations or default names like "Level 1" if the project uses a naming scheme), views and sheets (unplaced views, meaning no `placedOn` in `revit_list_views`; sheets without a number or title).
 3. **Per category.** `revit_list_elements` with `category`, paging with `limit`/`offset` until done. Count instances per type. Flag:
    - Elements with no level, or on an unexpected level
    - Types with zero instances (when `typesOnly` is compared to placed counts)

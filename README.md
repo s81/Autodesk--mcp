@@ -59,7 +59,12 @@ add about seven DLLs that can clash with other add-ins loaded in the same Revit/
 | `revit_list_elements` | Filter by category (`OST_Walls` or the UI name), class, view, type/instance, name; paged |
 | `revit_get_elements` | Instance/type parameters (display value + raw value + storage type), location, bounding box |
 | `revit_get_selection` / `revit_set_selection` | Read or set the UI selection |
-| `revit_list_views` / `revit_list_levels` | Views and sheets; levels with elevations |
+| `revit_list_views` / `revit_list_levels` | Views, sheets and optionally view templates, with where each view is placed; levels with elevations |
+| `revit_get_sheet` / `revit_open_view` | A sheet's title blocks, viewports (with outlines) and schedules; switch Revit to a view |
+| `revit_create_views` | Floor, ceiling and structural plans, 3D isometric and drafting views, or duplicates; optional name, scale, template. Not sections, elevations or area plans |
+| `revit_create_sheets` | Batch of sheets with number, name and title block |
+| `revit_place_views` / `revit_move_viewports` | Views, legends and schedules onto a sheet; move viewports (**explicit `units`**) |
+| `revit_tag_elements` | Tag elements, rooms, spaces and areas in a view, by id or category; skips what is already tagged |
 | `revit_get_schedule_data` | Schedule header and body cells, as displayed |
 | `revit_export_pdf` / `revit_export_dwg` | Views and sheets to PDF (combined or one per view) or DWG (optional saved export setup and format) |
 | `revit_export_ifc` | The project (or one view's content) to IFC; the model is left unchanged |

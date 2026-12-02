@@ -32,6 +32,13 @@ internal static class RevitCommands
         new BridgeCommand("export_dwg", p => RevitExports.Dwg(Doc, config, p)),
         new BridgeCommand("export_ifc", p => RevitExports.Ifc(Doc, config, p)),
         new BridgeCommand("export_schedule", p => RevitExports.Schedule(Doc, config, p)),
+        new BridgeCommand("get_sheet", p => RevitDocumentation.GetSheet(Doc, p)),
+        new BridgeCommand("open_view", p => RevitDocumentation.OpenView(UiDoc, p)),
+        new BridgeCommand("create_views", p => RevitDocumentation.CreateViews(Doc, p)) { Modifies = true },
+        new BridgeCommand("create_sheets", p => RevitDocumentation.CreateSheets(Doc, p)) { Modifies = true },
+        new BridgeCommand("place_views", p => RevitDocumentation.PlaceViews(Doc, p)) { Modifies = true },
+        new BridgeCommand("move_viewports", p => RevitDocumentation.MoveViewports(Doc, p)) { Modifies = true },
+        new BridgeCommand("tag_elements", p => RevitDocumentation.Tag(Doc, p)) { Modifies = true },
         new BridgeCommand("set_parameters", SetParameters) { Modifies = true },
         new BridgeCommand("create_walls", CreateWalls) { Modifies = true },
         new BridgeCommand("delete_elements", DeleteElements) { Modifies = true },
@@ -97,7 +104,7 @@ internal static class RevitCommands
         return info;
     }
 
-    private static ElementId ResolveCategory(Document doc, string category)
+    internal static ElementId ResolveCategory(Document doc, string category)
     {
         string c = category.Trim();
         if (Enum.TryParse(c, true, out BuiltInCategory bic) || Enum.TryParse("OST_" + c, true, out bic))
@@ -223,8 +230,13 @@ internal static class RevitCommands
             filter = parsed;
         }
 
+        bool templatesOnly = p.Bool("templatesOnly", false);
+        bool includeTemplates = templatesOnly || p.Bool("includeTemplates", false);
+        var placements = RevitDocumentation.Placements(doc);
+
         var views = new FilteredElementCollector(doc).OfClass(typeof(View)).Cast<View>()
-            .Where(v => !v.IsTemplate && (filter is null || v.ViewType == filter))
+            .Where(v => (includeTemplates || !v.IsTemplate) && (!templatesOnly || v.IsTemplate) &&
+                        (filter is null || v.ViewType == filter))
             .OrderBy(v => v.ViewType.ToString()).ThenBy(v => v.Name, StringComparer.OrdinalIgnoreCase);
 
         return Arr(views.Select(v =>
@@ -237,6 +249,9 @@ internal static class RevitCommands
             };
             if (v.GenLevel is { } level) o["levelName"] = level.Name;
             if (v is ViewSheet sheet) o["sheetNumber"] = sheet.SheetNumber;
+            if (v.IsTemplate) o["isTemplate"] = true;
+            if (placements.TryGetValue(v.Id.IdValue(), out var on))
+                o["placedOn"] = Arr(on.Select(s => (JsonNode?)new JsonObject { ["sheetId"] = s.Id.IdValue(), ["sheetNumber"] = s.SheetNumber }));
             return (JsonNode?)o;
         }));
     }
@@ -387,7 +402,7 @@ internal static class RevitCommands
         });
     }
 
-    private static ForgeTypeId LengthUnit(string units) => units.Trim().ToLowerInvariant() switch
+    internal static ForgeTypeId LengthUnit(string units) => units.Trim().ToLowerInvariant() switch
     {
         "mm" or "millimeter" or "millimeters" => UnitTypeId.Millimeters,
         "cm" or "centimeter" or "centimeters" => UnitTypeId.Centimeters,
