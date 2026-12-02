@@ -1,6 +1,6 @@
 # Autodesk MCP: security and privacy note for IT
 
-Checked 2026-12-03 against the `main` branch, by reading the source. No network capture or third-party audit has been done. Community project; not made or endorsed by Autodesk or Anthropic.
+Checked 2026-12-03 against version 0.5.0, by reading the source. No network capture or third-party audit has been done. Community project; not made or endorsed by Autodesk or Anthropic.
 
 ## Where data goes
 
@@ -21,7 +21,7 @@ Checked 2026-12-03 against the `main` branch, by reading the source. No network 
 | --- | --- |
 | `enabled: false` | The add-in accepts no connections |
 | `allowModifications: false` | Tools that change a model or drawing are refused. Exports still write files into the export folder |
-| `allowCodeExecution: false` | C# scripts and `autocad_send_command` (which can run AutoLISP) are refused. **In v0.4.0 it does not block `autocad_send_command`** |
+| `allowCodeExecution: false` | C# scripts and `autocad_send_command` (which can run AutoLISP) are refused. **v0.4.0 and earlier do not block `autocad_send_command`** |
 
 - **These are not locked by policy.** The file and the extension settings belong to the user, who can change them. There is no machine-wide or Group Policy setting.
 - Choosing fewer toolsets saves context only; it is not a security control.
@@ -38,7 +38,7 @@ Checked 2026-12-03 against the `main` branch, by reading the source. No network 
 
 - **Releases are not code-signed**; each has `SHA256SUMS.txt`. Build from source if you need your own signature.
 - No automatic updates. The `.mcpb` extension installs or refreshes its add-ins when Claude starts it (can be turned off in its settings).
-- v0.4.0 was tested live only on AutoCAD 2024 ([production readiness](PRODUCTION_READINESS.md)). For a pilot, start with `allowCodeExecution: false` and `allowModifications: false`.
+- Live testing so far covers only AutoCAD 2024, with tools from 0.4.0; the tools new in 0.5.0 have not been run live ([production readiness](PRODUCTION_READINESS.md)). For a pilot, start with `allowCodeExecution: false` and `allowModifications: false`.
 
 ## Compared with Autodesk's Revit Public MCP Server (technical preview)
 

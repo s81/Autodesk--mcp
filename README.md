@@ -52,7 +52,7 @@ add about seven DLLs that can clash with other add-ins loaded in the same Revit/
 ## Tools
 
 Every tool with its parameters and access level: [tool catalog](docs/tools.md). For IT: the one-page
-[security and privacy note](docs/SECURITY_PRIVACY.md).
+[security and privacy note](docs/SECURITY_PRIVACY.md). What changed in each release: [CHANGELOG.md](CHANGELOG.md).
 
 | Tool | Description |
 |---|---|
@@ -103,17 +103,17 @@ that way. Revit warnings are collected and returned instead of opening dialogs t
 Revit errors roll the transaction back with a readable message. AutoCAD writes are refused while a user
 command is running.
 
-**Exports** (not yet in a release; they ship after 0.4.0) write only into one folder, `exportFolder` in
+**Exports** write only into one folder, `exportFolder` in
 `config.json` (default `Documents\AutodeskMcp Exports`). The caller passes a file name, never a path, and
 nothing is overwritten: a taken name gets ` (2)`, and an export that produces several files gets its own
 sub-folder. Exports don't change the model, so they also work with `allowModifications: false`. The server
 waits up to 30 minutes for one.
 
-**Family loading** (also after 0.4.0) reads only from `familyFolders` in `config.json`, full paths separated by
+**Family loading** reads only from `familyFolders` in `config.json`, full paths separated by
 `;` (default `Documents\AutodeskMcp Families` plus Revit's library paths). The caller passes a `.rfa` name
 relative to one of them, never an absolute path.
 
-### Paging and reply size (after 0.4.0)
+### Paging and reply size
 
 List tools return `total`, `offset`, `returned` and `nextOffset` (`null` at the end) and take `limit` and `offset`.
 `revit_list_views`, `autocad_list_layers` and `autocad_list_blocks` now return that object instead of a bare list.
@@ -123,7 +123,7 @@ Replies are compact JSON, at most 48,000 characters (`AUTODESK_MCP_MAX_RESPONSE_
 reply has its largest lists shortened and carries a `truncated` note; it is never turned into an error, so an
 applied change is not retried.
 
-### Toolsets (after 0.4.0)
+### Toolsets
 
 Every tool description Claude is offered uses context. Set `AUTODESK_MCP_TOOLSETS` (extension setting
 **Toolsets**) to offer only some, separated by commas. The default is `all`.
@@ -305,7 +305,7 @@ Where files go:
   ```json
   { "enabled": true, "allowModifications": true, "allowCodeExecution": true, "mainThreadTimeoutSeconds": 120, "exportFolder": "" }
   ```
-  Set `allowCodeExecution: false` to turn off the `*_execute_csharp` tools and `autocad_send_command` (which can run AutoLISP; v0.4.0 does not block it), and `allowModifications: false`
+  Set `allowCodeExecution: false` to turn off the `*_execute_csharp` tools and `autocad_send_command` (which can run AutoLISP; v0.4.0 and earlier do not block it), and `allowModifications: false`
   for read-only use (exports still write files into `exportFolder`). Restart the host app after changing the
   file.
 * **`*_execute_csharp` runs arbitrary code with your user rights inside Revit/AutoCAD.** Only connect

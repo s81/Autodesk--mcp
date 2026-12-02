@@ -6,9 +6,9 @@
 
 # Autodesk MCP User Manual
 
-Last updated: 2026-12-03 (version 0.4.0)
+Last updated: 2026-12-03 (version 0.5.0)
 
-Autodesk MCP lets Claude read and edit the Revit or AutoCAD model you have open, on your own Windows PC, from plain-language requests. This manual covers version 0.4.0: Part 1 is for everyday users, Part 2 for IT staff who install it. An Arabic version follows [below](#arabic).
+Autodesk MCP lets Claude read and edit the Revit or AutoCAD model you have open, on your own Windows PC, from plain-language requests. This manual covers version 0.5.0: Part 1 is for everyday users, Part 2 for IT staff who install it. An Arabic version follows [below](#arabic).
 
 ## Part 1 — For everyday users
 
@@ -18,9 +18,9 @@ Claude works on the file open in Revit or AutoCAD 2022–2027 on the same PC. No
 
 | Area | Revit | AutoCAD |
 | --- | --- | --- |
-| Read | Project info, levels, views, elements and their parameters, the current selection, schedule data; after version 0.4.0 also families (with an audit), linked models and quantity take-offs | Drawing info, layers, entities and their properties, blocks |
-| Change | Set parameters, create walls, delete elements, change the selection; after version 0.4.0 also create views and sheets, place views on sheets, tag elements, load families, reload linked models and create schedules | Create layers, draw lines, polylines, arcs, circles and text, move or modify entities, insert blocks, run commands; after version 0.4.0 also dimensions, multileaders, tables, attribute editing and block explode |
-| Export (after version 0.4.0) | PDF and DWG from views and sheets, IFC, schedules as CSV or Excel (XLSX) | PDF from layouts, a DWG copy (optionally an older format) |
+| Read | Project info, levels, views, elements and their parameters, the current selection, schedule data; since version 0.5.0 also families (with an audit), linked models and quantity take-offs | Drawing info, layers, entities and their properties, blocks |
+| Change | Set parameters, create walls, delete elements, change the selection; since version 0.5.0 also create views and sheets, place views on sheets, tag elements, load families, reload linked models and create schedules | Create layers, draw lines, polylines, arcs, circles and text, move or modify entities, insert blocks, run commands; since version 0.5.0 also dimensions, multileaders, tables, attribute editing and block explode |
+| Export (since version 0.5.0) | PDF and DWG from views and sheets, IFC, schedules as CSV or Excel (XLSX) | PDF from layouts, a DWG copy (optionally an older format) |
 | Advanced | Run a short C# script for anything else | Run a short C# script for anything else |
 
 Exported files go to **Documents\AutodeskMcp Exports** (IT can choose another folder). Nothing there is overwritten: a taken name gets " (2)".
@@ -203,16 +203,16 @@ With the Claude Desktop extension, change `allowModifications`, `allowCodeExecut
 
 | Setting | Default | Effect when changed |
 | --- | --- | --- |
-| `familyFolders` (after 0.4.0) | empty: `Documents\AutodeskMcp Families` and Revit's library paths | Full paths separated by `;`: the only folders families can be loaded from |
-| `exportFolder` (after 0.4.0) | empty: `Documents\AutodeskMcp Exports` | A full path (local or network share): the only folder exports write to. Exports also work when changes are disabled |
+| `familyFolders` (since 0.5.0) | empty: `Documents\AutodeskMcp Families` and Revit's library paths | Full paths separated by `;`: the only folders families can be loaded from |
+| `exportFolder` (since 0.5.0) | empty: `Documents\AutodeskMcp Exports` | A full path (local or network share): the only folder exports write to. Exports also work when changes are disabled |
 | `enabled` | true | false: the add-in does not accept connections at all |
 | `allowModifications` | true | false: read-only; every tool that changes a model or drawing is refused |
-| `allowCodeExecution` | true | false: C# scripts are refused, and (after 0.4.0) so is `autocad_send_command`, which can run AutoLISP |
+| `allowCodeExecution` | true | false: C# scripts are refused, and (since 0.5.0) so is `autocad_send_command`, which can run AutoLISP |
 | `mainThreadTimeoutSeconds` | 120 | How long a request waits for a busy program before it is cancelled (it never runs late) |
 
 For most users, a safe start is `allowCodeExecution: false`; turn it on for people who need scripts. For a one-page summary to give to a security review, see the [security and privacy note](SECURITY_PRIVACY.md).
 
-Two more settings (after 0.4.0) belong to the server, not to `config.json`. Set them in the extension's settings, or as environment variables of the server, and restart Claude:
+Two more settings (since 0.5.0) belong to the server, not to `config.json`. Set them in the extension's settings, or as environment variables of the server, and restart Claude:
 
 | Setting | Default | Effect when changed |
 | --- | --- | --- |
@@ -244,9 +244,9 @@ Source code, issues and releases: [github.com/s81/Autodesk--mcp](https://github.
 
 # دليل استخدام Autodesk MCP
 
-آخر تحديث: 2026-12-03 (الإصدار 0.4.0)
+آخر تحديث: 2026-12-03 (الإصدار 0.5.0)
 
-يتيح Autodesk MCP لـ Claude أن يقرأ ويعدّل نموذج Revit أو رسم AutoCAD المفتوح على جهازك، بطلبات بلغة عادية. يغطي هذا الدليل الإصدار 0.4.0: الجزء الأول للمستخدمين يوميًا، والجزء الثاني لفريق تقنية المعلومات الذي يقوم بالتثبيت. أسماء القوائم والأوامر مكتوبة بالإنجليزية كما تظهر في البرامج.
+يتيح Autodesk MCP لـ Claude أن يقرأ ويعدّل نموذج Revit أو رسم AutoCAD المفتوح على جهازك، بطلبات بلغة عادية. يغطي هذا الدليل الإصدار 0.5.0: الجزء الأول للمستخدمين يوميًا، والجزء الثاني لفريق تقنية المعلومات الذي يقوم بالتثبيت. أسماء القوائم والأوامر مكتوبة بالإنجليزية كما تظهر في البرامج.
 
 ## الجزء الأول — للمستخدمين
 
@@ -256,9 +256,9 @@ Source code, issues and releases: [github.com/s81/Autodesk--mcp](https://github.
 
 | المجال | Revit | AutoCAD |
 | --- | --- | --- |
-| القراءة | بيانات المشروع، المستويات (Levels)، المناظر (Views)، العناصر ومعاملاتها (Parameters)، التحديد الحالي، بيانات الجداول (Schedules)؛ وبعد الإصدار 0.4.0 أيضًا العائلات (Families) مع تدقيقها، والنماذج المرتبطة (Links) وحصر الكميات | بيانات الرسم، الطبقات (Layers)، الكائنات وخصائصها، البلوكات (Blocks) |
-| التعديل | تعبئة المعاملات، إنشاء الجدران، حذف العناصر، تغيير التحديد؛ وبعد الإصدار 0.4.0 أيضًا إنشاء المناظر واللوحات، ووضع المناظر على اللوحات، ووضع الوسوم (Tags) على العناصر، وتحميل العائلات، وإعادة تحميل النماذج المرتبطة، وإنشاء الجداول | إنشاء الطبقات، رسم الخطوط والخطوط المتعددة والأقواس والدوائر والنصوص، نقل الكائنات أو تعديلها، إدراج البلوكات، تنفيذ الأوامر؛ وبعد الإصدار 0.4.0 أيضًا الأبعاد (Dimensions) وأسهم الملاحظات (Multileaders) والجداول وتعديل سمات البلوكات (Attributes) وتفكيك البلوكات (Explode) |
-| التصدير (بعد الإصدار 0.4.0) | PDF وDWG من المناظر واللوحات (Sheets)، وIFC، والجداول بصيغة CSV أو Excel (XLSX) | PDF من الـ Layouts، ونسخة DWG (بصيغة أقدم اختياريًا) |
+| القراءة | بيانات المشروع، المستويات (Levels)، المناظر (Views)، العناصر ومعاملاتها (Parameters)، التحديد الحالي، بيانات الجداول (Schedules)؛ ومنذ الإصدار 0.5.0 أيضًا العائلات (Families) مع تدقيقها، والنماذج المرتبطة (Links) وحصر الكميات | بيانات الرسم، الطبقات (Layers)، الكائنات وخصائصها، البلوكات (Blocks) |
+| التعديل | تعبئة المعاملات، إنشاء الجدران، حذف العناصر، تغيير التحديد؛ ومنذ الإصدار 0.5.0 أيضًا إنشاء المناظر واللوحات، ووضع المناظر على اللوحات، ووضع الوسوم (Tags) على العناصر، وتحميل العائلات، وإعادة تحميل النماذج المرتبطة، وإنشاء الجداول | إنشاء الطبقات، رسم الخطوط والخطوط المتعددة والأقواس والدوائر والنصوص، نقل الكائنات أو تعديلها، إدراج البلوكات، تنفيذ الأوامر؛ ومنذ الإصدار 0.5.0 أيضًا الأبعاد (Dimensions) وأسهم الملاحظات (Multileaders) والجداول وتعديل سمات البلوكات (Attributes) وتفكيك البلوكات (Explode) |
+| التصدير (منذ الإصدار 0.5.0) | PDF وDWG من المناظر واللوحات (Sheets)، وIFC، والجداول بصيغة CSV أو Excel (XLSX) | PDF من الـ Layouts، ونسخة DWG (بصيغة أقدم اختياريًا) |
 | متقدم | تشغيل سكربت C# قصير لأي مهمة أخرى | تشغيل سكربت C# قصير لأي مهمة أخرى |
 
 تُحفظ الملفات المصدَّرة في **Documents\AutodeskMcp Exports** (يمكن لفريق تقنية المعلومات اختيار مجلد آخر). لا يُستبدَل أي ملف موجود: الاسم المستخدَم يُضاف إليه " (2)".
@@ -442,16 +442,16 @@ powershell -ExecutionPolicy Bypass -File scripts\install.ps1 -Uninstall
 
 | الإعداد | الافتراضي | الأثر عند التغيير |
 | --- | --- | --- |
-| `familyFolders` (بعد 0.4.0) | فارغ: `Documents\AutodeskMcp Families` ومجلدات مكتبة Revit | مسارات كاملة مفصولة بـ `;`: المجلدات الوحيدة التي يمكن تحميل العائلات منها |
-| `exportFolder` (بعد 0.4.0) | فارغ: `Documents\AutodeskMcp Exports` | مسار كامل (محلي أو مجلد شبكة): المجلد الوحيد الذي تكتب فيه أدوات التصدير. يعمل التصدير أيضًا عند إيقاف التعديلات |
+| `familyFolders` (منذ 0.5.0) | فارغ: `Documents\AutodeskMcp Families` ومجلدات مكتبة Revit | مسارات كاملة مفصولة بـ `;`: المجلدات الوحيدة التي يمكن تحميل العائلات منها |
+| `exportFolder` (منذ 0.5.0) | فارغ: `Documents\AutodeskMcp Exports` | مسار كامل (محلي أو مجلد شبكة): المجلد الوحيد الذي تكتب فيه أدوات التصدير. يعمل التصدير أيضًا عند إيقاف التعديلات |
 | `enabled` | true | false: لا تقبل الإضافة أي اتصال |
 | `allowModifications` | true | false: قراءة فقط؛ تُرفض كل أداة تغيّر النموذج أو الرسم |
-| `allowCodeExecution` | true | false: تُرفض سكربتات C#، وكذلك (بعد 0.4.0) الأداة `autocad_send_command` لأنها تستطيع تشغيل AutoLISP |
+| `allowCodeExecution` | true | false: تُرفض سكربتات C#، وكذلك (منذ 0.5.0) الأداة `autocad_send_command` لأنها تستطيع تشغيل AutoLISP |
 | `mainThreadTimeoutSeconds` | 120 | مدة انتظار الطلب لبرنامج مشغول قبل إلغائه (لا يُنفَّذ متأخرًا أبدًا) |
 
 بداية آمنة لمعظم المستخدمين هي `allowCodeExecution: false`؛ فعّلها لمن يحتاج السكربتات. ولمراجعة أمنية توجد [مذكرة الأمان والخصوصية](SECURITY_PRIVACY.md) في صفحة واحدة (بالإنجليزية).
 
-هناك إعدادان آخران (بعد 0.4.0) يخصّان الخادم لا ملف `config.json`. اضبطهما في إعدادات الإضافة (extension) أو كمتغيرات بيئة للخادم، ثم أعد تشغيل Claude:
+هناك إعدادان آخران (منذ 0.5.0) يخصّان الخادم لا ملف `config.json`. اضبطهما في إعدادات الإضافة (extension) أو كمتغيرات بيئة للخادم، ثم أعد تشغيل Claude:
 
 | الإعداد | الافتراضي | الأثر عند التغيير |
 | --- | --- | --- |
