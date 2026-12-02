@@ -43,6 +43,32 @@ internal sealed class FailureCollector : IFailuresPreprocessor
 internal static class RevitTransactions
 {
     /// <summary>
+    /// Runs <paramref name="body"/> inside a transaction that is always rolled back, for API calls (IFC export)
+    /// that require an open transaction but must not change the model.
+    /// </summary>
+    public static void RunAndRollBack(Document doc, string name, Action body)
+    {
+        if (doc.IsReadOnly) throw new BridgeException("The active document is read-only.");
+        if (doc.IsModifiable) throw new BridgeException("The document already has an open transaction; finish the active edit in Revit first.");
+
+        using var transaction = new Transaction(doc, name);
+        var options = transaction.GetFailureHandlingOptions();
+        options.SetFailuresPreprocessor(new FailureCollector());
+        options.SetClearAfterRollback(true);
+        transaction.SetFailureHandlingOptions(options);
+
+        transaction.Start();
+        try
+        {
+            body();
+        }
+        finally
+        {
+            if (transaction.HasStarted() && !transaction.HasEnded()) transaction.RollBack();
+        }
+    }
+
+    /// <summary>
     /// Runs <paramref name="body"/> in a named transaction (one Undo step). Any exception rolls back.
     /// The returned object has "result" and, if any, "warnings".
     /// </summary>

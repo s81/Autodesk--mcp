@@ -10,4 +10,9 @@
     <TargetFrameworks>net48;net8.0</TargetFrameworks>
     <RootNamespace>AutodeskMcp.Bridge</RootNamespace>
   </PropertyGroup>
+
+  <!-- ZipArchive (XLSX export) is part of .NET Framework but not referenced by default. -->
+  <ItemGroup Condition="'$(TargetFramework)' == 'net48'">
+    <Reference Include="System.IO.Compression" />
+  </ItemGroup>
 </Project>

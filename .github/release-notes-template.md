@@ -38,6 +38,6 @@ Claude Desktop (`claude_desktop_config.json`):
 Restart Revit or AutoCAD, then call `list_autodesk_instances`.
 
 ## Security
-The `*_execute_csharp` tools run arbitrary code with your Windows user rights inside Revit or AutoCAD. To turn them off, set `"allowCodeExecution": false` in `%LOCALAPPDATA%\AutodeskMcp\config.json`. For read-only use, set `"allowModifications": false`.
+The `*_execute_csharp` tools run arbitrary code with your Windows user rights inside Revit or AutoCAD. To turn them off, set `"allowCodeExecution": false` in `%LOCALAPPDATA%\AutodeskMcp\config.json`. For read-only use, set `"allowModifications": false`. Export tools (PDF, DWG, IFC, CSV/XLSX) still work then; they write only into `exportFolder` (default `Documents\AutodeskMcp Exports`) and never overwrite.
 
 Built from commit {{COMMIT}}. See the README for the full tool list.

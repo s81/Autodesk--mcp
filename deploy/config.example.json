@@ -2,5 +2,6 @@
   "enabled": true,
   "allowModifications": true,
   "allowCodeExecution": true,
-  "mainThreadTimeoutSeconds": 120
+  "mainThreadTimeoutSeconds": 120,
+  "exportFolder": ""
 }

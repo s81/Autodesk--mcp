@@ -45,7 +45,7 @@ public sealed class BridgeExtension : Autodesk.AutoCAD.Runtime.IExtensionApplica
 
             // Initialize runs on AutoCAD's main thread, so the dispatcher's window handle belongs to it.
             var dispatcher = new AcadDispatcher();
-            _host = new BridgeHost(_info, config, dispatcher, AcadCommands.Create(), Log);
+            _host = new BridgeHost(_info, config, dispatcher, AcadCommands.Create(config), Log);
             _host.Start();
             InstanceRegistry.Register(_info);
             Log($"Ready: {_info.InstanceId}");

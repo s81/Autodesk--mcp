@@ -20,18 +20,22 @@ public sealed class HostGateway(ILogger<HostGateway> logger)
     public static TimeSpan CallTimeout { get; set; } = TimeSpan.FromSeconds(
         int.TryParse(Environment.GetEnvironmentVariable("AUTODESK_MCP_TIMEOUT_SECONDS"), out int s) && s > 0 ? s : 300);
 
+    /// <summary>Exports (IFC, many PDF sheets) can run far longer than ordinary calls; giving up would lose the result.</summary>
+    public static TimeSpan ExportTimeout => CallTimeout > TimeSpan.FromMinutes(30) ? CallTimeout : TimeSpan.FromMinutes(30);
+
     public InstanceInfo Resolve(string product, string? instanceId)
     {
         try { return InstanceRegistry.Resolve(product, instanceId); }
         catch (BridgeException ex) { throw new McpException(ex.Message); }
     }
 
-    public async Task<JsonNode?> CallNodeAsync(InstanceInfo instance, string method, JsonObject? parameters, CancellationToken ct)
+    public async Task<JsonNode?> CallNodeAsync(InstanceInfo instance, string method, JsonObject? parameters, CancellationToken ct,
+        TimeSpan? timeout = null)
     {
         try
         {
             logger.LogInformation("{Product} {Instance} <- {Method}", instance.Product, instance.InstanceId, method);
-            return await BridgeClient.CallAsync(instance, method, parameters, CallTimeout, ct);
+            return await BridgeClient.CallAsync(instance, method, parameters, timeout ?? CallTimeout, ct);
         }
         catch (BridgeException ex)
         {
@@ -44,7 +48,8 @@ public sealed class HostGateway(ILogger<HostGateway> logger)
         }
     }
 
-    public async Task<string> CallAsync(string product, string? instanceId, string method, object? parameters, CancellationToken ct)
+    public async Task<string> CallAsync(string product, string? instanceId, string method, object? parameters, CancellationToken ct,
+        TimeSpan? timeout = null)
     {
         var instance = Resolve(product, instanceId);
         JsonObject? p = parameters switch
@@ -53,7 +58,7 @@ public sealed class HostGateway(ILogger<HostGateway> logger)
             JsonObject o => o,
             _ => JsonSerializer.SerializeToNode(parameters, BridgeJson.Options) as JsonObject,
         };
-        var result = await CallNodeAsync(instance, method, p, ct);
+        var result = await CallNodeAsync(instance, method, p, ct, timeout);
         return result?.ToJsonString(BridgeJson.Indented) ?? "null";
     }
 }

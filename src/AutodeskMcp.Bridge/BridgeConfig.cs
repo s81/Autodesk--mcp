@@ -21,6 +21,9 @@ public sealed class BridgeConfig
     /// <summary>How long a request may wait for the host's main thread before it is cancelled (it then never runs).</summary>
     public int MainThreadTimeoutSeconds { get; set; } = 120;
 
+    /// <summary>The only folder export tools write to. Empty: "AutodeskMcp Exports" under Documents.</summary>
+    public string? ExportFolder { get; set; }
+
     public static string FilePath => Path.Combine(InstanceRegistry.RootDirectory, "config.json");
 
     public static BridgeConfig Load(Action<string>? log = null)

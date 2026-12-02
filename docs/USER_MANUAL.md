@@ -6,7 +6,7 @@
 
 # Autodesk MCP User Manual
 
-Last updated: 2026-12-02 (version 0.4.0)
+Last updated: 2026-12-03 (version 0.4.0)
 
 Autodesk MCP lets Claude read and edit the Revit or AutoCAD model you have open, on your own Windows PC, from plain-language requests. This manual covers version 0.4.0: Part 1 is for everyday users, Part 2 for IT staff who install it. An Arabic version follows [below](#arabic).
 
@@ -20,7 +20,10 @@ Claude works on the file open in Revit or AutoCAD 2022–2027 on the same PC. No
 | --- | --- | --- |
 | Read | Project info, levels, views, elements and their parameters, the current selection, schedule data | Drawing info, layers, entities and their properties, blocks |
 | Change | Set parameters, create walls, delete elements, change the selection | Create layers, draw lines, polylines, arcs, circles and text, move or modify entities, insert blocks, run commands |
+| Export (after version 0.4.0) | PDF and DWG from views and sheets, IFC, schedules as CSV or Excel (XLSX) | PDF from layouts, a DWG copy (optionally an older format) |
 | Advanced | Run a short C# script for anything else | Run a short C# script for anything else |
+
+Exported files go to **Documents\AutodeskMcp Exports** (IT can choose another folder). Nothing there is overwritten: a taken name gets " (2)".
 
 It also works in AutoCAD-based products such as Civil 3D and Advance Steel, but not in AutoCAD LT.
 
@@ -45,6 +48,7 @@ Write what you want in plain words, in English or Arabic. Name the program when 
 | Check data | "Which walls have an empty Fire Rating parameter?" |
 | Fill parameters | "Set the Comments of the selected elements to 'Phase 2'." |
 | Schedules | "Show the data of the Door Schedule." |
+| Export | "Export sheets A101 and A102 to one PDF." / "Save the Door Schedule as Excel." |
 | Model | "Create a wall on Level 1 from 0,0 to 6000,0 mm, 3000 mm high." |
 | AutoCAD layers | "Create a layer A-ANNO-DIMS in yellow." |
 | AutoCAD drawing | "On layer S-STEEL draw a rectangle from 0,0 to 300,150." |
@@ -174,19 +178,21 @@ Then delete the `autodesk` entry from the Claude config. Settings and logs stay 
 
 Policy lives in `%LOCALAPPDATA%\AutodeskMcp\config.json`. Create it if it is missing; Revit and AutoCAD read it when they start, so restart them after a change. The add-in enforces it, so Claude cannot bypass it.
 
-With the Claude Desktop extension, change `allowModifications`, `allowCodeExecution` and `mainThreadTimeoutSeconds` in the extension's settings instead: it writes them to this file each time Claude starts, so hand edits to those three keys are replaced.
+With the Claude Desktop extension, change `allowModifications`, `allowCodeExecution`, `mainThreadTimeoutSeconds` and the export folder in the extension's settings instead: it writes them to this file each time Claude starts, so hand edits to those keys are replaced. (Leaving the export folder empty in the extension keeps whatever the file already says.)
 
 ```json
 {
   "enabled": true,
   "allowModifications": true,
   "allowCodeExecution": true,
-  "mainThreadTimeoutSeconds": 120
+  "mainThreadTimeoutSeconds": 120,
+  "exportFolder": ""
 }
 ```
 
 | Setting | Default | Effect when changed |
 | --- | --- | --- |
+| `exportFolder` (after 0.4.0) | empty: `Documents\AutodeskMcp Exports` | A full path (local or network share): the only folder exports write to. Exports also work when changes are disabled |
 | `enabled` | true | false: the add-in does not accept connections at all |
 | `allowModifications` | true | false: read-only; every tool that changes a model or drawing is refused |
 | `allowCodeExecution` | true | false: C# scripts are refused |
@@ -219,7 +225,7 @@ Source code, issues and releases: [github.com/s81/Autodesk--mcp](https://github.
 
 # دليل استخدام Autodesk MCP
 
-آخر تحديث: 2026-12-02 (الإصدار 0.4.0)
+آخر تحديث: 2026-12-03 (الإصدار 0.4.0)
 
 يتيح Autodesk MCP لـ Claude أن يقرأ ويعدّل نموذج Revit أو رسم AutoCAD المفتوح على جهازك، بطلبات بلغة عادية. يغطي هذا الدليل الإصدار 0.4.0: الجزء الأول للمستخدمين يوميًا، والجزء الثاني لفريق تقنية المعلومات الذي يقوم بالتثبيت. أسماء القوائم والأوامر مكتوبة بالإنجليزية كما تظهر في البرامج.
 
@@ -233,7 +239,10 @@ Source code, issues and releases: [github.com/s81/Autodesk--mcp](https://github.
 | --- | --- | --- |
 | القراءة | بيانات المشروع، المستويات (Levels)، المناظر (Views)، العناصر ومعاملاتها (Parameters)، التحديد الحالي، بيانات الجداول (Schedules) | بيانات الرسم، الطبقات (Layers)، الكائنات وخصائصها، البلوكات (Blocks) |
 | التعديل | تعبئة المعاملات، إنشاء الجدران، حذف العناصر، تغيير التحديد | إنشاء الطبقات، رسم الخطوط والخطوط المتعددة والأقواس والدوائر والنصوص، نقل الكائنات أو تعديلها، إدراج البلوكات، تنفيذ الأوامر |
+| التصدير (بعد الإصدار 0.4.0) | PDF وDWG من المناظر واللوحات (Sheets)، وIFC، والجداول بصيغة CSV أو Excel (XLSX) | PDF من الـ Layouts، ونسخة DWG (بصيغة أقدم اختياريًا) |
 | متقدم | تشغيل سكربت C# قصير لأي مهمة أخرى | تشغيل سكربت C# قصير لأي مهمة أخرى |
+
+تُحفظ الملفات المصدَّرة في **Documents\AutodeskMcp Exports** (يمكن لفريق تقنية المعلومات اختيار مجلد آخر). لا يُستبدَل أي ملف موجود: الاسم المستخدَم يُضاف إليه " (2)".
 
 يعمل أيضًا في البرامج المبنية على AutoCAD مثل Civil 3D وAdvance Steel، لكنه لا يعمل في AutoCAD LT.
 
@@ -258,6 +267,7 @@ Source code, issues and releases: [github.com/s81/Autodesk--mcp](https://github.
 | فحص البيانات | "ما الجدران التي معامل Fire Rating فيها فارغ؟" |
 | تعبئة المعاملات | "اكتب 'Phase 2' في Comments للعناصر المحددة." |
 | الجداول | "اعرض بيانات Door Schedule." |
+| التصدير | "صدّر اللوحتين A101 وA102 في ملف PDF واحد." / "احفظ Door Schedule كملف Excel." |
 | النمذجة | "أنشئ جدارًا في Level 1 من 0,0 إلى 6000,0 ملم بارتفاع 3000 ملم." |
 | طبقات AutoCAD | "أنشئ طبقة A-ANNO-DIMS باللون الأصفر." |
 | الرسم في AutoCAD | "على الطبقة S-STEEL ارسم مستطيلًا من 0,0 إلى 300,150." |
@@ -387,19 +397,21 @@ powershell -ExecutionPolicy Bypass -File scripts\install.ps1 -Uninstall
 
 السياسة محفوظة في `%LOCALAPPDATA%\AutodeskMcp\config.json`. أنشئ الملف إن لم يكن موجودًا؛ يقرؤه Revit وAutoCAD عند التشغيل، لذا أعد تشغيلهما بعد أي تغيير. الإضافة هي التي تطبّق السياسة، فلا يستطيع Claude تجاوزها.
 
-مع إضافة Claude Desktop، غيّر `allowModifications` و`allowCodeExecution` و`mainThreadTimeoutSeconds` من إعدادات الإضافة بدلًا من ذلك: فهي تكتبها في هذا الملف في كل مرة يبدأ فيها Claude، فتُستبدَل أي تعديلات يدوية على هذه المفاتيح الثلاثة.
+مع إضافة Claude Desktop، غيّر `allowModifications` و`allowCodeExecution` و`mainThreadTimeoutSeconds` ومجلد التصدير من إعدادات الإضافة بدلًا من ذلك: فهي تكتبها في هذا الملف في كل مرة يبدأ فيها Claude، فتُستبدَل أي تعديلات يدوية على هذه المفاتيح. (ترك مجلد التصدير فارغًا في الإضافة يُبقي القيمة الموجودة في الملف.)
 
 ```json
 {
   "enabled": true,
   "allowModifications": true,
   "allowCodeExecution": true,
-  "mainThreadTimeoutSeconds": 120
+  "mainThreadTimeoutSeconds": 120,
+  "exportFolder": ""
 }
 ```
 
 | الإعداد | الافتراضي | الأثر عند التغيير |
 | --- | --- | --- |
+| `exportFolder` (بعد 0.4.0) | فارغ: `Documents\AutodeskMcp Exports` | مسار كامل (محلي أو مجلد شبكة): المجلد الوحيد الذي تكتب فيه أدوات التصدير. يعمل التصدير أيضًا عند إيقاف التعديلات |
 | `enabled` | true | false: لا تقبل الإضافة أي اتصال |
 | `allowModifications` | true | false: قراءة فقط؛ تُرفض كل أداة تغيّر النموذج أو الرسم |
 | `allowCodeExecution` | true | false: تُرفض سكربتات C# |

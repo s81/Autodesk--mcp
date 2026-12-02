@@ -17,7 +17,7 @@ namespace AutodeskMcp.Revit;
 /// <summary>Bridge methods implemented against the Revit API. Every handler runs on Revit's API thread.</summary>
 internal static class RevitCommands
 {
-    public static IEnumerable<BridgeCommand> Create(RevitDispatcher dispatcher) => new[]
+    public static IEnumerable<BridgeCommand> Create(RevitDispatcher dispatcher, BridgeConfig config) => new[]
     {
         new BridgeCommand("session_info", _ => SessionInfo()),
         new BridgeCommand("list_elements", ListElements),
@@ -27,6 +27,11 @@ internal static class RevitCommands
         new BridgeCommand("list_views", ListViews),
         new BridgeCommand("list_levels", _ => ListLevels()),
         new BridgeCommand("get_schedule_data", GetScheduleData),
+        // Exports leave the model unchanged, so they stay available when modifications are disabled.
+        new BridgeCommand("export_pdf", p => RevitExports.Pdf(Doc, config, p)),
+        new BridgeCommand("export_dwg", p => RevitExports.Dwg(Doc, config, p)),
+        new BridgeCommand("export_ifc", p => RevitExports.Ifc(Doc, config, p)),
+        new BridgeCommand("export_schedule", p => RevitExports.Schedule(Doc, config, p)),
         new BridgeCommand("set_parameters", SetParameters) { Modifies = true },
         new BridgeCommand("create_walls", CreateWalls) { Modifies = true },
         new BridgeCommand("delete_elements", DeleteElements) { Modifies = true },
@@ -251,9 +256,8 @@ internal static class RevitCommands
             }));
     }
 
-    private static JsonNode GetScheduleData(JsonObject p)
+    internal static ViewSchedule FindSchedule(Document doc, JsonObject p)
     {
-        var doc = Doc;
         ViewSchedule? schedule = null;
         if (p.Long("scheduleId") is long id) schedule = doc.GetElement(Id(id)) as ViewSchedule;
         else if (p.Str("scheduleName") is { Length: > 0 } name)
@@ -261,32 +265,41 @@ internal static class RevitCommands
                 .FirstOrDefault(s => string.Equals(s.Name, name, StringComparison.OrdinalIgnoreCase));
         else throw new BridgeException("Pass scheduleId or scheduleName.");
 
-        if (schedule is null) throw new BridgeException("Schedule not found.");
+        return schedule ?? throw new BridgeException("Schedule not found.");
+    }
+
+    /// <summary>Up to <paramref name="max"/> rows of a schedule section, as displayed.</summary>
+    internal static List<string[]> ReadSection(ViewSchedule schedule, SectionType type, int max)
+    {
+        var rows = new List<string[]>();
+        var section = schedule.GetTableData().GetSectionData(type);
+        if (section is null) return rows;
+        for (int r = section.FirstRowNumber; r <= section.LastRowNumber && rows.Count < max; r++)
+        {
+            var row = new List<string>();
+            for (int c = section.FirstColumnNumber; c <= section.LastColumnNumber; c++)
+                row.Add(schedule.GetCellText(type, r, c));
+            rows.Add(row.ToArray());
+        }
+        return rows;
+    }
+
+    private static JsonNode GetScheduleData(JsonObject p)
+    {
+        var schedule = FindSchedule(Doc, p);
         int maxRows = Math.Max(1, p.Int("maxRows", 1000));
 
-        JsonArray ReadSection(SectionType type, int max)
-        {
-            var section = schedule.GetTableData().GetSectionData(type);
-            var rows = new JsonArray();
-            if (section is null) return rows;
-            for (int r = section.FirstRowNumber; r <= section.LastRowNumber && rows.Count < max; r++)
-            {
-                var row = new JsonArray();
-                for (int c = section.FirstColumnNumber; c <= section.LastColumnNumber; c++)
-                    row.Add(schedule.GetCellText(type, r, c));
-                rows.Add(row);
-            }
-            return rows;
-        }
+        JsonArray Section(SectionType type, int max) =>
+            Arr(ReadSection(schedule, type, max).Select(row => (JsonNode?)Arr(row.Select(cell => (JsonNode?)cell))));
 
         var body = schedule.GetTableData().GetSectionData(SectionType.Body);
         return new JsonObject
         {
             ["id"] = schedule.Id.IdValue(),
             ["name"] = schedule.Name,
-            ["header"] = ReadSection(SectionType.Header, 100),
+            ["header"] = Section(SectionType.Header, 100),
             ["totalBodyRows"] = body?.NumberOfRows ?? 0,
-            ["body"] = ReadSection(SectionType.Body, maxRows),
+            ["body"] = Section(SectionType.Body, maxRows),
         };
     }
 

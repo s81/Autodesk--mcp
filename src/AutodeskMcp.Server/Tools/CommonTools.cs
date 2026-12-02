@@ -14,7 +14,7 @@ public sealed class CommonTools(HostGateway gateway)
 {
     [McpServerTool(Name = "list_autodesk_instances", ReadOnly = true, Idempotent = true, OpenWorld = false)]
     [Description("Lists running Revit and AutoCAD sessions on this computer that have the Autodesk MCP add-in loaded, " +
-                 "with their instanceId, product year, and whether modifications / code execution are allowed. " +
+                 "with their instanceId, product year, whether modifications / code execution are allowed, and the export folder. " +
                  "Pass instanceId to other tools only when more than one session of the same product is running. " +
                  "When installed from the .mcpb bundle, 'addinSetup' reports which add-ins were installed at startup; " +
                  "if a program is missing from 'instances', tell the user to restart it.")]
@@ -38,6 +38,7 @@ public sealed class CommonTools(HostGateway gateway)
                 entry["reachable"] = true;
                 entry["allowModifications"] = ping?["allowModifications"]?.DeepClone();
                 entry["allowCodeExecution"] = ping?["allowCodeExecution"]?.DeepClone();
+                entry["exportFolder"] = ping?["exportFolder"]?.DeepClone();
             }
             catch (System.Exception ex)
             {

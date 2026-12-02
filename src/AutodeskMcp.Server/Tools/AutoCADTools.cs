@@ -151,6 +151,31 @@ public sealed class AutoCADTools(HostGateway gateway, ScriptCompiler compiler)
         CancellationToken ct = default)
         => Call(instanceId, "insert_block", new { blockName, position, scale, rotation, layer, attributes, space }, ct);
 
+    private Task<string> Export(string? instanceId, string method, object p, CancellationToken ct) =>
+        gateway.CallAsync(HostGateway.AutoCAD, instanceId, method, p, ct, HostGateway.ExportTimeout);
+
+    [McpServerTool(Name = "autocad_export_pdf", ReadOnly = false, Destructive = false, Idempotent = false, OpenWorld = false)]
+    [Description("Plots layouts to one PDF (DWG To PDF.pc3) in the export folder (see list_autodesk_instances). " +
+                 "Does not edit the drawing or its saved page setups. Returns the path written.")]
+    public Task<string> ExportPdf(
+        [Description("Layout names in page order ('Model' for model space). Omit for the current layout.")] string[]? layouts = null,
+        [Description("Optional file name without folder. Existing files are never overwritten.")] string? fileName = null,
+        [Description("Canonical media name, e.g. 'ISO_full_bleed_A1_(841.00_x_594.00_MM)'. Omit to keep each layout's paper " +
+                     "size when the PDF plotter has it, else ISO A3.")] string? paperSize = null,
+        [Description(InstanceDesc)] string? instanceId = null,
+        CancellationToken ct = default)
+        => Export(instanceId, "export_pdf", new { layouts, fileName, paperSize }, ct);
+
+    [McpServerTool(Name = "autocad_export_dwg", ReadOnly = false, Destructive = false, Idempotent = false, OpenWorld = false)]
+    [Description("Writes a copy of the active drawing to a DWG in the export folder, optionally in an older format. " +
+                 "The open drawing is not saved or renamed. Unused definitions are dropped, as with WBLOCK.")]
+    public Task<string> ExportDwg(
+        [Description("Optional file name without folder. Defaults to the drawing name.")] string? fileName = null,
+        [Description("DWG format: '2000', '2004', '2007', '2010', '2013' or '2018'. Omit for this AutoCAD's current format.")] string? version = null,
+        [Description(InstanceDesc)] string? instanceId = null,
+        CancellationToken ct = default)
+        => Export(instanceId, "export_dwg", new { fileName, version }, ct);
+
     [McpServerTool(Name = "autocad_send_command", ReadOnly = false, Destructive = true, Idempotent = false, OpenWorld = false)]
     [Description("Queues a command-line string in the active drawing exactly as if typed (e.g. '_.ZOOM _E ', '_.REGEN '). " +
                  "It runs asynchronously after this tool returns, so no result is reported; inspect the drawing afterwards. " +

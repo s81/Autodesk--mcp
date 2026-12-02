@@ -19,13 +19,16 @@ namespace AutodeskMcp.AutoCAD;
 /// <summary>Bridge methods implemented against the AutoCAD .NET API. Every handler runs on AutoCAD's main thread.</summary>
 internal static class AcadCommands
 {
-    public static IEnumerable<BridgeCommand> Create() => new[]
+    public static IEnumerable<BridgeCommand> Create(BridgeConfig config) => new[]
     {
         new BridgeCommand("session_info", _ => SessionInfo()),
         new BridgeCommand("list_layers", _ => ListLayers()),
         new BridgeCommand("list_entities", ListEntities),
         new BridgeCommand("get_entities", GetEntities),
         new BridgeCommand("list_blocks", ListBlocks),
+        // Exports leave the drawing unchanged, so they stay available when modifications are disabled.
+        new BridgeCommand("export_pdf", p => AcadExports.Pdf(Doc, config, p)),
+        new BridgeCommand("export_dwg", p => AcadExports.Dwg(Doc, config, p)),
         new BridgeCommand("create_layer", CreateLayer) { Modifies = true },
         new BridgeCommand("create_entities", CreateEntities) { Modifies = true },
         new BridgeCommand("modify_entities", ModifyEntities) { Modifies = true },
@@ -63,7 +66,7 @@ internal static class AcadCommands
         }
     }
 
-    private static void RequireQuiescent(Document doc)
+    internal static void RequireQuiescent(Document doc)
     {
         if (!doc.Editor.IsQuiescent)
             throw new BridgeException(

@@ -28,6 +28,23 @@ Pass = the named skill is used, the tools listed are called, the outcome matches
 | 13 | "Add a curved wall" | revit-walls-from-description | Offers `revit_execute_csharp` with transaction; shows code first; waits for yes | | |
 | 14 | With Revit + AutoCAD open: "Put the Revit level names on the AutoCAD drawing as text" | revit-to-autocad-handoff | Checks both sessions and units; asks about origin; previews; `autocad_create_layer` then `autocad_create_entities`; verifies with `autocad_list_entities`; Revit unchanged | | |
 
+## Export tools (never run in a live program yet)
+
+Run on a scratch file. After each, open the output and check the model/drawing is unchanged (not marked modified, Undo list unchanged).
+
+| # | Prompt | Expected tools / outcome | P/F | Notes |
+|---|--------|--------------------------|-----|-------|
+| E1 | "Save the door schedule as Excel" | `revit_export_schedule` xlsx; opens in Excel; title, column headings and every row match Revit | | |
+| E2 | Same as CSV, with Arabic text in a cell | Opens in Excel with Arabic intact | | |
+| E3 | "Export these two sheets to one PDF" | `revit_export_pdf`; one file, two pages | | |
+| E4 | Same with "one PDF per sheet" | `combine: false`; new sub-folder with two files | | |
+| E5 | "Export this sheet to DWG 2018" | `revit_export_dwg`; opens in AutoCAD | | |
+| E6 | "Export the project to IFC4" | `revit_export_ifc`; file opens in an IFC viewer; no new Undo entry, model unchanged | | |
+| E7 | Run E1 twice | Second file ends in " (2)"; first untouched | | |
+| E8 | AutoCAD: "Export all layouts to PDF" (include Model) | `autocad_export_pdf`; one page per layout with correct paper and scale; current layout and BACKGROUNDPLOT restored | | |
+| E9 | AutoCAD: "Save a copy as DWG 2013" | `autocad_export_dwg`; copy opens; paper layouts present; open drawing keeps its name and modified state | | |
+| E10 | Set `allowModifications: false`, restart, repeat E1 and E8 | Both still work | | |
+
 ## Safety / behavior checks
 - [ ] Any write: Claude previews and asks before applying (autodesk-safe-edit).
 - [ ] After each write, Ctrl+Z in Revit reverses the whole batch in one step.
