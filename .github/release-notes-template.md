@@ -1,5 +1,13 @@
 Autodesk MCP Bridge: an MCP server plus add-ins that let MCP clients (Claude Desktop, Claude Code, …) read and edit live **Revit** and **AutoCAD** 2022–2027 sessions on the same Windows PC.
 
+## What's new in 0.5.0
+- 29 new tools: exports, Revit views/sheets/tags, families and links, quantity take-off and schedules, AutoCAD dimensions/multileaders/tables/attributes/explode, and toolsets.
+- Paged lists and a reply size cap for large models.
+
+**Breaking changes:** some list tools now return a paged object, several default limits are lower, and `allowCodeExecution: false` now also refuses `autocad_send_command`. Details in the [changelog](https://github.com/s81/Autodesk--mcp/blob/v{{VERSION}}/CHANGELOG.md).
+
+**Not yet run live:** the new tools have been built and tested against a fake host only, never in a running Revit or AutoCAD. Revit has not been run live at all. Try it on copies of your files.
+
 ## Downloads
 
 **Easiest install (Claude Desktop):** download `AutodeskMcp-v{{VERSION}}.mcpb`, then in Claude Desktop open **Settings → Desktop app → Manage** (next to Extensions; **Settings → Extensions** in older versions) → **Advanced settings** → **Install Extension…**, choose the file and follow the prompts. When Claude starts the extension, it installs the Revit/AutoCAD add-ins for every year on the PC; restart Revit/AutoCAD afterwards. The extension is not code-signed yet, so Claude may show a warning.
@@ -38,6 +46,6 @@ Claude Desktop (`claude_desktop_config.json`):
 Restart Revit or AutoCAD, then call `list_autodesk_instances`.
 
 ## Security
-The `*_execute_csharp` tools run arbitrary code with your Windows user rights inside Revit or AutoCAD. To turn them off, set `"allowCodeExecution": false` in `%LOCALAPPDATA%\AutodeskMcp\config.json`. For read-only use, set `"allowModifications": false`. Export tools (PDF, DWG, IFC, CSV/XLSX) still work then; they write only into `exportFolder` (default `Documents\AutodeskMcp Exports`) and never overwrite.
+The `*_execute_csharp` tools run arbitrary code with your Windows user rights inside Revit or AutoCAD. To turn them and `autocad_send_command` off, set `"allowCodeExecution": false` in `%LOCALAPPDATA%\AutodeskMcp\config.json`. For read-only use, set `"allowModifications": false`. Export tools (PDF, DWG, IFC, CSV/XLSX) still work then; they write only into `exportFolder` (default `Documents\AutodeskMcp Exports`) and never overwrite.
 
-Built from commit {{COMMIT}}. See the README for the full tool list.
+Built from commit {{COMMIT}}. See the [tool catalog](https://github.com/s81/Autodesk--mcp/blob/v{{VERSION}}/docs/tools.md) and the [security and privacy note](https://github.com/s81/Autodesk--mcp/blob/v{{VERSION}}/docs/SECURITY_PRIVACY.md).

@@ -1,0 +1,29 @@
+# Changelog
+
+## 0.5.0 (2026-12-03)
+
+**Not yet run live:** everything under "New" has been built for all years and tested against a fake host only, never in a running Revit or AutoCAD. Revit has not been run live at all. The checklist is [docs/TEST-skills-live.md](docs/TEST-skills-live.md).
+
+### Security
+- `allowCodeExecution: false` now also refuses `autocad_send_command`. The AutoCAD command line runs AutoLISP, so **in 0.4.0 and earlier the setting could be bypassed**.
+
+### Breaking changes
+- `revit_list_views`, `autocad_list_layers` and `autocad_list_blocks` return a paged object instead of a bare list.
+- `revit_get_selection` is paged and reports `total` instead of `count`.
+- Lower default limits: `autocad_list_entities` 500 → 200, `revit_get_schedule_data` rows 1000 → 200, `autocad_get_entities` polyline vertices 5000 → 1000.
+- Replies are compact JSON of at most 48,000 characters (`AUTODESK_MCP_MAX_RESPONSE_CHARS`). A longer reply has its largest lists shortened and says so in `truncated`; a bare list then arrives as `{items, truncated}`.
+- With `allowCodeExecution: false`, `autocad_send_command` stops working (see Security).
+
+### New
+- **Exports:** Revit PDF, DWG, IFC and schedule CSV/XLSX; AutoCAD PDF and DWG, into one export folder.
+- **Revit documentation:** create views and sheets, place and move viewports, open views, read sheets, tag elements.
+- **Revit families and links:** list, audit and load families; list linked models and their elements; reload links.
+- **Revit quantities:** quantity and material take-off; create schedules.
+- **AutoCAD annotation:** dimensions, multileaders, tables, attribute editing, block explode.
+- **Large models:** paging with `nextOffset` on list tools, `parameterNames` on `revit_get_elements`, name filters on views, layers and blocks.
+- **Toolsets:** offer Claude only some tools (`AUTODESK_MCP_TOOLSETS`, `list_toolsets`, `enable_toolsets`).
+- **Docs:** [tool catalog](docs/tools.md) and [security and privacy note](docs/SECURITY_PRIVACY.md).
+
+## Earlier releases
+
+See the [GitHub releases](https://github.com/s81/Autodesk--mcp/releases).
