@@ -335,6 +335,41 @@ public sealed class RevitTools(HostGateway gateway, ScriptCompiler compiler)
         CancellationToken ct = default)
         => Batch(instanceId, "reload_links", new { linkTypeIds }, ct);
 
+    [McpServerTool(Name = "revit_quantity_takeoff", ReadOnly = true, Idempotent = true, OpenWorld = false)]
+    [Description("Counts and sums length, area and volume for categories, grouped by type, level and/or material, in the " +
+                 "units you ask for. Excludes non-primary design options, nested sub-components, demolished elements and " +
+                 "unplaced rooms, and reports how many of each it left out. Linked models are not included.")]
+    public Task<string> QuantityTakeoff(
+        [Description("Categories, e.g. ['OST_Walls','OST_Floors'] or UI names.")] string[] categories,
+        [Description("Any of 'type' (default), 'level', 'material'.")] string[]? groupBy = null,
+        [Description("Length unit; area and volume use its square and cube: 'm' (default), 'mm', 'cm', 'ft' or 'in'.")] string units = "m",
+        [Description("Include elements in non-primary design options.")] bool includeDesignOptions = false,
+        [Description("Include nested sub-components of families.")] bool includeNested = false,
+        [Description("Include demolished elements.")] bool includeDemolished = false,
+        [Description("Maximum groups returned (default 500).")] int maxGroups = 500,
+        [Description(InstanceDesc)] string? instanceId = null,
+        CancellationToken ct = default)
+        => Batch(instanceId, "quantity_takeoff",
+            new { categories, groupBy, units, includeDesignOptions, includeNested, includeDemolished, maxGroups }, ct);
+
+    [McpServerTool(Name = "revit_create_schedule", ReadOnly = false, Destructive = false, Idempotent = false, OpenWorld = false)]
+    [Description("Creates a schedule or a material take-off schedule for a category, in one undoable transaction. Field names " +
+                 "are the ones Revit shows (in Revit's language); an unknown or empty field list is refused with the available " +
+                 "names. Read the result with revit_get_schedule_data, export it with revit_export_schedule, and place it with " +
+                 "revit_place_views.")]
+    public Task<string> CreateSchedule(
+        [Description("Category, e.g. 'OST_Walls'.")] string category,
+        [Description("Schedule name; must be unique.")] string name,
+        [Description("Field names in column order, e.g. ['Family and Type','Count'] or ['Material: Name','Material: Area'].")] string[] fields,
+        [Description("'regular' (default) or 'materialTakeoff'.")] string kind = "regular",
+        [Description("Fields (also in 'fields') to sort and group by, in order.")] string[]? sortBy = null,
+        [Description("Fields (also in 'fields') to total.")] string[]? totals = null,
+        [Description("One row per element (default true). False collapses rows that sort together.")] bool itemize = true,
+        [Description("Show a grand total row.")] bool grandTotal = false,
+        [Description(InstanceDesc)] string? instanceId = null,
+        CancellationToken ct = default)
+        => Batch(instanceId, "create_schedule", new { category, name, fields, kind, sortBy, totals, itemize, grandTotal }, ct);
+
     private const string FileNameDesc = "Optional file name without folder; the extension is added. Existing files are never overwritten.";
 
     private Task<string> Export(string? instanceId, string method, object p, CancellationToken ct) =>

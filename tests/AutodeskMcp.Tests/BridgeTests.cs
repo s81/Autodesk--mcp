@@ -334,6 +334,7 @@ public sealed class BridgeTests
                          "revit_place_views", "revit_move_viewports", "revit_tag_elements",
                          "revit_list_families", "revit_audit_families", "revit_list_family_files", "revit_load_families",
                          "revit_list_links", "revit_list_linked_elements", "revit_reload_links",
+                         "revit_quantity_takeoff", "revit_create_schedule",
                      })
                 Assert.Contains(expected, tools);
 
