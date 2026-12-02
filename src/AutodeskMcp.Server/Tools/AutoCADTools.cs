@@ -52,6 +52,59 @@ public sealed class EntitySpec
     public int? ColorIndex { get; set; }
 }
 
+public sealed class DimensionSpec
+{
+    [Description("'aligned' (points[0..1], linePoint), 'linear' (points[0..1], linePoint, rotation: 0 horizontal, 90 vertical), " +
+                 "'angular' (center, points[0..1] on the two sides, linePoint on the arc), 'radial' (center, points[0] on the " +
+                 "curve), 'diametric' (points[0..1] opposite each other on the circle).")]
+    public string Type { get; set; } = "";
+
+    [Description("Definition points [x, y] or [x, y, z] in drawing units (WCS).")]
+    public List<double[]>? Points { get; set; }
+
+    [Description("Where the dimension line (or arc) passes; for aligned, linear and angular.")]
+    public double[]? LinePoint { get; set; }
+
+    [Description("Center for angular and radial.")]
+    public double[]? Center { get; set; }
+
+    [Description("Linear dimension direction in degrees (default 0).")]
+    public double? Rotation { get; set; }
+
+    [Description("Leader length for radial and diametric.")]
+    public double? LeaderLength { get; set; }
+
+    [Description("Text override; '<>' stands for the measured value.")]
+    public string? Text { get; set; }
+
+    [Description("Dimension style name; defaults to the current one.")]
+    public string? Style { get; set; }
+
+    [Description("Layer (must exist). Defaults to the current layer.")]
+    public string? Layer { get; set; }
+}
+
+public sealed class MLeaderSpec
+{
+    [Description("Arrowhead points, one leader line each.")]
+    public List<double[]> ArrowPoints { get; set; } = new();
+
+    [Description("Where the leader lands and the text sits.")]
+    public double[] TextPoint { get; set; } = Array.Empty<double>();
+
+    [Description("MText contents ('\\P' starts a new line).")]
+    public string Text { get; set; } = "";
+
+    [Description("Text height in drawing units; defaults to the style.")]
+    public double? TextHeight { get; set; }
+
+    [Description("Multileader style name; defaults to the current one.")]
+    public string? Style { get; set; }
+
+    [Description("Layer (must exist). Defaults to the current layer.")]
+    public string? Layer { get; set; }
+}
+
 [McpServerToolType]
 public sealed class AutoCADTools(HostGateway gateway, ScriptCompiler compiler)
 {
@@ -150,6 +203,70 @@ public sealed class AutoCADTools(HostGateway gateway, ScriptCompiler compiler)
         [Description(InstanceDesc)] string? instanceId = null,
         CancellationToken ct = default)
         => Call(instanceId, "insert_block", new { blockName, position, scale, rotation, layer, attributes, space }, ct);
+
+    // Large batches can outlast the ordinary limit; a timeout after the change was applied would invite a duplicate retry.
+    private Task<string> Batch(string? instanceId, string method, object p, CancellationToken ct) =>
+        gateway.CallAsync(HostGateway.AutoCAD, instanceId, method, p, ct, HostGateway.LongTimeout);
+
+    [McpServerTool(Name = "autocad_create_dimensions", ReadOnly = false, Destructive = false, Idempotent = false, OpenWorld = false)]
+    [Description("Creates aligned, linear, angular, radial and diametric dimensions in one operation and returns handles with " +
+                 "measured values (degrees for angular). They are not associative: they do not follow later geometry changes.")]
+    public Task<string> CreateDimensions(
+        [Description("Dimensions to create.")] List<DimensionSpec> dimensions,
+        [Description(SpaceDesc)] string? space = null,
+        [Description(InstanceDesc)] string? instanceId = null,
+        CancellationToken ct = default)
+        => Batch(instanceId, "create_dimensions", new { dimensions, space }, ct);
+
+    [McpServerTool(Name = "autocad_create_mleaders", ReadOnly = false, Destructive = false, Idempotent = false, OpenWorld = false)]
+    [Description("Creates multileaders with text, each with one or more arrows, in one operation. Returns handles.")]
+    public Task<string> CreateMLeaders(
+        [Description("Leaders to create.")] List<MLeaderSpec> leaders,
+        [Description(SpaceDesc)] string? space = null,
+        [Description(InstanceDesc)] string? instanceId = null,
+        CancellationToken ct = default)
+        => Batch(instanceId, "create_mleaders", new { leaders, space }, ct);
+
+    [McpServerTool(Name = "autocad_create_table", ReadOnly = false, Destructive = false, Idempotent = false, OpenWorld = false)]
+    [Description("Creates a table with an optional title and header row. Cell text is shown literally. At most 5000 cells.")]
+    public Task<string> CreateTable(
+        [Description("Upper-left insertion point [x, y] or [x, y, z].")] double[] position,
+        [Description("Data rows, each an array of cell texts.")] string[][]? rows = null,
+        [Description("Column headings.")] string[]? headers = null,
+        [Description("Title row across all columns.")] string? title = null,
+        [Description("Width per column in drawing units; estimated from the text if omitted.")] double[]? columnWidths = null,
+        [Description("Row height in drawing units.")] double? rowHeight = null,
+        [Description("Text height in drawing units (default TEXTSIZE).")] double? textHeight = null,
+        [Description("Table style name; defaults to the current one.")] string? style = null,
+        [Description("Layer (must exist). Defaults to the current layer.")] string? layer = null,
+        [Description(SpaceDesc)] string? space = null,
+        [Description(InstanceDesc)] string? instanceId = null,
+        CancellationToken ct = default)
+        => Batch(instanceId, "create_table", new { position, rows, headers, title, columnWidths, rowHeight, textHeight, style, layer, space }, ct);
+
+    [McpServerTool(Name = "autocad_set_attributes", ReadOnly = false, Destructive = true, Idempotent = true, OpenWorld = false)]
+    [Description("Changes attribute values on existing block references, by handles or for every reference of a block, in one " +
+                 "operation. Returns old and new values. Fields in a changed attribute are replaced by the text. Constant " +
+                 "attributes and unknown tags are reported. Locked layers cancel the whole call.")]
+    public Task<string> SetAttributes(
+        [Description("Values by attribute tag.")] Dictionary<string, string> attributes,
+        [Description("Block reference handles. Either this or blockName.")] string[]? handles = null,
+        [Description("Edit every reference of this block.")] string? blockName = null,
+        [Description("With blockName: 'model' or a layout name. Omit for model space and all layouts.")] string? space = null,
+        [Description(InstanceDesc)] string? instanceId = null,
+        CancellationToken ct = default)
+        => Batch(instanceId, "set_attributes", new { attributes, handles, blockName, space }, ct);
+
+    [McpServerTool(Name = "autocad_explode_blocks", ReadOnly = false, Destructive = true, Idempotent = false, OpenWorld = false)]
+    [Description("Explodes block references one level: the reference is erased and its parts are created in the same space. " +
+                 "Parts on layer 0 or colored ByBlock keep those properties. Refuses external references, block arrays and " +
+                 "non-explodable blocks; any failure changes nothing.")]
+    public Task<string> ExplodeBlocks(
+        [Description("Block reference handles.")] string[] handles,
+        [Description("Keep attribute values as text (default true). False leaves attribute definitions, as the EXPLODE command does.")] bool attributesAsText = true,
+        [Description(InstanceDesc)] string? instanceId = null,
+        CancellationToken ct = default)
+        => Batch(instanceId, "explode_blocks", new { handles, attributesAsText }, ct);
 
     private Task<string> Export(string? instanceId, string method, object p, CancellationToken ct) =>
         gateway.CallAsync(HostGateway.AutoCAD, instanceId, method, p, ct, HostGateway.LongTimeout);

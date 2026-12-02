@@ -10,10 +10,10 @@ Follow this order for every change. Reading is free; writing needs a plan.
 1. **Confirm the target.** Run the `autodesk-session-check` steps if you have not already in this conversation.
 2. **Read first.** Find exactly what will change using the read-only tools (`revit_list_elements`, `revit_get_elements`, `autocad_list_entities`, `autocad_get_entities`). Never act on guessed ids or handles.
 3. **Preview.** Tell the user the count and a short sample (id/handle, name, current value, new value). For more than ~20 items, show the first 10 and the total. Stop here if the user said "show me first".
-4. **Confirm anything destructive.** Deletes, `revit_set_parameters` on many elements, `autocad_modify_entities` with `delete`, and any script or command need a clear yes for that specific change.
+4. **Confirm anything destructive.** Deletes, `autocad_explode_blocks` (erases the block reference), `autocad_set_attributes` by block name (every reference), `revit_set_parameters` on many elements, `autocad_modify_entities` with `delete`, and any script or command need a clear yes for that specific change.
 5. **Use the dedicated tool.** Prefer, in this order:
-   - Revit: `revit_set_parameters`, `revit_create_walls`, `revit_delete_elements`, `revit_set_selection`, `revit_create_views`, `revit_create_sheets`, `revit_place_views`, `revit_move_viewports`, `revit_tag_elements`, `revit_load_families`, `revit_reload_links`
-   - AutoCAD: `autocad_create_layer`, `autocad_create_entities`, `autocad_modify_entities`, `autocad_insert_block`
+   - Revit: `revit_set_parameters`, `revit_create_walls`, `revit_delete_elements`, `revit_set_selection`, `revit_create_views`, `revit_create_sheets`, `revit_place_views`, `revit_move_viewports`, `revit_tag_elements`, `revit_load_families`, `revit_reload_links`, `revit_create_schedule`
+   - AutoCAD: `autocad_create_layer`, `autocad_create_entities`, `autocad_modify_entities`, `autocad_insert_block`, `autocad_create_dimensions`, `autocad_create_mleaders`, `autocad_create_table`, `autocad_set_attributes`, `autocad_explode_blocks`
    - Last resort: `revit_execute_csharp`, `autocad_execute_csharp`, `autocad_send_command`. Say why no dedicated tool fits.
 6. **Batch into one call** where the tool allows it. `revit_set_parameters` is all-or-nothing and one undo step; many small calls are many undo steps.
 7. **Verify.** Re-read the changed items and report what actually changed, including anything skipped or failed.

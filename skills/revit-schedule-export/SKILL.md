@@ -1,11 +1,11 @@
 ---
 name: revit-schedule-export
-description: Read a Revit schedule through the Autodesk MCP and turn it into a clean table, CSV text, totals or a comparison. Use when asked to show, export, summarize, check or compare a Revit schedule such as a door, window, room or material schedule, or to save one as a CSV or Excel file. Never changes the model.
+description: Read a Revit schedule through the Autodesk MCP and turn it into a clean table, CSV text, totals or a comparison. Use when asked to show, export, summarize, check or compare a Revit schedule such as a door, window, room or material schedule, to save one as a CSV or Excel file, or to create a new schedule or material take-off. Changes the model only when asked to create a schedule.
 ---
 
 # Revit schedule export
 
-Run `autodesk-session-check` first. Read-only.
+Run `autodesk-session-check` first. Reading is read-only.
 
 1. **Find the schedule.** If the user gave a name, use `scheduleName` (exact). Otherwise `revit_list_views` with `viewType: "Schedule"`, show the names, and ask which. Pass `scheduleId` once known.
 2. **Read** with `revit_get_schedule_data`. Default `maxRows` is 1000. The result includes `totalBodyRows`; if it is larger than the rows returned in `body`, say so and raise `maxRows` rather than silently truncating. The `header` section is capped at 100 rows and usually starts with the schedule title row; the column headings may be its last row or the first row of `body`, so check both.
@@ -18,4 +18,6 @@ Run `autodesk-session-check` first. Read-only.
 
 6. **Save a file** only when the user asks for one (a file, Excel, "save", "export"): `revit_export_schedule` with `format` `csv` or `xlsx`. It writes every row to the export folder and never overwrites; report the returned path and `bodyRows`. If the tool is not available (older install), offer the CSV as text instead.
 
-This skill never edits the model or the schedule. For PDF, DWG or IFC use `revit_export_pdf`, `revit_export_dwg` or `revit_export_ifc` directly.
+7. **Create a schedule** only when the user asks for a new one: `revit_create_schedule` (`kind` `regular` or `materialTakeoff`). Follow `autodesk-safe-edit`: say the name, category and fields, and get a yes. Field names are Revit's own, in Revit's language; if one is refused, pick from the names in the error. Then read it back with `revit_get_schedule_data`.
+
+This skill never edits existing schedules. For PDF, DWG or IFC use `revit_export_pdf`, `revit_export_dwg` or `revit_export_ifc` directly.

@@ -1,6 +1,6 @@
 ---
 name: autocad-block-placement
-description: Insert AutoCAD blocks at many coordinates from a list, table or description through the Autodesk MCP, filling attributes. Use for placing fixtures, symbols, tags or title-block instances at known points.
+description: Insert AutoCAD blocks at many coordinates from a list, table or description through the Autodesk MCP, filling attributes, or change attribute values on blocks already placed. Use for placing fixtures, symbols, tags or title-block instances at known points.
 ---
 
 # AutoCAD block placement
@@ -14,4 +14,7 @@ Follow `autodesk-safe-edit`. Run `autodesk-session-check` first.
 5. **Insert** with `autocad_insert_block`, one call per block reference (it takes a single position). Keep going on a per-item failure, then list failures. Large batches (over about 100) are many undo steps; warn the user first.
 6. **Verify.** `autocad_list_entities` with `types: ["INSERT"]` and the layer; compare the count and spot-check a few with `autocad_get_entities` (attributes, dynamic block properties).
 
-Dynamic block properties cannot be set with this tool; offer a script (`autocad_execute_csharp`) only with approval.
+## Editing attributes on placed blocks
+Use `autocad_set_attributes` with `handles`, or `blockName` for every reference (optionally one `space`). Read the current values first, preview which references change, and get a yes before a `blockName` edit. Report the returned `unknownAttributeTags` and `constantAttributeTags`.
+
+Dynamic block properties cannot be set with these tools; offer a script (`autocad_execute_csharp`) only with approval.

@@ -77,6 +77,11 @@
     { "name": "autocad_insert_block", "description": "Insert an AutoCAD block with attributes" },
     { "name": "autocad_export_pdf", "description": "Plot AutoCAD layouts to PDF" },
     { "name": "autocad_export_dwg", "description": "Save a DWG copy of the AutoCAD drawing" },
+    { "name": "autocad_create_dimensions", "description": "Create AutoCAD dimensions (one undoable step)" },
+    { "name": "autocad_create_mleaders", "description": "Create AutoCAD multileaders with text (one undoable step)" },
+    { "name": "autocad_create_table", "description": "Create an AutoCAD table (one undoable step)" },
+    { "name": "autocad_set_attributes", "description": "Edit AutoCAD block attribute values (one undoable step)" },
+    { "name": "autocad_explode_blocks", "description": "Explode AutoCAD block references (one undoable step)" },
     { "name": "autocad_send_command", "description": "Send a command string to the AutoCAD command line" },
     { "name": "autocad_execute_csharp", "description": "Run a C# snippet inside AutoCAD" }
   ],

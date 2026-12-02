@@ -69,6 +69,8 @@ add about seven DLLs that can clash with other add-ins loaded in the same Revit/
 | `revit_list_family_files` / `revit_load_families` | Browse and load `.rfa` files from the allowed family folders; loaded families are kept unless `overwrite` |
 | `revit_list_links` / `revit_list_linked_elements` | Linked Revit models with status, path and placement; their elements in host coordinates |
 | `revit_reload_links` | Reload linked models (**cannot be undone**) |
+| `revit_quantity_takeoff` | Count, length, area and volume by type, level and/or material, in the units you ask for |
+| `revit_create_schedule` | Schedules and material take-off schedules, with sorting and totals |
 | `revit_get_schedule_data` | Schedule header and body cells, as displayed |
 | `revit_export_pdf` / `revit_export_dwg` | Views and sheets to PDF (combined or one per view) or DWG (optional saved export setup and format) |
 | `revit_export_ifc` | The project (or one view's content) to IFC; the model is left unchanged |
@@ -84,6 +86,9 @@ add about seven DLLs that can clash with other add-ins loaded in the same Revit/
 | `autocad_create_entities` | line, polyline, circle, arc, point, text, mtext |
 | `autocad_modify_entities` | Change layer/color, move, rotate, scale, delete |
 | `autocad_list_blocks` / `autocad_insert_block` | Block definitions; insert with attribute values |
+| `autocad_create_dimensions` / `autocad_create_mleaders` | Aligned, linear, angular, radial and diametric dimensions (not associative); multileaders with text |
+| `autocad_create_table` | Table with title, headers and rows |
+| `autocad_set_attributes` / `autocad_explode_blocks` | Edit attribute values by handle or block name; explode block references, keeping values as text |
 | `autocad_export_pdf` / `autocad_export_dwg` | Plot layouts to one PDF; save a DWG copy, optionally in an older format. No IFC: plain AutoCAD has no IFC exporter |
 | `autocad_send_command` | Queue a command-line string (runs asynchronously) |
 | `autocad_execute_csharp` | Run a C# method body with `doc`, `db`, `ed`, `tr`, `output`; commit or abort |

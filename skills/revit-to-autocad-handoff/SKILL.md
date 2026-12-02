@@ -12,7 +12,7 @@ This writes to AutoCAD and only reads Revit. Follow `autodesk-safe-edit` for the
 3. **Read Revit.** `revit_list_levels`, `revit_list_elements` / `revit_get_elements` (locations are in feet), `revit_get_schedule_data`. Convert coordinates from feet to drawing units explicitly; never mix.
 4. **Plan the drawing.** Layers to create, entities to create (text or mtext, lines, polylines), and where. Note that the Revit and AutoCAD coordinate systems are not linked: ask where the origin sits, or whether the drawing is an export of the same model, before placing anything. If unknown, place relative to a point the user gives.
 5. **Preview and confirm.** Counts, layers, a few sample positions and texts.
-6. **Write.** `autocad_create_layer` first (the layer must exist), then `autocad_create_entities` in batches (one undo step each).
+6. **Write.** `autocad_create_layer` first (the layer must exist), then `autocad_create_entities` in batches (one undo step each). Draw schedule or room data as a table with `autocad_create_table`, and use `autocad_create_mleaders` for callouts.
 7. **Verify** with `autocad_list_entities` by layer and compare counts to the plan.
 
 Do not change Revit in this flow. Revit and AutoCAD each undo separately.
