@@ -19,7 +19,7 @@ A table: issue, count, examples (handle or name, up to 10), proposed action. Sep
 ## Fix (only the items the user approves)
 - Move entities to a proper layer: `autocad_modify_entities` with `handles` and `layer` (create the layer first with `autocad_create_layer`).
 - Delete specific stray entities: `autocad_modify_entities` with `delete: true`, handles listed in the preview.
-- Purge unused blocks and layers, and `AUDIT`: no dedicated tool. Offer `autocad_send_command` (`-PURGE`, `AUDIT`) with a warning that commands may need several undo steps; suggest saving first.
+- Purge unused blocks and layers, and `AUDIT`: no dedicated tool. Offer `autocad_send_command` (`-PURGE`, `AUDIT`) with a warning that commands may need several undo steps; suggest saving first. Check `allowCodeExecution` in `list_autodesk_instances` first: if it is false the command is refused, so ask the user to run it themselves in AutoCAD.
 - Entities on locked layers cannot be modified or deleted (`eOnLockedLayer`). Tell the user, unlock with `autocad_create_layer` (`isLocked: false`), then re-lock afterwards.
 - `-PURGE` asks several questions and can leave AutoCAD stuck at a prompt that only the user can clear with Esc. Prefer asking the user to run `PURGE` themselves.
 

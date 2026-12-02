@@ -4,11 +4,11 @@ Checked 2026-12-03 against the `main` branch, by reading the source. No network 
 
 ## Where data goes
 
-`Claude app ──stdio──► AutodeskMcp.Server.exe ──named pipe──► add-in inside Revit / AutoCAD`
+`Claude app ──stdio──► MCP server ──named pipe──► add-in inside Revit / AutoCAD` (all on the user's PC)
 
-- **The bridge is local.** All three parts run on the user's PC. The project's own code opens no network connection: it has no HTTP or socket code, listens on no port, sends no telemetry and checks for no updates. Third-party libraries it uses (MCP C# SDK, .NET hosting, Roslyn) were not audited.
-- **Model data does leave the PC, through Claude.** Whatever a tool returns (names, parameters, coordinates, file paths, schedule contents, script output) goes to the Claude app and to the AI model behind it. Review the data-use and retention terms of your Claude plan before using it on sensitive projects.
-- **Other traffic can still happen:** Revit and AutoCAD keep their own cloud features and analytics; C# scripts and `autocad_send_command` can do anything the user can, including use the network; reloading links, or an export or family folder on a share, touches those locations.
+- **The bridge is local.** The project's own code has no HTTP or socket code, listens on no port, sends no telemetry and checks for no updates. Its third-party libraries (MCP C# SDK, .NET hosting, Roslyn) were not audited.
+- **Model data does leave the PC, through Claude.** Whatever a tool returns (names, parameters, coordinates, paths, schedules, script output) goes to the Claude app and the AI model behind it. Check your Claude plan's data-use and retention terms before using it on sensitive projects.
+- **Other traffic can still happen:** Revit and AutoCAD keep their own cloud features and analytics; scripts and AutoCAD commands can do anything the user can; linked models and export or family folders may be on a network.
 
 ## Access controls
 
@@ -29,21 +29,16 @@ Checked 2026-12-03 against the `main` branch, by reading the source. No network 
 
 ## What is written on the PC
 
-| Item | Content |
-| --- | --- |
-| `%LOCALAPPDATA%\AutodeskMcp\logs\` | Add-in start-up and failures. A failure entry includes the error text and stack, which can quote element or file names. The project does not log successful results |
-| Server messages (kept by the Claude app) | Which program and command were called, set-up messages and errors |
-| `instances\`, `config.json`, `server\`, add-in folders | Discovery files with the token, settings, installed binaries. Per user, no admin rights |
-| Export folder | Files the user asked to export; existing files are not overwritten |
-
-The Claude app keeps its own conversation history, which includes tool results.
+- **Add-in logs** (`%LOCALAPPDATA%\AutodeskMcp\logs\`): start-up and failures. A failure entry includes the error text and stack, which can quote element or file names.
+- **Server log lines** (kept by the Claude app): which program and command were called, set-up messages and errors. A test checks that tool arguments are not in them.
+- **Per-user files, no admin rights:** discovery files with the token, `config.json`, the installed server and add-ins, and files the user asks to export (existing files are not overwritten).
+- The Claude app keeps its own conversation history, including tool results.
 
 ## Deployment
 
-- **Releases are not code-signed.** Each release has `SHA256SUMS.txt`. Build from source if you need your own signature.
-- No automatic updates: a new version arrives only when someone installs it. The `.mcpb` extension installs or refreshes its add-ins when Claude starts it (this can be turned off in its settings).
-- Maturity: v0.4.0 was tested live only on AutoCAD 2024. See [production readiness](PRODUCTION_READINESS.md).
-- Suggested pilot settings: `allowCodeExecution: false`, and `allowModifications: false` until users are trained.
+- **Releases are not code-signed**; each has `SHA256SUMS.txt`. Build from source if you need your own signature.
+- No automatic updates. The `.mcpb` extension installs or refreshes its add-ins when Claude starts it (can be turned off in its settings).
+- v0.4.0 was tested live only on AutoCAD 2024 ([production readiness](PRODUCTION_READINESS.md)). For a pilot, start with `allowCodeExecution: false` and `allowModifications: false`.
 
 ## Compared with Autodesk's Revit Public MCP Server (technical preview)
 

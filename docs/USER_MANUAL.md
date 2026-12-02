@@ -110,7 +110,7 @@ The full list, with what each skill does and a glossary of terms, is in the [ski
 | "busy" or a timeout | A dialog is open or a command is running | Close the dialog or press **Esc**, then ask again |
 | "… modifications are disabled" | IT turned off changes on this PC | Read-only use only; ask IT if you need changes |
 | Claude says a tool's output is too large | The reply is bigger than the Claude app accepts | Ask for less, or have IT lower the maximum reply size (Part 2) |
-| "Code execution is disabled" | IT turned off C# scripts | Ask for the result without C#, or ask IT |
+| "Code execution is disabled" | IT turned off C# scripts and AutoCAD command-line input | Ask for the result without them, type the AutoCAD command yourself, or ask IT |
 | Wrong element changed | The request was ambiguous | Press **Ctrl+Z**, then repeat with the element ID or handle |
 | addinSetup lists "problems" (extension only) | Revit/AutoCAD was open, so its add-in file was in use | Close Revit/AutoCAD, quit and reopen Claude, then start Revit/AutoCAD |
 
@@ -349,7 +349,7 @@ Source code, issues and releases: [github.com/s81/Autodesk--mcp](https://github.
 | "… modifications are disabled" | أوقف فريق تقنية المعلومات التعديلات على هذا الجهاز | الاستخدام للقراءة فقط؛ اطلب من فريق تقنية المعلومات إذا احتجت للتعديل |
 | Claude says a tool's output is too large | The reply is bigger than the Claude app accepts | Ask for less, or have IT lower the maximum reply size (Part 2) |
 | يقول Claude إن ناتج الأداة أكبر من اللازم | الرد أكبر مما يقبله تطبيق Claude | اطلب بيانات أقل، أو اطلب من فريق تقنية المعلومات خفض الحد الأقصى لحجم الرد (الجزء الثاني) |
-| "Code execution is disabled" | أوقف فريق تقنية المعلومات سكربتات C# | اطلب النتيجة بدون C#، أو راجع فريق تقنية المعلومات |
+| "Code execution is disabled" | أوقف فريق تقنية المعلومات سكربتات C# وإدخال أوامر AutoCAD | اطلب النتيجة بدونهما، أو اكتب أمر AutoCAD بنفسك، أو راجع فريق تقنية المعلومات |
 | تغيّر عنصر خاطئ | الطلب كان غير واضح | اضغط **Ctrl+Z**، ثم أعد الطلب مع رقم العنصر أو الـ Handle |
 | ظهور "problems" في addinSetup (الإضافة فقط) | كان Revit/AutoCAD مفتوحًا، فكان ملف الإضافة مستخدمًا | أغلق Revit/AutoCAD، وأغلق Claude وافتحه من جديد، ثم شغّل Revit/AutoCAD |
 

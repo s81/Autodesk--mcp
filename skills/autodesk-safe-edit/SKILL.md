@@ -14,7 +14,7 @@ Follow this order for every change. Reading is free; writing needs a plan.
 5. **Use the dedicated tool.** Prefer, in this order:
    - Revit: `revit_set_parameters`, `revit_create_walls`, `revit_delete_elements`, `revit_set_selection`, `revit_create_views`, `revit_create_sheets`, `revit_place_views`, `revit_move_viewports`, `revit_tag_elements`, `revit_load_families`, `revit_reload_links`, `revit_create_schedule`
    - AutoCAD: `autocad_create_layer`, `autocad_create_entities`, `autocad_modify_entities`, `autocad_insert_block`, `autocad_create_dimensions`, `autocad_create_mleaders`, `autocad_create_table`, `autocad_set_attributes`, `autocad_explode_blocks`
-   - Last resort: `revit_execute_csharp`, `autocad_execute_csharp`, `autocad_send_command`. Say why no dedicated tool fits.
+   - Last resort: `revit_execute_csharp`, `autocad_execute_csharp`, `autocad_send_command`. Say why no dedicated tool fits. Check `allowCodeExecution` in `list_autodesk_instances` first: if it is false the command is refused, so ask the user to run it themselves in AutoCAD.
 6. **Batch into one call** where the tool allows it. `revit_set_parameters` is all-or-nothing and one undo step; many small calls are many undo steps.
 7. **Verify.** Re-read the changed items and report what actually changed, including anything skipped or failed.
 8. **Tell the user how to undo.** Dedicated tools are one Ctrl+Z step, except `revit_reload_links`, which cannot be undone and may clear the Undo history: say so and get a yes before calling it. `revit_load_families` with `overwrite` replaces families in the project; name them first. Scripts and `autocad_send_command` may take several steps, and effects such as writing files cannot be undone. Suggest saving first for those.

@@ -76,6 +76,19 @@ public sealed class ToolCatalogTests
     }
 
     [Fact]
+    public async Task The_server_log_does_not_contain_tool_arguments()
+    {
+        using var server = await ToolsetTests.Server.Start(null);
+        // Once with no program running, once forwarded to a (fake) program.
+        await server.Call("revit_list_elements", new JsonObject { ["nameContains"] = "ZZSENTINEL42" });
+        using (new FakeHost("revit"))
+            await server.Call("revit_list_elements", new JsonObject { ["nameContains"] = "ZZSENTINEL42" });
+        string log = await server.StopAndReadLog();
+        Assert.Contains("list_elements", log);
+        Assert.DoesNotContain("ZZSENTINEL42", log);
+    }
+
+    [Fact]
     public async Task The_tool_catalog_matches_the_server()
     {
         using var server = await ToolsetTests.Server.Start(null);
@@ -139,8 +152,12 @@ public sealed class ToolCatalogTests
         return md.ToString();
     }
 
+    private static bool ReadOnly(JsonObject tool) => tool["annotations"]?["readOnlyHint"]?.GetValue<bool>() ?? false;
+
     private static string Access(string name, JsonObject tool, Command? command)
     {
+        // The server's annotation and the add-in's registration must agree before either is published.
+        if (command is { Modifies: true }) Assert.False(ReadOnly(tool), $"{name} changes things but is annotated read-only");
         if (name == "enable_toolsets") return "Changes only which tools are offered.";
         if (name.Contains("_export_"))
             return "Writes new files into the export folder. Does not change the model or drawing, so it **also works " +
@@ -156,8 +173,9 @@ public sealed class ToolCatalogTests
                 : "One Ctrl+Z step.";
             return $"Changes the model or drawing. Refused by {refused}. {undo}";
         }
-        bool readOnly = tool["annotations"]?["readOnlyHint"]?.GetValue<bool>() ?? false;
-        return readOnly ? "Reads only." : "Changes only what is selected or shown on screen.";
+        if (ReadOnly(tool)) return "Reads only.";
+        Assert.True(name is "revit_open_view" or "revit_set_selection", $"{name}: say what this tool can change");
+        return "Changes only what is selected or shown on screen.";
     }
 
     private static string Type(JsonNode? schema)
