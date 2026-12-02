@@ -138,14 +138,19 @@ public sealed class RevitTools(HostGateway gateway, ScriptCompiler compiler)
         [Description("Element ids.")] long[] elementIds,
         [Description("Include instance parameters (default true).")] bool includeParameters = true,
         [Description("Also include the element type's parameters (default false).")] bool includeTypeParameters = false,
+        [Description("Return only these parameters (names as in Revit, or BuiltInParameter names). Much smaller replies.")] string[]? parameterNames = null,
         [Description(InstanceDesc)] string? instanceId = null,
         CancellationToken ct = default)
-        => Call(instanceId, "get_elements", new { elementIds, includeParameters, includeTypeParameters }, ct);
+        => Call(instanceId, "get_elements", new { elementIds, includeParameters, includeTypeParameters, parameterNames }, ct);
 
     [McpServerTool(Name = "revit_get_selection", ReadOnly = true, Idempotent = true, OpenWorld = false)]
     [Description("Ids and summaries of the elements currently selected in the Revit UI.")]
-    public Task<string> GetSelection([Description(InstanceDesc)] string? instanceId = null, CancellationToken ct = default)
-        => Call(instanceId, "get_selection", null, ct);
+    public Task<string> GetSelection(
+        [Description("Maximum elements (default 200).")] int limit = 200,
+        [Description("Elements to skip.")] int offset = 0,
+        [Description(InstanceDesc)] string? instanceId = null,
+        CancellationToken ct = default)
+        => Call(instanceId, "get_selection", new { limit, offset }, ct);
 
     [McpServerTool(Name = "revit_set_selection", ReadOnly = false, Destructive = false, Idempotent = true, OpenWorld = false)]
     [Description("Selects the given elements in the Revit UI (does not change the model). Pass an empty list to clear.")]
@@ -161,9 +166,12 @@ public sealed class RevitTools(HostGateway gateway, ScriptCompiler compiler)
         [Description("Optional ViewType filter, e.g. 'FloorPlan', 'Section', 'ThreeD', 'DrawingSheet', 'Schedule'.")] string? viewType = null,
         [Description("Also list view templates.")] bool includeTemplates = false,
         [Description("List only view templates.")] bool templatesOnly = false,
+        [Description("Optional part of the view name.")] string? nameContains = null,
+        [Description("Maximum views (default 200).")] int limit = 200,
+        [Description("Views to skip.")] int offset = 0,
         [Description(InstanceDesc)] string? instanceId = null,
         CancellationToken ct = default)
-        => Call(instanceId, "list_views", new { viewType, includeTemplates, templatesOnly }, ct);
+        => Call(instanceId, "list_views", new { viewType, includeTemplates, templatesOnly, nameContains, limit, offset }, ct);
 
     [McpServerTool(Name = "revit_list_levels", ReadOnly = true, Idempotent = true, OpenWorld = false)]
     [Description("Lists levels with id, name and elevation (feet and project display units).")]
@@ -175,10 +183,11 @@ public sealed class RevitTools(HostGateway gateway, ScriptCompiler compiler)
     public Task<string> GetScheduleData(
         [Description("Schedule view id. Either this or scheduleName is required.")] long? scheduleId = null,
         [Description("Exact schedule name.")] string? scheduleName = null,
-        [Description("Max body rows (default 1000).")] int maxRows = 1000,
+        [Description("Max body rows (default 200).")] int maxRows = 200,
+        [Description("Body rows to skip; use the previous reply's nextOffset.")] int offset = 0,
         [Description(InstanceDesc)] string? instanceId = null,
         CancellationToken ct = default)
-        => Call(instanceId, "get_schedule_data", new { scheduleId, scheduleName, maxRows }, ct);
+        => Call(instanceId, "get_schedule_data", new { scheduleId, scheduleName, maxRows, offset }, ct);
 
     private Task<string> Batch(string? instanceId, string method, object p, CancellationToken ct) =>
         gateway.CallAsync(HostGateway.Revit, instanceId, method, p, ct, HostGateway.LongTimeout);
@@ -285,9 +294,10 @@ public sealed class RevitTools(HostGateway gateway, ScriptCompiler compiler)
     public Task<string> ListFamilyFiles(
         [Description("Optional part of the file or sub-folder name.")] string? nameContains = null,
         [Description("Maximum files (default 200).")] int limit = 200,
+        [Description("Files to skip.")] int offset = 0,
         [Description(InstanceDesc)] string? instanceId = null,
         CancellationToken ct = default)
-        => Batch(instanceId, "list_family_files", new { nameContains, limit }, ct);
+        => Batch(instanceId, "list_family_files", new { nameContains, limit, offset }, ct);
 
     [McpServerTool(Name = "revit_load_families", ReadOnly = false, Destructive = true, Idempotent = true, OpenWorld = false)]
     [Description("Loads families from the allowed family folders in one undoable transaction. A family already in the project " +
@@ -477,6 +487,6 @@ public sealed class RevitTools(HostGateway gateway, ScriptCompiler compiler)
             ["assembly"] = Convert.ToBase64String(compiled.Assembly!),
             ["transactionName"] = transactionName,
         }, ct);
-        return result?.ToJsonString(Bridge.BridgeJson.Indented) ?? "null";
+        return ResponseShaper.Render(result);
     }
 }

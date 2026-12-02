@@ -52,6 +52,8 @@ Key: **R** = read-only (never changes the model or drawing). **W** = changes the
 | **MCP** | Model Context Protocol: the standard way Claude connects to tools such as Revit and AutoCAD. |
 | **Add-in / bundle** | The small program installed inside Revit (add-in) or AutoCAD (bundle) that lets Claude reach the open file. |
 | **Tool** | One action Claude can take, for example `revit_set_parameters`. Skills tell Claude which tools to use and in what order. |
+| **Toolset** | A named group of tools. Offering fewer toolsets leaves Claude more room for your work. |
+| **Paging** | Reading a long list in pieces: each reply gives `nextOffset`, the place to continue from. |
 | **Skill** | A `SKILL.md` instruction file for a whole job, made of several tool calls and checks. |
 | **Instance** | One running copy of Revit or AutoCAD. `instanceId` tells Claude which copy when several are open. |
 | **Read-only** | Looks at the model without changing it. |

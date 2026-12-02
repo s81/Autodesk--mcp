@@ -22,7 +22,7 @@ internal static class RevitCommands
         new BridgeCommand("session_info", _ => SessionInfo()),
         new BridgeCommand("list_elements", ListElements),
         new BridgeCommand("get_elements", GetElements),
-        new BridgeCommand("get_selection", _ => GetSelection()),
+        new BridgeCommand("get_selection", GetSelection),
         new BridgeCommand("set_selection", SetSelection),
         new BridgeCommand("list_views", ListViews),
         new BridgeCommand("list_levels", _ => ListLevels()),
@@ -149,9 +149,6 @@ internal static class RevitCommands
     private static JsonNode ListElements(JsonObject p)
     {
         var doc = Doc;
-        int limit = Compat.Clamp(p.Int("limit", 200), 1, 5000);
-        int offset = Math.Max(0, p.Int("offset", 0));
-
         var viewId = p.Long("viewId");
         var collector = viewId is long v ? new FilteredElementCollector(doc, Id(v)) : new FilteredElementCollector(doc);
         collector = p.Bool("typesOnly", false) ? collector.WhereElementIsElementType() : collector.WhereElementIsNotElementType();
@@ -181,14 +178,7 @@ internal static class RevitCommands
         if (p.Str("nameContains") is { Length: > 0 } fragment)
             elements = elements.Where(e => Compat.ContainsIgnoreCase(RevitJson.SafeName(e), fragment));
 
-        var all = elements.ToList();
-        return new JsonObject
-        {
-            ["total"] = all.Count,
-            ["offset"] = offset,
-            ["returned"] = Math.Max(0, Math.Min(limit, all.Count - offset)),
-            ["elements"] = Arr(all.Skip(offset).Take(limit).Select(e => (JsonNode?)RevitJson.Summary(e))),
-        };
+        return Paging.Page(p, "elements", elements.ToList(), e => (JsonNode?)RevitJson.Summary(e), 200);
     }
 
     private static JsonNode GetElements(JsonObject p)
@@ -196,6 +186,7 @@ internal static class RevitCommands
         var doc = Doc;
         bool includeParameters = p.Bool("includeParameters", true);
         bool includeType = p.Bool("includeTypeParameters", false);
+        var wanted = new HashSet<string>(p.Strings("parameterNames"), StringComparer.OrdinalIgnoreCase);
 
         return Arr(p.ReqLongs("elementIds").Select(id =>
         {
@@ -205,23 +196,19 @@ internal static class RevitCommands
             var o = RevitJson.Summary(e);
             var bb = e.get_BoundingBox(null);
             if (bb is not null) o["boundingBox"] = new JsonObject { ["min"] = RevitJson.Xyz(bb.Min), ["max"] = RevitJson.Xyz(bb.Max) };
-            if (includeParameters) o["parameters"] = RevitJson.Parameters(e);
+            if (includeParameters) o["parameters"] = RevitJson.Parameters(e, wanted);
             if (includeType && doc.GetElement(e.GetTypeId()) is ElementType type)
-                o["typeParameters"] = RevitJson.Parameters(type);
+                o["typeParameters"] = RevitJson.Parameters(type, wanted);
             return o;
         }));
     }
 
-    private static JsonNode GetSelection()
+    private static JsonNode GetSelection(JsonObject p)
     {
         var doc = Doc;
-        var ids = UiDoc.Selection.GetElementIds();
-        return new JsonObject
-        {
-            ["count"] = ids.Count,
-            ["elements"] = Arr(ids.Take(1000).Select(id => doc.GetElement(id)).Where(e => e is not null)
-                .Select(e => (JsonNode?)RevitJson.Summary(e!))),
-        };
+        var elements = UiDoc.Selection.GetElementIds().Select(id => doc.GetElement(id)).Where(e => e is not null)
+            .OrderBy(e => e!.Id.IdValue()).ToList();
+        return Paging.Page(p, "elements", elements, e => (JsonNode?)RevitJson.Summary(e!), 200);
     }
 
     private static JsonNode SetSelection(JsonObject p)
@@ -249,9 +236,10 @@ internal static class RevitCommands
         var views = new FilteredElementCollector(doc).OfClass(typeof(View)).Cast<View>()
             .Where(v => (includeTemplates || !v.IsTemplate) && (!templatesOnly || v.IsTemplate) &&
                         (filter is null || v.ViewType == filter))
+            .Where(v => p.Str("nameContains") is not { Length: > 0 } fragment || Compat.ContainsIgnoreCase(v.Name, fragment))
             .OrderBy(v => v.ViewType.ToString()).ThenBy(v => v.Name, StringComparer.OrdinalIgnoreCase);
 
-        return Arr(views.Select(v =>
+        return Paging.Page(p, "views", views.ToList(), v =>
         {
             var o = new JsonObject
             {
@@ -265,7 +253,7 @@ internal static class RevitCommands
             if (placements.TryGetValue(v.Id.IdValue(), out var on))
                 o["placedOn"] = Arr(on.Select(s => (JsonNode?)new JsonObject { ["sheetId"] = s.Id.IdValue(), ["sheetNumber"] = s.SheetNumber }));
             return (JsonNode?)o;
-        }));
+        }, 200);
     }
 
     private static JsonNode ListLevels()
@@ -296,12 +284,12 @@ internal static class RevitCommands
     }
 
     /// <summary>Up to <paramref name="max"/> rows of a schedule section, as displayed.</summary>
-    internal static List<string[]> ReadSection(ViewSchedule schedule, SectionType type, int max)
+    internal static List<string[]> ReadSection(ViewSchedule schedule, SectionType type, int max, int skip = 0)
     {
         var rows = new List<string[]>();
         var section = schedule.GetTableData().GetSectionData(type);
         if (section is null) return rows;
-        for (int r = section.FirstRowNumber; r <= section.LastRowNumber && rows.Count < max; r++)
+        for (int r = section.FirstRowNumber + skip; r <= section.LastRowNumber && rows.Count < max; r++)
         {
             var row = new List<string>();
             for (int c = section.FirstColumnNumber; c <= section.LastColumnNumber; c++)
@@ -316,18 +304,22 @@ internal static class RevitCommands
         var schedule = FindSchedule(Doc, p);
         int maxRows = Math.Max(1, p.Int("maxRows", 1000));
 
-        JsonArray Section(SectionType type, int max) =>
-            Arr(ReadSection(schedule, type, max).Select(row => (JsonNode?)Arr(row.Select(cell => (JsonNode?)cell))));
+        int offset = Math.Max(0, p.Int("offset", 0));
+        JsonArray Section(SectionType type, int max, int skip = 0) =>
+            Arr(ReadSection(schedule, type, max, skip).Select(row => (JsonNode?)Arr(row.Select(cell => (JsonNode?)cell))));
 
         var body = schedule.GetTableData().GetSectionData(SectionType.Body);
-        return new JsonObject
+        var rows = Section(SectionType.Body, maxRows, offset);
+        var result = new JsonObject
         {
             ["id"] = schedule.Id.IdValue(),
             ["name"] = schedule.Name,
             ["header"] = Section(SectionType.Header, 100),
             ["totalBodyRows"] = body?.NumberOfRows ?? 0,
-            ["body"] = Section(SectionType.Body, maxRows),
         };
+        Paging.Describe(result, body?.NumberOfRows ?? 0, offset, rows.Count);
+        result["body"] = rows;
+        return result;
     }
 
     // ---------------------------------------------------------------- write

@@ -10,7 +10,7 @@ using ModelContextProtocol.Server;
 namespace AutodeskMcp.Server.Tools;
 
 [McpServerToolType]
-public sealed class CommonTools(HostGateway gateway)
+public sealed class CommonTools(HostGateway gateway, ToolsetManager toolsets)
 {
     [McpServerTool(Name = "list_autodesk_instances", ReadOnly = true, Idempotent = true, OpenWorld = false)]
     [Description("Lists running Revit and AutoCAD sessions on this computer that have the Autodesk MCP add-in loaded, " +
@@ -55,6 +55,16 @@ public sealed class CommonTools(HostGateway gateway)
         };
         // Set when the server runs from the .mcpb bundle: which add-ins it installed at startup.
         if (AddinSetup.Last is { } setup) response["addinSetup"] = setup.ToJson();
-        return response.ToJsonString(BridgeJson.Indented);
+        return ResponseShaper.Render(response);
     }
+
+    [McpServerTool(Name = "list_toolsets", ReadOnly = true, Idempotent = true, OpenWorld = false)]
+    [Description("Groups of tools this server can offer, which are enabled, and the tools in each.")]
+    public string ListToolsets() => ResponseShaper.Render(toolsets.Describe());
+
+    [McpServerTool(Name = "enable_toolsets", ReadOnly = false, Destructive = false, Idempotent = true, OpenWorld = false)]
+    [Description("Adds toolsets to the offered tools for this session, when a needed tool is not offered.")]
+    public string EnableToolsets(
+        [Description("Toolset names or shortcuts from list_toolsets, e.g. ['revit-docs'] or ['export'].")] string[] names)
+        => ResponseShaper.Render(toolsets.Enable(names));
 }

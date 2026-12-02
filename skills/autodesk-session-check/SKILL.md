@@ -16,6 +16,8 @@ description: Confirm which Revit or AutoCAD session and document the Autodesk MC
    - Revit: active view and selection count. AutoCAD: current layer and layouts.
 3. Report in two lines: product, version, document, units. Then continue with the task.
 
+If a tool a task needs is not offered, call `list_toolsets` and `enable_toolsets`; if it still does not appear, ask the user to add the toolset in the extension settings and restart Claude.
+
 ## When a call fails
 - **"Busy"/timeout**: a dialog is open (Revit) or a command is running (AutoCAD). Ask the user to close it or press Esc. Requests older than the busy timeout (2 minutes by default) are cancelled, not queued, so re-send after it clears.
 - **Host not found after it worked**: re-run `list_autodesk_instances`; the session may have restarted with a new instanceId.

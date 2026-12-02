@@ -9,7 +9,7 @@ Run `autodesk-session-check` first.
 
 ## Steps
 1. **Get the standard.** Ask which one if not given: AIA/NCS (e.g. `A-WALL`, `A-DOOR`, `S-COLS`, `A-ANNO-DIMS`), ISO 13567, or a list/table the user provides. If they give a file or table, restate the rules you will use (name pattern, expected color, linetype) and get a yes.
-2. **Read.** `autocad_list_layers` for names, color, linetype, lineweight, on/off, frozen, locked, plottable. `autocad_list_entities` per layer (use `layer` and `limit`; page with `offset`) to count entities.
+2. **Read.** `autocad_list_layers` for names, color, linetype, lineweight, on/off, frozen, locked, plottable (follow `nextOffset`). `autocad_list_entities` per layer (use `layer` and `limit`; follow `nextOffset`) to count entities.
 3. **Compare.** Flag:
    - Names outside the pattern, and the closest standard name
    - Wrong color, linetype or plot state against the standard

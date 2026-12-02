@@ -336,7 +336,7 @@ public sealed class BridgeTests
                          "revit_list_links", "revit_list_linked_elements", "revit_reload_links",
                          "revit_quantity_takeoff", "revit_create_schedule",
                          "autocad_create_dimensions", "autocad_create_mleaders", "autocad_create_table",
-                         "autocad_set_attributes", "autocad_explode_blocks",
+                         "autocad_set_attributes", "autocad_explode_blocks", "list_toolsets", "enable_toolsets",
                      })
                 Assert.Contains(expected, tools);
 

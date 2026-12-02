@@ -121,8 +121,13 @@ public sealed class AutoCADTools(HostGateway gateway, ScriptCompiler compiler)
 
     [McpServerTool(Name = "autocad_list_layers", ReadOnly = true, Idempotent = true, OpenWorld = false)]
     [Description("Lists layers with color, linetype, lineweight, on/off, frozen, locked and plottable state.")]
-    public Task<string> ListLayers([Description(InstanceDesc)] string? instanceId = null, CancellationToken ct = default)
-        => Call(instanceId, "list_layers", null, ct);
+    public Task<string> ListLayers(
+        [Description("Optional part of the layer name.")] string? nameContains = null,
+        [Description("Maximum layers (default 200).")] int limit = 200,
+        [Description("Layers to skip.")] int offset = 0,
+        [Description(InstanceDesc)] string? instanceId = null,
+        CancellationToken ct = default)
+        => Call(instanceId, "list_layers", new { nameContains, limit, offset }, ct);
 
     [McpServerTool(Name = "autocad_create_layer", ReadOnly = false, Destructive = false, Idempotent = true, OpenWorld = false)]
     [Description("Creates a layer, or updates it if it already exists. Only properties you pass are changed.")]
@@ -144,7 +149,7 @@ public sealed class AutoCADTools(HostGateway gateway, ScriptCompiler compiler)
         [Description(SpaceDesc)] string? space = null,
         [Description("DXF type names to include, e.g. ['LINE','LWPOLYLINE','INSERT','TEXT','MTEXT','CIRCLE','DIMENSION'].")] string[]? types = null,
         [Description("Only entities on this layer (case-insensitive).")] string? layer = null,
-        [Description("Max results (default 500, max 10000).")] int limit = 500,
+        [Description("Max results (default 200, max 10000).")] int limit = 200,
         [Description("Results to skip, for paging.")] int offset = 0,
         [Description(InstanceDesc)] string? instanceId = null,
         CancellationToken ct = default)
@@ -154,9 +159,10 @@ public sealed class AutoCADTools(HostGateway gateway, ScriptCompiler compiler)
     [Description("Full details of entities by handle, including geometry, extents, block attributes and dynamic block properties.")]
     public Task<string> GetEntities(
         [Description("Entity handles (hex strings, e.g. '2A3F').")] string[] handles,
+        [Description("Maximum polyline vertices per entity (default 1000).")] int maxVertices = 1000,
         [Description(InstanceDesc)] string? instanceId = null,
         CancellationToken ct = default)
-        => Call(instanceId, "get_entities", new { handles }, ct);
+        => Call(instanceId, "get_entities", new { handles, maxVertices }, ct);
 
     [McpServerTool(Name = "autocad_create_entities", ReadOnly = false, Destructive = false, Idempotent = false, OpenWorld = false)]
     [Description("Creates lines, polylines, circles, arcs, points, text and mtext in one undoable operation. Returns new handles.")]
@@ -186,9 +192,12 @@ public sealed class AutoCADTools(HostGateway gateway, ScriptCompiler compiler)
     [Description("Lists block definitions (excluding layouts and anonymous blocks unless requested) with attribute tags and reference counts.")]
     public Task<string> ListBlocks(
         [Description("Include anonymous (*U, *D...) blocks.")] bool includeAnonymous = false,
+        [Description("Optional part of the block name.")] string? nameContains = null,
+        [Description("Maximum blocks (default 200).")] int limit = 200,
+        [Description("Blocks to skip.")] int offset = 0,
         [Description(InstanceDesc)] string? instanceId = null,
         CancellationToken ct = default)
-        => Call(instanceId, "list_blocks", new { includeAnonymous }, ct);
+        => Call(instanceId, "list_blocks", new { includeAnonymous, nameContains, limit, offset }, ct);
 
     [McpServerTool(Name = "autocad_insert_block", ReadOnly = false, Destructive = false, Idempotent = false, OpenWorld = false)]
     [Description("Inserts a block reference of an existing block definition, filling attributes.")]
@@ -327,6 +336,6 @@ public sealed class AutoCADTools(HostGateway gateway, ScriptCompiler compiler)
             ["assembly"] = Convert.ToBase64String(compiled.Assembly!),
             ["commit"] = commit,
         }, ct);
-        return result?.ToJsonString(Bridge.BridgeJson.Indented) ?? "null";
+        return ResponseShaper.Render(result);
     }
 }

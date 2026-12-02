@@ -62,7 +62,7 @@ public sealed class HostGateway(ILogger<HostGateway> logger)
             _ => JsonSerializer.SerializeToNode(parameters, BridgeJson.Options) as JsonObject,
         };
         var result = await CallNodeAsync(instance, method, p, ct, timeout);
-        return result?.ToJsonString(BridgeJson.Indented) ?? "null";
+        return ResponseShaper.Render(result);
     }
 }
 
