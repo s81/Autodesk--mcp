@@ -47,6 +47,19 @@ description text only). The other years were built, not run.
 - `revit_get_sheet` reported a sheet outline reaching y = -1395 mm after a viewport much larger than the sheet was placed on it.
 - Slow on this model: two sheets to PDF took about 3 minutes; tagging 141 doors in a section took 3.5 minutes.
 
+### Re-run of the smaller findings (unreleased, 2026-12-03)
+
+Direct tool calls on Revit 2024 and AutoCAD 2024 with the add-ins built from PR #36 and the 0.5.1 server (the server
+changes are description text only). The other years were built, not run.
+
+| Check | Result |
+|-------|--------|
+| Angular dimensions | A 90° and a 45° dimension (both angular classes) read back as 90 and 45 from list and get |
+| Table cells | `{test}`, `a\b`, a line break, bold text and a stacked fraction read back as plain text |
+| `revit_get_schedule_data` | Grouped headings (3 rows), single headings and group titles separated correctly; the model's door schedule has 132 data rows; `offset` counts data rows |
+| `revit_export_schedule` | CSV: title, headings, then data with no blank row. XLSX: row counts checked from the reply only |
+| `revit_create_schedule` | A new door schedule reports 141 data rows |
+
 ## Results by row
 
 | Rows | Result | Notes |

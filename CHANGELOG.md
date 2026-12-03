@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+The changes below were re-run by direct tool calls on Revit 2024 and AutoCAD 2024 ([results](docs/TEST-results-live-0.5.0.md)). Other years were built, not run.
+
 ### Changes
 - Schedules: `revit_get_schedule_data` returns the column headings in a new `columnHeadings` field. `body`, `totalBodyRows`, `offset` and the `bodyRows` of `revit_create_schedule` and `revit_export_schedule` now count data rows only. Exported files leave out the blank row under the headings. A schedule without that blank row is reported as before.
 
