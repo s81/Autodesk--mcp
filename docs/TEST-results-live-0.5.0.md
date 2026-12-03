@@ -108,7 +108,7 @@ changes are description text only). The other years were built, not run.
 | T1 | Partial | Server offers the right tools; not checked in Claude clients |
 | T2 | Not run | |
 | T3 | P | Warning in the server log, all tools offered |
-| S1 | P | Run later on the released 0.6.0, AutoCAD 2024: with `allowCodeExecution: false`, `autocad_send_command` and `autocad_execute_csharp` were refused, naming the setting and the file, and `autocad_create_entities` still worked. Revit was not tried with this setting |
+| S1 | P | Run later on the released 0.6.0, AutoCAD 2024: with `allowCodeExecution: false`, `autocad_send_command` and `autocad_execute_csharp` were refused, naming the setting and the file, and `autocad_create_entities` still worked. Revit 2024, same release and setting: `revit_execute_csharp` was refused and `revit_create_schedule` still worked |
 | Two instances open | Partial | A call without `instanceId` is refused and lists the instances; client behaviour not checked |
 | One Ctrl+Z per call | Partial | Checked once each: two Revit sheets, two AutoCAD dimensions |
 
