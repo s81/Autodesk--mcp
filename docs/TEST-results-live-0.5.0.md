@@ -39,11 +39,11 @@ description text only). The other years were built, not run.
 
 ## Smaller findings
 
-- `autocad_list_entities` and `autocad_get_entities` report angular dimensions in radians; `autocad_create_dimensions` returns degrees.
-- `autocad_get_entities` returns table cells with MText escapes (`\{test\}`).
-- `autocad_explode_blocks` with `attributesAsText` drops invisible attribute values (the code skips them on purpose; the tool description does not say so).
-- Schedule replies and files count the column-heading row and the blank row under it as body rows.
-- The door schedule created for the test listed 141 of the 142 doors; the cause was not investigated.
+- `autocad_list_entities` and `autocad_get_entities` report angular dimensions in radians; `autocad_create_dimensions` returns degrees. *Fixed after 0.5.1.*
+- `autocad_get_entities` returns table cells with MText escapes (`\{test\}`). *Fixed after 0.5.1.*
+- `autocad_explode_blocks` with `attributesAsText` drops invisible attribute values (the code skips them on purpose; the tool description does not say so). *Description updated after 0.5.1.*
+- Schedule replies and files count the column-heading row and the blank row under it as body rows. *Fixed after 0.5.1, for schedules that have the blank row.*
+- The door schedule created for the test listed 141 of the 142 doors. *Investigated: the missing one is a curtain-wall door (mark 218) with no bounding box. Revit's own schedules leave it out; element lists and take-offs count it. Not changed.*
 - `revit_get_sheet` reported a sheet outline reaching y = -1395 mm after a viewport much larger than the sheet was placed on it.
 - Slow on this model: two sheets to PDF took about 3 minutes; tagging 141 doors in a section took 3.5 minutes.
 

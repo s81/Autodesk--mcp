@@ -81,14 +81,10 @@ internal static class AcadAnnotation
             if (s.Str("text") is { Length: > 0 } text) dimension.DimensionText = text;
             Append(db, tr, space, dimension, s);
             dimension.RecomputeDimensionBlock(true);
-            created.Add(new JsonObject { ["handle"] = dimension.Handle.ToString(), ["measurement"] = Measurement(dimension) });
+            created.Add(new JsonObject { ["handle"] = dimension.Handle.ToString(), ["measurement"] = AcadJson.Measurement(dimension) });
         }
         return new JsonObject { ["created"] = created };
     }
-
-    // Angular dimensions measure in radians.
-    private static double Measurement(Dimension d) =>
-        d is Point3AngularDimension ? AcadJson.Deg(d.Measurement) : AcadJson.R(d.Measurement);
 
     public static JsonNode CreateMLeaders(Database db, Transaction tr, JsonObject p)
     {

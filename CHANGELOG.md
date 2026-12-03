@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+### Changes
+- Schedules: `revit_get_schedule_data` returns the column headings in a new `columnHeadings` field. `body`, `totalBodyRows`, `offset` and the `bodyRows` of `revit_create_schedule` and `revit_export_schedule` now count data rows only. Exported files leave out the blank row under the headings. A schedule without that blank row is reported as before.
+
+### Fixes
+- `autocad_list_entities` and `autocad_get_entities` report angular dimensions in degrees, not radians.
+- `autocad_get_entities` returns table cells as plain text, without MText escapes and formatting codes.
+- The `autocad_explode_blocks` description now says that invisible attributes are dropped.
+
 ## 0.5.1 (2026-12-03)
 
 The cases behind these fixes were re-run by direct tool calls on Revit 2024 and AutoCAD 2024 ([results](docs/TEST-results-live-0.5.0.md)). Other years were built, not run, and the skills have not been tried in a Claude session.

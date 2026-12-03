@@ -298,6 +298,23 @@ internal static class RevitCommands
         return rows;
     }
 
+    /// <summary>Body rows that are column headings, the first data row and the number of data rows.</summary>
+    internal static (int Headings, int FirstData, int DataRows) BodyLayout(ViewSchedule schedule)
+    {
+        var body = schedule.GetTableData().GetSectionData(SectionType.Body);
+        if (body is null) return (0, 0, 0);
+        bool All(int row, Func<int, int, bool> test)
+        {
+            for (int c = body.FirstColumnNumber; c <= body.LastColumnNumber; c++)
+                if (!test(body.FirstRowNumber + row, c)) return false;
+            return true;
+        }
+        var (headings, firstData) = ScheduleRows.Split(schedule.Definition.ShowHeaders, body.NumberOfRows,
+            row => All(row, (r, c) => body.GetCellType(r, c) == CellType.Text),
+            row => All(row, (r, c) => string.IsNullOrEmpty(schedule.GetCellText(SectionType.Body, r, c))));
+        return (headings, firstData, Math.Max(0, body.NumberOfRows - firstData));
+    }
+
     private static JsonNode GetScheduleData(JsonObject p)
     {
         var schedule = FindSchedule(Doc, p);
@@ -307,16 +324,17 @@ internal static class RevitCommands
         JsonArray Section(SectionType type, int max, int skip = 0) =>
             Arr(ReadSection(schedule, type, max, skip).Select(row => (JsonNode?)Arr(row.Select(cell => (JsonNode?)cell))));
 
-        var body = schedule.GetTableData().GetSectionData(SectionType.Body);
-        var rows = Section(SectionType.Body, maxRows, offset);
+        var (headings, firstData, dataRows) = BodyLayout(schedule);
+        var rows = Section(SectionType.Body, maxRows, firstData + offset);
         var result = new JsonObject
         {
             ["id"] = schedule.Id.IdValue(),
             ["name"] = schedule.Name,
             ["header"] = Section(SectionType.Header, 100),
-            ["totalBodyRows"] = body?.NumberOfRows ?? 0,
+            ["columnHeadings"] = Section(SectionType.Body, headings),
+            ["totalBodyRows"] = dataRows,
         };
-        Paging.Describe(result, body?.NumberOfRows ?? 0, offset, rows.Count);
+        Paging.Describe(result, dataRows, offset, rows.Count);
         result["body"] = rows;
         return result;
     }

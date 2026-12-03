@@ -248,14 +248,13 @@ internal static class RevitQuantities
             definition.ShowGrandTotal = grandTotal;
 
             doc.Regenerate();
-            var body = schedule.GetTableData().GetSectionData(SectionType.Body);
             return new JsonObject
             {
                 ["scheduleId"] = schedule.Id.IdValue(),
                 ["name"] = schedule.Name,
                 ["kind"] = material ? "materialTakeoff" : "regular",
                 ["fields"] = new JsonArray(added.Keys.Select(f => (JsonNode?)f).ToArray()),
-                ["bodyRows"] = body?.NumberOfRows ?? 0,
+                ["bodyRows"] = RevitCommands.BodyLayout(schedule).DataRows,
             };
         });
     }

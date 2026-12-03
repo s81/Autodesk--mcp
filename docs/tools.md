@@ -221,7 +221,7 @@ Creates a schedule or a material take-off schedule for a category, in one undoab
 
 ### revit_get_schedule_data
 
-Reads a schedule's header and body cells as text rows, exactly as displayed in Revit.
+Reads a schedule's cells as text rows, as displayed in Revit: 'header' (title), 'columnHeadings' and 'body' (data rows, including group titles and totals). When a schedule has no blank row under its headings, 'columnHeadings' is empty and the headings are the first body rows.
 
 **Access:** Reads only.
 
@@ -499,7 +499,7 @@ Exports the active project to IFC in the export folder. The model is left unchan
 
 **new in 0.5.0**
 
-Writes a whole schedule, as displayed in Revit (title and header rows, then every body row), to a CSV or XLSX file in the export folder. Does not change the model.
+Writes a whole schedule, as displayed in Revit (title, column headings, then every data row; the blank row under the headings is left out), to a CSV or XLSX file in the export folder. Does not change the model.
 
 **Access:** Writes new files into the export folder. Does not change the model or drawing, so it **also works with `allowModifications: false`**. Ctrl+Z does not remove files.
 
@@ -585,7 +585,7 @@ Lists entities in model space or a layout with handle, type, layer, color and ke
 
 ### autocad_get_entities
 
-Full details of entities by handle, including geometry, extents, block attributes and dynamic block properties.
+Full details of entities by handle, including geometry, extents, block attributes, table cells as plain text and dynamic block properties. Angular dimensions measure in degrees.
 
 **Access:** Reads only.
 
@@ -728,14 +728,14 @@ Changes attribute values on existing block references, by handles or for every r
 
 **new in 0.5.0**
 
-Explodes block references one level: the reference is erased and its parts are created in the same space. Parts on layer 0 or colored ByBlock keep those properties. Refuses external references, block arrays and non-explodable blocks; any failure changes nothing.
+Explodes block references one level: the reference is erased and its parts are created in the same space. Parts on layer 0 or colored ByBlock keep those properties. Refuses external references, block arrays and non-explodable blocks; any failure changes nothing. With attributesAsText, invisible attributes and their values are dropped.
 
 **Access:** Changes the model or drawing. Refused by `allowModifications: false`. One Ctrl+Z step.
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
 | `handles` | list of string | yes | Block reference handles. |
-| `attributesAsText` | boolean |  | Keep attribute values as text (default true). False leaves attribute definitions, as the EXPLODE command does. |
+| `attributesAsText` | boolean |  | Keep visible attribute values as text (default true). False leaves attribute definitions, as the EXPLODE command does. |
 | `instanceId` | string |  | Optional AutoCAD instanceId from list_autodesk_instances; needed only when several AutoCAD sessions are running. |
 
 ## autocad-export

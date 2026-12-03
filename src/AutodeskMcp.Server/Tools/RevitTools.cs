@@ -179,7 +179,9 @@ public sealed class RevitTools(HostGateway gateway, ScriptCompiler compiler)
         => Call(instanceId, "list_levels", null, ct);
 
     [McpServerTool(Name = "revit_get_schedule_data", ReadOnly = true, Idempotent = true, OpenWorld = false)]
-    [Description("Reads a schedule's header and body cells as text rows, exactly as displayed in Revit.")]
+    [Description("Reads a schedule's cells as text rows, as displayed in Revit: 'header' (title), 'columnHeadings' and " +
+                 "'body' (data rows, including group titles and totals). When a schedule has no blank row under its headings, " +
+                 "'columnHeadings' is empty and the headings are the first body rows.")]
     public Task<string> GetScheduleData(
         [Description("Schedule view id. Either this or scheduleName is required.")] long? scheduleId = null,
         [Description("Exact schedule name.")] string? scheduleName = null,
@@ -421,8 +423,8 @@ public sealed class RevitTools(HostGateway gateway, ScriptCompiler compiler)
         => Export(instanceId, "export_ifc", new { fileName, version, viewId, baseQuantities }, ct);
 
     [McpServerTool(Name = "revit_export_schedule", ReadOnly = false, Destructive = false, Idempotent = false, OpenWorld = false)]
-    [Description("Writes a whole schedule, as displayed in Revit (title and header rows, then every body row), to a CSV or " +
-                 "XLSX file in the export folder. Does not change the model.")]
+    [Description("Writes a whole schedule, as displayed in Revit (title, column headings, then every data row; the blank row " +
+                 "under the headings is left out), to a CSV or XLSX file in the export folder. Does not change the model.")]
     public Task<string> ExportSchedule(
         [Description("Schedule view id. Either this or scheduleName is required.")] long? scheduleId = null,
         [Description("Exact schedule name.")] string? scheduleName = null,
