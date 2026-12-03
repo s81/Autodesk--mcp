@@ -7,7 +7,10 @@ with a blank drawing. Rows are from [TEST-skills-live.md](TEST-skills-live.md).
 Claude client was involved, so nothing here shows which skill Claude picks, whether it previews and asks, or how a
 client displays results. Revit was run live for the first time.
 
-P = passed what was checked. Partial = part of the row was not checked. F = failed.
+P = passed everything the row asks that a direct tool call can check. Partial = part of that was not checked. F = failed.
+
+The read-only rows (E10, V14, L4) used a second Revit and a second AutoCAD started with a temporary
+`"allowModifications": false` in `config.json`, removed afterwards.
 
 ## Bugs to fix in 0.5.1
 
@@ -15,10 +18,10 @@ P = passed what was checked. Partial = part of the row was not checked. F = fail
 |---|-----|----------|
 | 1 | `autocad_create_mleaders` fails with `eInvalidContext` when a leader has two arrow points; one works | Reproduced twice |
 | 2 | `autocad_export_pdf` fails with `eInvalidPlotInfo` when `Model` is combined with a paper layout. `Model` alone and paper layouts together work | Reproduced twice |
-| 3 | **AutoCAD crashed** (access violation in `dswhip.dll`) on a `Model`-only export made after a failed combined export (bug 2) | Seen once; the crash was not repeated |
+| 3 | **AutoCAD crashed** (access violation in `dswhip.dll`) on a `Model`-only export made after a failed combined export (bug 2) | Seen once. After the second failed combined export, no further plot was tried |
 | 4 | `revit_create_views` with a `scale` and a template that controls scale reports success, and the view keeps the template's scale (asked 1:20, got 1:96) | `RevitDocumentation.cs`, "Revit decides" comment |
 | 5 | `revit_tag_elements` ignores `offset` when `leader` is true | Same head position with and without a 500 mm offset; without a leader the offset is exact |
-| 6 | `className` `Level`, `FamilyInstance`, `Floor`, `Grid`, `Material`, `Family` or `Dimension` can be refused as "not a Revit Element class" (`Level` confirmed through the tool) | `RevitCommands.ResolveClass` looks up the bare name first, and `RevitAPI.dll` has native global types with those names. Try the namespaced names first |
+| 6 | `className` `Level`, `FamilyInstance`, `Floor`, `Grid`, `Material`, `Family` or `Dimension` can be refused as "not a Revit Element class" (`Level` and `FamilyInstance` confirmed through the tool; `FamilyInstance` is an example in the tool description) | `RevitCommands.ResolveClass` looks up the bare name first, and `RevitAPI.dll` has native global types with those names. Try the namespaced names first |
 
 ## Smaller findings
 
@@ -42,14 +45,14 @@ P = passed what was checked. Partial = part of the row was not checked. F = fail
 | E7 | P | " (2)" added |
 | E8 | **F** | Bugs 2 and 3 |
 | E9 | P | AC1027, three layouts, open drawing kept its name |
-| E10 | Not run | Needs the read-only switch |
+| E10 | P | Read-only: a Revit schedule export and AutoCAD PDF and DWG exports still work |
 | V1, V2, V4, V5, V7, V9, V13 | P | |
 | V3 | **F** | Bug 4 |
 | V6, V8 | P | Positions checked from returned values, not by eye |
 | V10 | P | Unplaced room skipped; placed but unenclosed room is tagged; no duplicates |
 | V11 | P | Section and locked 3D tag doors; unlocked 3D refused; rooms skipped in a section |
 | V12 | **F** | Bug 5; vertical, leader and tag type applied |
-| V14 | Not run | |
+| V14 | P | Read-only: creating views and sheets, placing, moving and tagging refused with the config path; reading a sheet and opening a view work |
 | F1, F2, F3 | Partial | Replies returned; counts not compared with a schedule or Purge Unused |
 | F4 | P | Undo of the load not checked |
 | F5 | Partial | `overwrite` on an unchanged family reports nothing to change; edited and nested cases not run |
@@ -59,7 +62,7 @@ P = passed what was checked. Partial = part of the row was not checked. F = fail
 | L1 | P | Not compared with Manage Links by eye |
 | L2 | Partial | Elements read; unloaded link gives a clear error; no rotated link, coordinates not spot-checked; bug 6 |
 | L3 | Partial | Six links reloaded, no dialog blocked; workshared host and Undo history not checked |
-| L4 | Not run | |
+| L4 | P | Read-only: loading families and reloading links refused; listing works |
 | Q1 | P | Matches a wall schedule created in Revit |
 | Q2 | Partial | Design options and demolished elements reported as excluded; counts not verified independently |
 | Q3 | P | Matches a material take-off schedule; paint not verified |
@@ -73,11 +76,13 @@ P = passed what was checked. Partial = part of the row was not checked. F = fail
 | A7 | Partial | MINSERT refused, non-uniform scale exploded; xref not run |
 | P1 | P | 1128 walls in 9 pages, all unique |
 | P2 | Partial | Paging and name filter work; no large AutoCAD drawing |
-| P3, P4, P5 | P | With two `parameterNames`, 100 walls are still shortened (57 kept) |
+| P3, P5 | P | With two `parameterNames`, 100 walls are still shortened (57 kept) |
+| P4 | Partial | The reply is shortened and says so; whether Claude then asks for less was not tested |
 | T1 | Partial | Server offers the right tools; not checked in Claude clients |
 | T2 | Not run | |
 | T3 | P | Warning in the server log, all tools offered |
-| S1 | Not run | A second AutoCAD asked about the unsigned add-in again |
+| S1 | Not run | A second AutoCAD stopped at the unsigned add-in prompt while its temporary config was in place |
+| Two instances open | Partial | A call without `instanceId` is refused and lists the instances; client behaviour not checked |
 | One Ctrl+Z per call | Partial | Checked once each: two Revit sheets, two AutoCAD dimensions |
 
 ## Fixes for the checklist itself
