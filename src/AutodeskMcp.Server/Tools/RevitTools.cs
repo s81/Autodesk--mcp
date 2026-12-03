@@ -213,7 +213,8 @@ public sealed class RevitTools(HostGateway gateway, ScriptCompiler compiler)
     [McpServerTool(Name = "revit_create_views", ReadOnly = false, Destructive = false, Idempotent = false, OpenWorld = false)]
     [Description("Creates floor, ceiling and structural plans, isometric 3D and drafting views, or duplicates views, in one undoable " +
                  "transaction. Sections, elevations and area plans are not covered (use revit_execute_csharp). Rename or " +
-                 "change views later with revit_set_parameters; remove them with revit_delete_elements.")]
+                 "change views later with revit_set_parameters; remove them with revit_delete_elements. A scale that a view template " +
+                 "controls is refused.")]
     public Task<string> CreateViews(
         [Description("Views to create.")] List<ViewSpec> views,
         [Description(InstanceDesc)] string? instanceId = null,
@@ -252,7 +253,7 @@ public sealed class RevitTools(HostGateway gateway, ScriptCompiler compiler)
 
     [McpServerTool(Name = "revit_tag_elements", ReadOnly = false, Destructive = false, Idempotent = false, OpenWorld = false)]
     [Description("Tags elements, rooms, spaces or areas in a view, in one undoable transaction. Pass elementIds, or a category " +
-                 "to tag everything of it visible in the view. Rooms, spaces and areas are tagged in plan views only. Elements already tagged there, not visible or not placed are" +
+                 "to tag everything of it visible in the view. Rooms, spaces and areas are tagged in plan views only. Elements already tagged there, not visible or not placed are " +
                  "skipped and listed with the reason; any other failure changes nothing. The tag family must be loaded.")]
     public Task<string> TagElements(
         [Description("View to tag in: a plan, section, elevation, drafting or locked 3D view.")] long viewId,
@@ -261,7 +262,7 @@ public sealed class RevitTools(HostGateway gateway, ScriptCompiler compiler)
         [Description("Tag type id. Omit for Revit's default tag for the category.")] long? tagTypeId = null,
         [Description("Draw a leader (default false).")] bool leader = false,
         [Description("'horizontal' (default) or 'vertical'. Ignored for room, space and area tags.")] string? orientation = null,
-        [Description("Shift [x, y] of each tag from the element, in model distances given in 'units'.")] double[]? offset = null,
+        [Description("Shift [x, y] of each tag from the element, in model distances given in 'units'. With a leader it positions the tag head.")] double[]? offset = null,
         [Description("Unit of offset: 'mm', 'cm', 'm', 'ft' or 'in'.")] string? units = null,
         [Description(InstanceDesc)] string? instanceId = null,
         CancellationToken ct = default)

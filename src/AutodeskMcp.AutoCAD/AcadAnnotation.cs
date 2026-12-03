@@ -119,7 +119,8 @@ internal static class AcadAnnotation
             {
                 int line = leader.AddLeaderLine(cluster);
                 leader.AddFirstVertex(line, AcadCommands.Pt(arrows[n], $"{at}.arrowPoints[{n}]"));
-                leader.AddLastVertex(line, textPoint);
+                // The lines of a cluster share its connection point; setting it again throws eInvalidContext.
+                if (n == 0) leader.AddLastVertex(line, textPoint);
             }
             if (s.Double("textHeight") is double height)
             {

@@ -113,7 +113,11 @@ internal static class RevitDocumentation
                 {
                     int scale = spec.Int("scale", 0);
                     if (scale < 1) throw new BridgeException($"{at}: scale must be a positive whole number, e.g. 100 for 1:100.");
-                    // May conflict with a view template that controls the scale; Revit decides.
+                    // The API accepts a scale the template controls, and the template does not always take it back.
+                    if (ScaleTemplate(doc, view) is { } template && template.Scale != scale)
+                        throw new BridgeException(
+                            $"{at}: view template '{template.Name}' controls the scale (1:{template.Scale}), " +
+                            $"so 1:{scale} cannot be set. Omit scale or use another template. Nothing was changed.");
                     view.Scale = scale;
                 }
                 created.Add(new JsonObject
@@ -125,6 +129,19 @@ internal static class RevitDocumentation
             }
             return created;
         });
+    }
+
+    /// <summary>The view's template, if it controls the scale.</summary>
+    private static View? ScaleTemplate(Document doc, View view)
+    {
+        if (doc.GetElement(view.ViewTemplateId) is not View template) return null;
+        var included = template.GetTemplateParameterIds();
+        var free = template.GetNonControlledTemplateParameterIds();
+        // "View Scale" in the template's include list is one of the two scale pull-downs.
+        bool controls = new[] { BuiltInParameter.VIEW_SCALE_PULLDOWN_IMPERIAL, BuiltInParameter.VIEW_SCALE_PULLDOWN_METRIC }
+            .Select(parameter => new ElementId(parameter))
+            .Any(id => included.Contains(id) && !free.Contains(id));
+        return controls ? template : null;
     }
 
     private static View CreateView(Document doc, JsonObject spec, string at)
@@ -351,6 +368,8 @@ internal static class RevitDocumentation
             var created = new JsonArray();
             var skipped = new JsonArray();
             void Skip(long id, string reason) => skipped.Add(new JsonObject { ["elementId"] = id, ["reason"] = reason });
+            // Revit places the head of a tag with a leader itself, so a requested offset is applied afterwards.
+            var heads = new List<(IndependentTag Tag, XYZ Head)>();
 
             foreach (long id in targets.Distinct())
             {
@@ -374,7 +393,13 @@ internal static class RevitDocumentation
                         $"Could not tag element {id} ({element.Category?.Name}): {ex.Message} " +
                         "Check that a tag family for this category is loaded and that tagTypeId matches it. Nothing was changed.");
                 }
+                if (leader && p["offset"] is not null && tag is IndependentTag independent) heads.Add((independent, anchor + offset));
                 created.Add(new JsonObject { ["elementId"] = id, ["tagId"] = tag.Id.IdValue() });
+            }
+            if (heads.Count > 0)
+            {
+                doc.Regenerate();
+                foreach (var (tag, head) in heads) tag.TagHeadPosition = head;
             }
             return new JsonObject { ["created"] = created, ["skipped"] = skipped };
         });

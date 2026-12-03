@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.5.1 (unreleased)
+
+### Fixes
+- AutoCAD multileaders with several arrows no longer fail with `eInvalidContext`.
+- AutoCAD PDF export refuses `Model` combined with paper layouts with a clear message, instead of `eInvalidPlotInfo`.
+- A failed AutoCAD PDF export now ends its plot, so it no longer leaves AutoCAD in a state that could crash it on the next one.
+- `revit_create_views` refuses a `scale` that the view template controls, instead of silently keeping the template scale.
+- `revit_tag_elements` applies `offset` to tags with a leader.
+- `className` values such as `Level`, `FamilyInstance`, `Floor` and `Grid` are no longer refused.
+
 ## 0.5.0 (2026-12-03)
 
 **Not yet run live:** everything under "New" has been built for all years and tested against a fake host only, never in a running Revit or AutoCAD. Revit has not been run live at all. The checklist is [docs/TEST-skills-live.md](docs/TEST-skills-live.md).

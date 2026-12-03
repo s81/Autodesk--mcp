@@ -134,16 +134,15 @@ internal static class RevitCommands
     internal static Type ResolveClass(string className)
     {
         var asm = typeof(Element).Assembly;
-        var type = asm.GetType(className, false, true)
-                   ?? asm.GetType("Autodesk.Revit.DB." + className, false, true)
-                   ?? asm.GetType("Autodesk.Revit.DB.Architecture." + className, false, true)
-                   ?? asm.GetType("Autodesk.Revit.DB.Structure." + className, false, true)
-                   ?? asm.GetType("Autodesk.Revit.DB.Mechanical." + className, false, true)
-                   ?? asm.GetType("Autodesk.Revit.DB.Plumbing." + className, false, true)
-                   ?? asm.GetType("Autodesk.Revit.DB.Electrical." + className, false, true);
-        if (type is null || !typeof(Element).IsAssignableFrom(type))
-            throw new BridgeException($"'{className}' is not a Revit Element class.");
-        return type;
+        // The bare name goes last (for full names): RevitAPI.dll has native global types called Level, Floor, Grid and so on.
+        string[] namespaces =
+        {
+            "Autodesk.Revit.DB.", "Autodesk.Revit.DB.Architecture.", "Autodesk.Revit.DB.Structure.",
+            "Autodesk.Revit.DB.Mechanical.", "Autodesk.Revit.DB.Plumbing.", "Autodesk.Revit.DB.Electrical.", "",
+        };
+        return namespaces.Select(ns => asm.GetType(ns + className, false, true))
+                   .FirstOrDefault(t => t is not null && typeof(Element).IsAssignableFrom(t))
+               ?? throw new BridgeException($"'{className}' is not a Revit Element class.");
     }
 
     private static JsonNode ListElements(JsonObject p)
