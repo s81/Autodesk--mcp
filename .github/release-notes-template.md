@@ -1,12 +1,17 @@
 Autodesk MCP Bridge: an MCP server plus add-ins that let MCP clients (Claude Desktop, Claude Code, …) read and edit live **Revit** and **AutoCAD** 2022–2027 sessions on the same Windows PC.
 
-## What's new in 0.6.0
-- Schedules: `revit_get_schedule_data` returns column headings separately in `columnHeadings`, and rows and row counts cover data only. Exported CSV/XLSX files leave out the blank row under the headings.
-- AutoCAD angular dimensions are listed in degrees.
-- AutoCAD table cells are returned as plain text, without formatting codes.
-- The `autocad_explode_blocks` description says that invisible attributes are dropped.
+## What's new in 0.6.1
+Fixes for annotative objects in AutoCAD:
+- Dimensions with an annotative style are now annotative.
+- Multileaders with an annotative style are no longer shrunk by the annotation scale.
+- Text and mtext with an annotative text style are now annotative.
+- Annotative blocks are inserted at the annotation scale, attributes included.
 
-**Upgrading from 0.5.x:** anything that read column headings from a schedule's `body`, or relied on its row positions, should use `columnHeadings`. A schedule without a blank row under its headings is reported as before.
+They take the current annotation scale (1:1 in a paper layout). With an annotative style, any text height or width you pass is a paper size.
+
+**Upgrading from 0.6.0:** with an annotative style, give text heights and widths as paper sizes. Values you scaled by hand to work around 0.6.0 would now come out too large by the annotation scale.
+
+**Upgrading from 0.5.x:** since 0.6.0, anything that read column headings from a schedule's `body`, or relied on its row positions, should use `columnHeadings`.
 
 **Upgrading from 0.4.0:** 0.5.0 had breaking changes (paged lists, lower default limits, `allowCodeExecution: false` also refuses `autocad_send_command`). See the [changelog](https://github.com/s81/Autodesk--mcp/blob/v{{VERSION}}/CHANGELOG.md).
 

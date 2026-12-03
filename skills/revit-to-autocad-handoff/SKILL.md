@@ -8,7 +8,7 @@ description: Move data from the open Revit model to the open AutoCAD drawing thr
 This writes to AutoCAD and only reads Revit. Follow `autodesk-safe-edit` for the AutoCAD side.
 
 1. **Check both sessions.** `list_autodesk_instances`; confirm one Revit and one AutoCAD (or choose by `instanceId`). `autodesk-session-check` for each. Compare units: Revit length units against AutoCAD INSUNITS. Decide the conversion and state it (for example Revit mm to a drawing in metres).
-2. **Define the handoff.** What data and how it should appear: text labels at points, layers per level, a table drawn from a schedule, or markers. Ask for the target layer names and text height; defaults are a clearly named layer and the drawing's TEXTSIZE.
+2. **Define the handoff.** What data and how it should appear: text labels at points, layers per level, a table drawn from a schedule, or markers. Ask for the target layer names and text height; defaults are a clearly named layer and the drawing's TEXTSIZE. With an annotative text or multileader style, the height you pass is a paper height.
 3. **Read Revit.** `revit_list_levels`, `revit_list_elements` / `revit_get_elements` (locations are in feet), `revit_get_schedule_data`. Convert coordinates from feet to drawing units explicitly; never mix.
 4. **Plan the drawing.** Layers to create, entities to create (text or mtext, lines, polylines), and where. Note that the Revit and AutoCAD coordinate systems are not linked: ask where the origin sits, or whether the drawing is an export of the same model, before placing anything. If unknown, place relative to a point the user gives.
 5. **Preview and confirm.** Counts, layers, a few sample positions and texts.
