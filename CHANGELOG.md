@@ -3,7 +3,7 @@
 ## Unreleased
 
 ### Fixes
-- `autocad_create_dimensions`: a dimension using an annotative style is now annotative, at the current annotation scale. Before, it came out non-annotative.
+- `autocad_create_dimensions`: a dimension using an annotative style is now annotative, at the current annotation scale (1:1 in a paper layout), with the style's paper sizes. Before, it came out non-annotative.
 
 ## 0.6.0 (2026-12-03)
 

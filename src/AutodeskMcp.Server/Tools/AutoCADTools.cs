@@ -221,7 +221,7 @@ public sealed class AutoCADTools(HostGateway gateway, ScriptCompiler compiler)
     [McpServerTool(Name = "autocad_create_dimensions", ReadOnly = false, Destructive = false, Idempotent = false, OpenWorld = false)]
     [Description("Creates aligned, linear, angular, radial and diametric dimensions in one operation and returns handles with " +
                  "measured values (degrees for angular). An annotative style gives annotative dimensions at the current annotation " +
-                 "scale. They are not associative: they do not follow later geometry changes.")]
+                 "scale (1:1 in a paper layout).They are not associative: they do not follow later geometry changes.")]
     public Task<string> CreateDimensions(
         [Description("Dimensions to create.")] List<DimensionSpec> dimensions,
         [Description(SpaceDesc)] string? space = null,

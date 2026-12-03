@@ -80,22 +80,42 @@ internal static class AcadAnnotation
             }
             if (s.Str("text") is { Length: > 0 } text) dimension.DimensionText = text;
             Append(db, tr, space, dimension, s);
-            MakeAnnotativeLikeStyle(db, tr, dimension);
+            MakeAnnotativeLikeStyle(db, tr, space, dimension);
             dimension.RecomputeDimensionBlock(true);
             created.Add(new JsonObject { ["handle"] = dimension.Handle.ToString(), ["measurement"] = AcadJson.Measurement(dimension) });
         }
         return new JsonObject { ["created"] = created };
     }
 
-    // Unlike a multileader, a dimension does not become annotative from its style when created through the API.
-    private static void MakeAnnotativeLikeStyle(Database db, Transaction tr, Dimension dimension)
+    // A dimension does not become annotative from its style when created through the API.
+    private static void MakeAnnotativeLikeStyle(Database db, Transaction tr, BlockTableRecord space, Dimension dimension)
     {
         var style = (DimStyleTableRecord)tr.GetObject(dimension.DimensionStyle, OpenMode.ForRead);
         if (style.Annotative != AnnotativeStates.True) return;
-        dimension.Annotative = AnnotativeStates.True;
-        var scale = db.Cannoscale;
-        if (!dimension.HasContext(scale)) dimension.AddContext(scale);
+
+        var current = db.Cannoscale;
+        bool paper = space.IsLayout && space.ObjectId != SymbolUtilityServices.GetBlockModelSpaceId(db);
+        var scale = paper ? FullScale(db) ?? current : current;
+        // Turning the flag on converts the sizes as if the dimension already existed, shrinking them by the scale.
+        using var sizes = dimension.GetDimstyleData();
+        try
+        {
+            // The flag also attaches the current scale, so a paper layout needs 1:1 to be current meanwhile.
+            if (paper) db.Cannoscale = scale;
+            dimension.Annotative = AnnotativeStates.True;
+            if (!dimension.HasContext(scale)) dimension.AddContext(scale);
+            dimension.SetDimstyleData(sizes);
+        }
+        finally
+        {
+            if (paper) db.Cannoscale = current;
+        }
     }
+
+    private static AnnotationScale? FullScale(Database db) =>
+        db.ObjectContextManager.GetContextCollection("ACDB_ANNOTATIONSCALES")
+            .Cast<ObjectContext>().OfType<AnnotationScale>()
+            .FirstOrDefault(s => Math.Abs(s.Scale - 1) < 1e-9);
 
     public static JsonNode CreateMLeaders(Database db, Transaction tr, JsonObject p)
     {
