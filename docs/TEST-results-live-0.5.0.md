@@ -1,0 +1,86 @@
+# Live test results: 0.5.0
+
+Date: 2026-12-03. Revit 2024.3 (English, imperial) with a copy of the Snowdon Towers architectural sample; AutoCAD 2024
+with a blank drawing. Rows are from [TEST-skills-live.md](TEST-skills-live.md).
+
+**How this was run:** the installed 0.5.0 server and add-ins, with tools called directly over stdio by a script. No
+Claude client was involved, so nothing here shows which skill Claude picks, whether it previews and asks, or how a
+client displays results. Revit was run live for the first time.
+
+P = passed what was checked. Partial = part of the row was not checked. F = failed.
+
+## Bugs to fix in 0.5.1
+
+| # | Bug | Evidence |
+|---|-----|----------|
+| 1 | `autocad_create_mleaders` fails with `eInvalidContext` when a leader has two arrow points; one works | Reproduced twice |
+| 2 | `autocad_export_pdf` fails with `eInvalidPlotInfo` when `Model` is combined with a paper layout. `Model` alone and paper layouts together work | Reproduced twice |
+| 3 | **AutoCAD crashed** (access violation in `dswhip.dll`) on a `Model`-only export made after a failed combined export (bug 2) | Seen once; the crash was not repeated |
+| 4 | `revit_create_views` with a `scale` and a template that controls scale reports success, and the view keeps the template's scale (asked 1:20, got 1:96) | `RevitDocumentation.cs`, "Revit decides" comment |
+| 5 | `revit_tag_elements` ignores `offset` when `leader` is true | Same head position with and without a 500 mm offset; without a leader the offset is exact |
+| 6 | `className` `Level`, `FamilyInstance`, `Floor`, `Grid`, `Material`, `Family` or `Dimension` can be refused as "not a Revit Element class" (`Level` confirmed through the tool) | `RevitCommands.ResolveClass` looks up the bare name first, and `RevitAPI.dll` has native global types with those names. Try the namespaced names first |
+
+## Smaller findings
+
+- `autocad_list_entities` and `autocad_get_entities` report angular dimensions in radians; `autocad_create_dimensions` returns degrees.
+- `autocad_get_entities` returns table cells with MText escapes (`\{test\}`).
+- `autocad_explode_blocks` with `attributesAsText` drops invisible attribute values (the code skips them on purpose; the tool description does not say so).
+- Schedule replies and files count the column-heading row and the blank row under it as body rows.
+- The door schedule created for the test listed 141 of the 142 doors; the cause was not investigated.
+- `revit_get_sheet` reported a sheet outline reaching y = -1395 mm after a viewport much larger than the sheet was placed on it.
+- Slow on this model: two sheets to PDF took about 3 minutes; tagging 141 doors in a section took 3.5 minutes.
+
+## Results by row
+
+| Rows | Result | Notes |
+|------|--------|-------|
+| 1–14, trigger table | Not run | Need a Claude session with the skills installed |
+| E1, E2 | Partial | XLSX and CSV contents parsed: title, headings, rows, Arabic and quotes intact, CSV has a BOM. Not opened in Excel |
+| E3, E4 | P | Page counts checked; separate files go to a sub-folder |
+| E5 | Partial | File header is AC1032; not opened in AutoCAD |
+| E6 | Partial | IFC4 header; not opened in a viewer; Undo list not checked |
+| E7 | P | " (2)" added |
+| E8 | **F** | Bugs 2 and 3 |
+| E9 | P | AC1027, three layouts, open drawing kept its name |
+| E10 | Not run | Needs the read-only switch |
+| V1, V2, V4, V5, V7, V9, V13 | P | |
+| V3 | **F** | Bug 4 |
+| V6, V8 | P | Positions checked from returned values, not by eye |
+| V10 | P | Unplaced room skipped; placed but unenclosed room is tagged; no duplicates |
+| V11 | P | Section and locked 3D tag doors; unlocked 3D refused; rooms skipped in a section |
+| V12 | **F** | Bug 5; vertical, leader and tag type applied |
+| V14 | Not run | |
+| F1, F2, F3 | Partial | Replies returned; counts not compared with a schedule or Purge Unused |
+| F4 | P | Undo of the load not checked |
+| F5 | Partial | `overwrite` on an unchanged family reports nothing to change; edited and nested cases not run |
+| F6 | Not run | No family with a type catalog available |
+| F7 | Partial | A missing file cancels the whole call; newer-version file not available |
+| F8 | P | |
+| L1 | P | Not compared with Manage Links by eye |
+| L2 | Partial | Elements read; unloaded link gives a clear error; no rotated link, coordinates not spot-checked; bug 6 |
+| L3 | Partial | Six links reloaded, no dialog blocked; workshared host and Undo history not checked |
+| L4 | Not run | |
+| Q1 | P | Matches a wall schedule created in Revit |
+| Q2 | Partial | Design options and demolished elements reported as excluded; counts not verified independently |
+| Q3 | P | Matches a material take-off schedule; paint not verified |
+| Q4 | Partial | Unplaced and unenclosed rooms excluded; non-English Revit not run |
+| Q5 | P | Duplicate name refused; unknown field lists the choices |
+| A1 | Partial | Values correct, including in a paper layout; annotative style not run |
+| A2 | **F** | Bug 1 |
+| A3, A8 | Partial | Cells read back (with escapes); not checked by eye |
+| A4, A5 | P | Centred and multiline attributes stay in place; locked layer changes nothing |
+| A6 | Partial | See invisible-attribute note; nested block not run |
+| A7 | Partial | MINSERT refused, non-uniform scale exploded; xref not run |
+| P1 | P | 1128 walls in 9 pages, all unique |
+| P2 | Partial | Paging and name filter work; no large AutoCAD drawing |
+| P3, P4, P5 | P | With two `parameterNames`, 100 walls are still shortened (57 kept) |
+| T1 | Partial | Server offers the right tools; not checked in Claude clients |
+| T2 | Not run | |
+| T3 | P | Warning in the server log, all tools offered |
+| S1 | Not run | A second AutoCAD asked about the unsigned add-in again |
+| One Ctrl+Z per call | Partial | Checked once each: two Revit sheets, two AutoCAD dimensions |
+
+## Fixes for the checklist itself
+
+- E10, V14, L4 and S1 need `config.json` changes before the program starts.
+- The add-ins are unsigned, so each new program instance can stop at a security prompt unless **Always Load** was chosen.
