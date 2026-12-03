@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.6.0 (2026-12-03)
 
 The changes below were re-run by direct tool calls on Revit 2024 and AutoCAD 2024 ([results](docs/TEST-results-live-0.5.0.md)). Other years were built, not run.
 

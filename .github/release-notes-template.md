@@ -1,12 +1,12 @@
 Autodesk MCP Bridge: an MCP server plus add-ins that let MCP clients (Claude Desktop, Claude Code, …) read and edit live **Revit** and **AutoCAD** 2022–2027 sessions on the same Windows PC.
 
-## What's new in 0.5.1
-Fixes for six bugs found in the first live run of 0.5.0:
-- AutoCAD multileaders with several arrows work.
-- AutoCAD PDF export refuses `Model` combined with paper layouts with a clear message; export them separately. A failed export now ends its plot, so it no longer leaves AutoCAD in a state that could crash it on the next one.
-- `revit_create_views` refuses a `scale` that the view template controls, instead of reporting success.
-- `revit_tag_elements` applies `offset` to tags with a leader.
-- `className` values such as `Level` and `FamilyInstance` work.
+## What's new in 0.6.0
+- Schedules: `revit_get_schedule_data` returns column headings separately in `columnHeadings`, and rows and row counts cover data only. Exported CSV/XLSX files leave out the blank row under the headings.
+- AutoCAD angular dimensions are listed in degrees.
+- AutoCAD table cells are returned as plain text, without formatting codes.
+- The `autocad_explode_blocks` description says that invisible attributes are dropped.
+
+**Upgrading from 0.5.x:** anything that read column headings from a schedule's `body`, or relied on its row positions, should use `columnHeadings`. A schedule without a blank row under its headings is reported as before.
 
 **Upgrading from 0.4.0:** 0.5.0 had breaking changes (paged lists, lower default limits, `allowCodeExecution: false` also refuses `autocad_send_command`). See the [changelog](https://github.com/s81/Autodesk--mcp/blob/v{{VERSION}}/CHANGELOG.md).
 
