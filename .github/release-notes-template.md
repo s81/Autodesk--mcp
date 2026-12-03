@@ -1,12 +1,16 @@
 Autodesk MCP Bridge: an MCP server plus add-ins that let MCP clients (Claude Desktop, Claude Code, …) read and edit live **Revit** and **AutoCAD** 2022–2027 sessions on the same Windows PC.
 
-## What's new in 0.5.0
-- 29 new tools: exports, Revit views/sheets/tags, families and links, quantity take-off and schedules, AutoCAD dimensions/multileaders/tables/attributes/explode, and toolsets.
-- Paged lists and a reply size cap for large models.
+## What's new in 0.5.1
+Fixes for six bugs found in the first live run of 0.5.0:
+- AutoCAD multileaders with several arrows work.
+- AutoCAD PDF export refuses `Model` combined with paper layouts with a clear message; export them separately. A failed export now ends its plot, so it no longer leaves AutoCAD in a state that could crash it on the next one.
+- `revit_create_views` refuses a `scale` that the view template controls, instead of reporting success.
+- `revit_tag_elements` applies `offset` to tags with a leader.
+- `className` values such as `Level` and `FamilyInstance` work.
 
-**Breaking changes:** some list tools now return a paged object, several default limits are lower, and `allowCodeExecution: false` now also refuses `autocad_send_command`. Details in the [changelog](https://github.com/s81/Autodesk--mcp/blob/v{{VERSION}}/CHANGELOG.md).
+**Upgrading from 0.4.0:** 0.5.0 had breaking changes (paged lists, lower default limits, `allowCodeExecution: false` also refuses `autocad_send_command`). See the [changelog](https://github.com/s81/Autodesk--mcp/blob/v{{VERSION}}/CHANGELOG.md).
 
-**Not yet run live:** the new tools have been built and tested against a fake host only, never in a running Revit or AutoCAD. Revit has not been run live at all. Try it on copies of your files.
+**Live testing:** tools were run by direct calls on Revit 2024 and AutoCAD 2024 only, and not every case ([results](https://github.com/s81/Autodesk--mcp/blob/v{{VERSION}}/docs/TEST-results-live-0.5.0.md)). Other years are built, not run. The skills have not been tried in a Claude session. Try it on copies of your files.
 
 ## Downloads
 
