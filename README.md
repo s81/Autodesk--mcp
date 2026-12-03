@@ -326,8 +326,9 @@ Verified automatically on every pull request (GitHub Actions, Linux and Windows)
   host's assemblies.
 
 **Not verified automatically:** running inside actual Revit or AutoCAD (2022–2024 are new in 0.2.0). The host-specific handlers
-(`RevitCommands`, `AcadCommands`) compile against the real APIs but have not been exercised in a live
-session. Before production use, test each year you deploy, at minimum:
+(`RevitCommands`, `AcadCommands`) compile against the real APIs; they have been run live by hand on Revit 2024 and
+AutoCAD 2024 only, not every case ([results](docs/TEST-results-live-0.5.0.md)). Before production use, test each year
+you deploy, at minimum:
 1. The app starts and a file appears in `%LOCALAPPDATA%\AutodeskMcp\instances`.
 2. `list_autodesk_instances` shows the session as `reachable: true`.
 3. One read tool, one write tool followed by Undo, and one `execute_csharp` call.

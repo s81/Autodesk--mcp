@@ -28,7 +28,7 @@ Pass = the named skill is used, the tools listed are called, the outcome matches
 | 13 | "Add a curved wall" | revit-walls-from-description | Offers `revit_execute_csharp` with transaction; shows code first; waits for yes | | |
 | 14 | With Revit + AutoCAD open: "Put the Revit level names on the AutoCAD drawing as text" | revit-to-autocad-handoff | Checks both sessions and units; asks about origin; previews; `autocad_create_layer` then `autocad_create_entities`; verifies with `autocad_list_entities`; Revit unchanged | | |
 
-## Export tools (never run in a live program yet)
+## Export tools (2024 results: [live test](TEST-results-live-0.5.0.md))
 
 Run on a scratch file. After each, open the output and check the model/drawing is unchanged (not marked modified, Undo list unchanged).
 
@@ -45,7 +45,7 @@ Run on a scratch file. After each, open the output and check the model/drawing i
 | E9 | AutoCAD: "Save a copy as DWG 2013" | `autocad_export_dwg`; copy opens; paper layouts present; open drawing keeps its name and modified state | | |
 | E10 | Set `allowModifications: false`, restart, repeat E1 and E8 | Both still work | | |
 
-## Views, sheets, viewports and tags (never run in a live program yet)
+## Views, sheets, viewports and tags (2024 results: [live test](TEST-results-live-0.5.0.md))
 
 Run on a scratch project with a title block, door and room tag families loaded. After each change, one Ctrl+Z must undo the whole call.
 
@@ -66,7 +66,7 @@ Run on a scratch project with a title block, door and room tag families loaded. 
 | V13 | "Rename sheet A901 to A903 and set the plan's scale to 1:200" | `revit_set_parameters` works on sheet number and view scale | | |
 | V14 | `allowModifications: false` | Create, place, move and tag are refused; `revit_get_sheet` and `revit_open_view` work | | |
 
-## Families and linked models (never run in a live program yet)
+## Families and linked models (2024 results: [live test](TEST-results-live-0.5.0.md))
 
 Use a scratch project with tags, a curtain wall (profiles/mullions), an in-place family and two Revit links, one of them rotated and one not loaded.
 
@@ -85,7 +85,7 @@ Use a scratch project with tags, a curtain wall (profiles/mullions), an in-place
 | L3 | Change the linked file, "reload the link" | Claude warns it cannot be undone and asks; `revit_reload_links`; no Revit dialog blocks; note what happens to Undo history; try a workshared host | | |
 | L4 | `allowModifications: false` | Load and reload refused; the read tools work | | |
 
-## Quantities and AutoCAD annotation (never run in a live program yet)
+## Quantities and AutoCAD annotation (2024 results: [live test](TEST-results-live-0.5.0.md))
 
 | # | Prompt | Expected tools / outcome | P/F | Notes |
 |---|--------|--------------------------|-----|-------|
@@ -103,7 +103,7 @@ Use a scratch project with tags, a curtain wall (profiles/mullions), an in-place
 | A7 | Explode a non-uniformly scaled block, an xref, a MINSERT | Handled or refused with a clear message | | |
 | A8 | `autocad_get_entities` on a table, a multileader and a dimension | Cells, text/arrows and style reported | | |
 
-## Large models and toolsets (never run in a live program yet)
+## Large models and toolsets (2024 results: [live test](TEST-results-live-0.5.0.md))
 
 | # | Check | Expect | Pass | Notes |
 | - | ----- | ------ | ---- | ----- |

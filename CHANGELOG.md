@@ -1,6 +1,8 @@
 # Changelog
 
-## 0.5.1 (unreleased)
+## 0.5.1 (2026-12-03)
+
+The cases behind these fixes were re-run by direct tool calls on Revit 2024 and AutoCAD 2024 ([results](docs/TEST-results-live-0.5.0.md)). Other years were built, not run, and the skills have not been tried in a Claude session.
 
 ### Fixes
 - AutoCAD multileaders with several arrows no longer fail with `eInvalidContext`.
