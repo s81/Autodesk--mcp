@@ -80,10 +80,21 @@ internal static class AcadAnnotation
             }
             if (s.Str("text") is { Length: > 0 } text) dimension.DimensionText = text;
             Append(db, tr, space, dimension, s);
+            MakeAnnotativeLikeStyle(db, tr, dimension);
             dimension.RecomputeDimensionBlock(true);
             created.Add(new JsonObject { ["handle"] = dimension.Handle.ToString(), ["measurement"] = AcadJson.Measurement(dimension) });
         }
         return new JsonObject { ["created"] = created };
+    }
+
+    // Unlike a multileader, a dimension does not become annotative from its style when created through the API.
+    private static void MakeAnnotativeLikeStyle(Database db, Transaction tr, Dimension dimension)
+    {
+        var style = (DimStyleTableRecord)tr.GetObject(dimension.DimensionStyle, OpenMode.ForRead);
+        if (style.Annotative != AnnotativeStates.True) return;
+        dimension.Annotative = AnnotativeStates.True;
+        var scale = db.Cannoscale;
+        if (!dimension.HasContext(scale)) dimension.AddContext(scale);
     }
 
     public static JsonNode CreateMLeaders(Database db, Transaction tr, JsonObject p)

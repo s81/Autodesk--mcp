@@ -662,7 +662,7 @@ Inserts a block reference of an existing block definition, filling attributes.
 
 **new in 0.5.0**
 
-Creates aligned, linear, angular, radial and diametric dimensions in one operation and returns handles with measured values (degrees for angular). They are not associative: they do not follow later geometry changes.
+Creates aligned, linear, angular, radial and diametric dimensions in one operation and returns handles with measured values (degrees for angular). An annotative style gives annotative dimensions at the current annotation scale. They are not associative: they do not follow later geometry changes.
 
 **Access:** Changes the model or drawing. Refused by `allowModifications: false`. One Ctrl+Z step.
 
