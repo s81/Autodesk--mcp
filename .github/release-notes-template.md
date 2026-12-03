@@ -9,6 +9,8 @@ Fixes for annotative objects in AutoCAD:
 
 They take the current annotation scale (1:1 in a paper layout). With an annotative style, any text height or width you pass is a paper size.
 
+**Upgrading from 0.6.0:** with an annotative style, give text heights and widths as paper sizes. Values you scaled by hand to work around 0.6.0 would now come out too large by the annotation scale.
+
 **Upgrading from 0.5.x:** since 0.6.0, anything that read column headings from a schedule's `body`, or relied on its row positions, should use `columnHeadings`.
 
 **Upgrading from 0.4.0:** 0.5.0 had breaking changes (paged lists, lower default limits, `allowCodeExecution: false` also refuses `autocad_send_command`). See the [changelog](https://github.com/s81/Autodesk--mcp/blob/v{{VERSION}}/CHANGELOG.md).
