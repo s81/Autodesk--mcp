@@ -1,11 +1,11 @@
-# Production readiness (v0.5.1, 2026-12-03)
+# Production readiness (v0.6.0, 2026-12-03)
 
 Honest status for a team rollout. "Verified" means checked; "Open" means not yet checked in a live session.
 
 ## Verified
 - All 12 add-in variants (Revit and AutoCAD × 2022–2027) build with warnings as errors; server publishes; tests pass on Linux and Windows (CI, every PR).
-- Release assets build and publish from a tag (last checked with `v0.5.0`): `.mcpb`, per-year add-in zips, server zip, skills zip, `SHA256SUMS.txt`.
-- Revit 2024 and AutoCAD 2024: tools run live by direct calls, row by row in [the results](TEST-results-live-0.5.0.md). Six bugs found in 0.5.0 are fixed in 0.5.1 and their cases re-run. Not every row is complete.
+- Release assets build and publish from a tag (last checked with `v0.5.1`): `.mcpb`, per-year add-in zips, server zip, skills zip, `SHA256SUMS.txt`.
+- Revit 2024 and AutoCAD 2024: tools run live by direct calls, row by row in [the results](TEST-results-live-0.5.0.md). Six bugs found in 0.5.0 are fixed in 0.5.1, and smaller findings in 0.6.0; their cases were re-run. Not every row is complete.
 - Skills: frontmatter valid, every tool and parameter they name exists, behavior matches the add-in code. 12 skills ship in the `.mcpb` and the skills zip.
 - Security defaults: same-user pipe only, no network listener, `allowModifications` and `allowCodeExecution` switches (manual, Part 2).
 
@@ -23,7 +23,7 @@ Honest status for a team rollout. "Verified" means checked; "Open" means not yet
 
 ## Suggested rollout
 1. Pilot with 2–3 users on one Revit and one AutoCAD year; run the checklist.
-2. Fix findings and re-run (the first round is fixed in 0.5.1).
+2. Fix findings and re-run (fixes from the first run are in 0.5.1 and 0.6.0).
 3. Roll out with `allowCodeExecution: false` unless the team needs scripts; keep `allowModifications` on only for trained users at first.
 4. Give users the manual (`docs/USER_MANUAL.md`) and the glossary (`docs/SKILLS_GLOSSARY.md`).
 

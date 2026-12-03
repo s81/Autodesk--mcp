@@ -12,7 +12,7 @@ P = passed everything the row asks that a direct tool call can check. Partial = 
 The read-only rows (E10, V14, L4) used a second Revit and a second AutoCAD started with a temporary
 `"allowModifications": false` in `config.json`, removed afterwards.
 
-## Bugs to fix in 0.5.1
+## Bugs found (fixed in 0.5.1)
 
 | # | Bug | Evidence |
 |---|-----|----------|
@@ -23,7 +23,7 @@ The read-only rows (E10, V14, L4) used a second Revit and a second AutoCAD start
 | 5 | `revit_tag_elements` ignores `offset` when `leader` is true | Same head position with and without a 500 mm offset; without a leader the offset is exact |
 | 6 | `className` `Level`, `FamilyInstance`, `Floor`, `Grid`, `Material`, `Family` or `Dimension` can be refused as "not a Revit Element class" (`Level` and `FamilyInstance` confirmed through the tool; `FamilyInstance` is an example in the tool description) | `RevitCommands.ResolveClass` looks up the bare name first, and `RevitAPI.dll` has native global types with those names. Try the namespaced names first |
 
-### Re-run on the 0.5.1 build (unreleased, 2026-12-03)
+### Re-run on the 0.5.1 build (before its release, 2026-12-03)
 
 Direct tool calls on Revit 2024 and AutoCAD 2024 with the 0.5.1 add-ins and the 0.5.0 server (the server changes are
 description text only). The other years were built, not run.
@@ -39,15 +39,15 @@ description text only). The other years were built, not run.
 
 ## Smaller findings
 
-- `autocad_list_entities` and `autocad_get_entities` report angular dimensions in radians; `autocad_create_dimensions` returns degrees. *Fixed after 0.5.1.*
-- `autocad_get_entities` returns table cells with MText escapes (`\{test\}`). *Fixed after 0.5.1.*
-- `autocad_explode_blocks` with `attributesAsText` drops invisible attribute values (the code skips them on purpose; the tool description does not say so). *Description updated after 0.5.1.*
-- Schedule replies and files count the column-heading row and the blank row under it as body rows. *Fixed after 0.5.1, for schedules that have the blank row.*
+- `autocad_list_entities` and `autocad_get_entities` report angular dimensions in radians; `autocad_create_dimensions` returns degrees. *Fixed in 0.6.0.*
+- `autocad_get_entities` returns table cells with MText escapes (`\{test\}`). *Fixed in 0.6.0.*
+- `autocad_explode_blocks` with `attributesAsText` drops invisible attribute values (the code skips them on purpose; the tool description does not say so). *Description updated in 0.6.0.*
+- Schedule replies and files count the column-heading row and the blank row under it as body rows. *Fixed in 0.6.0, for schedules that have the blank row.*
 - The door schedule created for the test listed 141 of the 142 doors. *Investigated: the missing one is a curtain-wall door (mark 218). It has no bounding box, unlike the other curtain-wall doors, which is probably why. The model's own door schedule leaves it out too; element lists and take-offs count it. Not changed.*
 - `revit_get_sheet` reported a sheet outline reaching y = -1395 mm after a viewport much larger than the sheet was placed on it.
 - Slow on this model: two sheets to PDF took about 3 minutes; tagging 141 doors in a section took 3.5 minutes.
 
-### Re-run of the smaller findings (unreleased, 2026-12-03)
+### Re-run of the smaller findings (fixed in 0.6.0, 2026-12-03)
 
 Direct tool calls on Revit 2024 and AutoCAD 2024 with the add-ins built from PR #36 and the 0.5.1 server (the server
 changes are description text only). The other years were built, not run.
