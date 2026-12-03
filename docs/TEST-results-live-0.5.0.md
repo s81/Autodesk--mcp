@@ -65,7 +65,7 @@ changes are description text only). The other years were built, not run.
 Direct tool calls with the released 0.6.0 server and add-ins on Revit 2024 and AutoCAD 2024. The rows below include
 them. "Excel" means Microsoft 365 Excel driven by automation, with a comma list separator.
 
-### Annotative objects (found on 0.6.0, fixed after it, not yet released)
+### Annotative objects (found on 0.6.0, fixed in 0.6.1)
 
 With an annotative style or block, dimensions came out non-annotative, multileader text and landing were shrunk by the
 annotation scale, text and mtext were not annotative, and an annotative block was drawn at scale 1. Fixed in PR #41 and
@@ -110,8 +110,8 @@ the 1:1 scale. Not changed: a non-annotative multileader without `textHeight` ta
 | Q3 | P | Matches a material take-off schedule; paint not verified |
 | Q4 | Partial | Unplaced and unenclosed rooms excluded (0.5.0). On 0.6.0: with volume computation off, room volume is null. Non-English Revit not run |
 | Q5 | P | Duplicate name refused; unknown field lists the choices |
-| A1 | **F** on 0.6.0 | Values correct, including in a paper layout. With an annotative style the dimension was not annotative; fixed after 0.6.0 (see above) and passes on that build |
-| A2 | P | Failed on 0.5.0 (bug 1). On 0.6.0: two arrows with a named style. Annotative style: shrunk on 0.6.0, fixed after it (see above). Appearance in viewports not checked |
+| A1 | **F** on 0.6.0 | Values correct, including in a paper layout. With an annotative style the dimension was not annotative; fixed in 0.6.1 (see above) and passes on the build with the fix |
+| A2 | P | Failed on 0.5.0 (bug 1). On 0.6.0: two arrows with a named style. Annotative style: shrunk on 0.6.0, fixed in 0.6.1 (see above). Appearance in viewports not checked |
 | A3, A8 | Partial | Cells read back (with escapes); not checked by eye |
 | A4, A5 | P | Centred and multiline attributes stay in place; locked layer changes nothing |
 | A6 | Partial | See invisible-attribute note. On 0.6.0: a nested block keeps its attribute value when the outer block is exploded. One-step undo not checked |

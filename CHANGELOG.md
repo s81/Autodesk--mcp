@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.6.1 (2026-12-03)
+
+Checked by direct tool calls on AutoCAD 2024 ([results](docs/TEST-results-live-0.5.0.md)). Other years were built, not run. Revit tools are unchanged.
 
 ### Fixes
 - `autocad_create_dimensions`: a dimension using an annotative style is now annotative, at the current annotation scale (1:1 in a paper layout), with the style's paper sizes. Before, it came out non-annotative.
