@@ -38,7 +38,7 @@ Checked 2026-12-03 against version 0.5.0, by reading the source. No network capt
 
 - **Releases are not code-signed**; each has `SHA256SUMS.txt`. Build from source if you need your own signature.
 - No automatic updates. The `.mcpb` extension installs or refreshes its add-ins when Claude starts it (can be turned off in its settings).
-- Live testing covers only Revit 2024 and AutoCAD 2024, and not every case; `allowCodeExecution: false` has not been run live ([production readiness](PRODUCTION_READINESS.md)). For a pilot, start with `allowCodeExecution: false` and `allowModifications: false`.
+- Live testing covers only Revit 2024 and AutoCAD 2024, and not every case; `allowCodeExecution: false` has been run live on AutoCAD 2024 only ([production readiness](PRODUCTION_READINESS.md)). For a pilot, start with `allowCodeExecution: false` and `allowModifications: false`.
 
 ## Compared with Autodesk's Revit Public MCP Server (technical preview)
 
