@@ -80,42 +80,12 @@ internal static class AcadAnnotation
             }
             if (s.Str("text") is { Length: > 0 } text) dimension.DimensionText = text;
             Append(db, tr, space, dimension, s);
-            MakeAnnotativeLikeStyle(db, tr, space, dimension);
+            AnnotationScope.FollowDimensionStyle(db, tr, space, dimension);
             dimension.RecomputeDimensionBlock(true);
             created.Add(new JsonObject { ["handle"] = dimension.Handle.ToString(), ["measurement"] = AcadJson.Measurement(dimension) });
         }
         return new JsonObject { ["created"] = created };
     }
-
-    // A dimension does not become annotative from its style when created through the API.
-    private static void MakeAnnotativeLikeStyle(Database db, Transaction tr, BlockTableRecord space, Dimension dimension)
-    {
-        var style = (DimStyleTableRecord)tr.GetObject(dimension.DimensionStyle, OpenMode.ForRead);
-        if (style.Annotative != AnnotativeStates.True) return;
-
-        var current = db.Cannoscale;
-        bool paper = space.IsLayout && space.ObjectId != SymbolUtilityServices.GetBlockModelSpaceId(db);
-        var scale = paper ? FullScale(db) ?? current : current;
-        // Turning the flag on converts the sizes as if the dimension already existed, shrinking them by the scale.
-        using var sizes = dimension.GetDimstyleData();
-        try
-        {
-            // The flag also attaches the current scale, so a paper layout needs 1:1 to be current meanwhile.
-            if (paper) db.Cannoscale = scale;
-            dimension.Annotative = AnnotativeStates.True;
-            if (!dimension.HasContext(scale)) dimension.AddContext(scale);
-            dimension.SetDimstyleData(sizes);
-        }
-        finally
-        {
-            if (paper) db.Cannoscale = current;
-        }
-    }
-
-    private static AnnotationScale? FullScale(Database db) =>
-        db.ObjectContextManager.GetContextCollection("ACDB_ANNOTATIONSCALES")
-            .Cast<ObjectContext>().OfType<AnnotationScale>()
-            .FirstOrDefault(s => Math.Abs(s.Scale - 1) < 1e-9);
 
     public static JsonNode CreateMLeaders(Database db, Transaction tr, JsonObject p)
     {
@@ -130,9 +100,14 @@ internal static class AcadAnnotation
             if (arrows is null || arrows.Count == 0) throw new BridgeException($"{at} needs at least one point in 'arrowPoints'.");
             var textPoint = AcadCommands.Pt(s["textPoint"], at + ".textPoint");
 
+            var styleId = Style(db, tr, db.MLeaderStyleDictionaryId, db.MLeaderstyle, s.Str("style"), "Multileader style");
+            var style = (MLeaderStyle)tr.GetObject(styleId, OpenMode.ForRead);
+            bool annotative = style.Annotative == AnnotativeStates.True;
+            using var scope = annotative ? new AnnotationScope(db, space) : null;
+
             var leader = new MLeader();
             leader.SetDatabaseDefaults(db);
-            leader.MLeaderStyle = Style(db, tr, db.MLeaderStyleDictionaryId, db.MLeaderstyle, s.Str("style"), "Multileader style");
+            leader.MLeaderStyle = styleId;
             leader.ContentType = ContentType.MTextContent;
             using (var text = new MText())
             {
@@ -149,12 +124,19 @@ internal static class AcadAnnotation
                 // The lines of a cluster share its connection point; setting it again throws eInvalidContext.
                 if (n == 0) leader.AddLastVertex(line, textPoint);
             }
-            if (s.Double("textHeight") is double height)
-            {
-                if (height <= 0) throw new BridgeException($"{at}.textHeight must be positive.");
-                leader.TextHeight = height;
-            }
+            double? height = s.Double("textHeight");
+            if (height <= 0) throw new BridgeException($"{at}.textHeight must be positive.");
+            if (height is double given) leader.TextHeight = given;
             Append(db, tr, space, leader, s);
+            if (scope is not null)
+            {
+                // An annotative style divides the sizes by the scale as it is assigned; write the paper sizes back.
+                scope.Attach(leader);
+                leader.TextHeight = height ?? style.TextHeight;
+                leader.ArrowSize = style.ArrowSize;
+                leader.DoglegLength = style.DoglegLength;
+                leader.LandingGap = style.LandingGap;
+            }
             created.Add(leader.Handle.ToString());
         }
         return new JsonObject { ["createdHandles"] = created };

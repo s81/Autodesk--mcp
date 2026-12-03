@@ -36,7 +36,7 @@ public sealed class EntitySpec
     [Description("Text content for text/mtext.")]
     public string? Text { get; set; }
 
-    [Description("Text height in drawing units (defaults to the current TEXTSIZE).")]
+    [Description("Text height in drawing units (defaults to the current TEXTSIZE). With an annotative text style, height and width are paper sizes.")]
     public double? Height { get; set; }
 
     [Description("MText box width (0 = no wrapping).")]
@@ -95,7 +95,7 @@ public sealed class MLeaderSpec
     [Description("MText contents ('\\P' starts a new line).")]
     public string Text { get; set; } = "";
 
-    [Description("Text height in drawing units; defaults to the style.")]
+    [Description("Text height in drawing units; defaults to the style. A paper height with an annotative style.")]
     public double? TextHeight { get; set; }
 
     [Description("Multileader style name; defaults to the current one.")]
@@ -205,7 +205,7 @@ public sealed class AutoCADTools(HostGateway gateway, ScriptCompiler compiler)
     public Task<string> InsertBlock(
         [Description("Block definition name.")] string blockName,
         [Description("Insertion point [x, y] or [x, y, z].")] double[] position,
-        [Description("Uniform scale (default 1).")] double scale = 1,
+        [Description("Uniform scale (default 1). An annotative block also takes the current annotation scale (1:1 in a paper layout).")] double scale = 1,
         [Description("Rotation in degrees (default 0).")] double rotation = 0,
         [Description("Layer (must exist). Defaults to current layer.")] string? layer = null,
         [Description("Attribute values by tag.")] Dictionary<string, string>? attributes = null,
