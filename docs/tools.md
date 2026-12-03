@@ -266,7 +266,7 @@ Switches the Revit window to a view or sheet (does not change the model).
 
 **new in 0.5.0, not yet run live**
 
-Creates floor, ceiling and structural plans, isometric 3D and drafting views, or duplicates views, in one undoable transaction. Sections, elevations and area plans are not covered (use revit_execute_csharp). Rename or change views later with revit_set_parameters; remove them with revit_delete_elements.
+Creates floor, ceiling and structural plans, isometric 3D and drafting views, or duplicates views, in one undoable transaction. Sections, elevations and area plans are not covered (use revit_execute_csharp). Rename or change views later with revit_set_parameters; remove them with revit_delete_elements. A scale that a view template controls is refused.
 
 **Access:** Changes the model or drawing. Refused by `allowModifications: false`. One Ctrl+Z step.
 
@@ -321,7 +321,7 @@ Moves viewports on their sheets in one undoable transaction. Returns the new out
 
 **new in 0.5.0, not yet run live**
 
-Tags elements, rooms, spaces or areas in a view, in one undoable transaction. Pass elementIds, or a category to tag everything of it visible in the view. Rooms, spaces and areas are tagged in plan views only. Elements already tagged there, not visible or not placed areskipped and listed with the reason; any other failure changes nothing. The tag family must be loaded.
+Tags elements, rooms, spaces or areas in a view, in one undoable transaction. Pass elementIds, or a category to tag everything of it visible in the view. Rooms, spaces and areas are tagged in plan views only. Elements already tagged there, not visible or not placed are skipped and listed with the reason; any other failure changes nothing. The tag family must be loaded.
 
 **Access:** Changes the model or drawing. Refused by `allowModifications: false`. One Ctrl+Z step.
 
@@ -333,7 +333,7 @@ Tags elements, rooms, spaces or areas in a view, in one undoable transaction. Pa
 | `tagTypeId` | integer |  | Tag type id. Omit for Revit's default tag for the category. |
 | `leader` | boolean |  | Draw a leader (default false). |
 | `orientation` | string |  | 'horizontal' (default) or 'vertical'. Ignored for room, space and area tags. |
-| `offset` | list of number |  | Shift [x, y] of each tag from the element, in model distances given in 'units'. |
+| `offset` | list of number |  | Shift [x, y] of each tag from the element, in model distances given in 'units'. With a leader it positions the tag head. |
 | `units` | string |  | Unit of offset: 'mm', 'cm', 'm', 'ft' or 'in'. |
 | `instanceId` | string |  | Optional Revit instanceId from list_autodesk_instances; needed only when several Revit sessions are running. |
 
@@ -744,7 +744,7 @@ Explodes block references one level: the reference is erased and its parts are c
 
 **new in 0.5.0, not yet run live**
 
-Plots layouts to one PDF (DWG To PDF.pc3) in the export folder (see list_autodesk_instances). Does not edit the drawing or its saved page setups. Returns the path written.
+Plots layouts to one PDF (DWG To PDF.pc3) in the export folder (see list_autodesk_instances). Does not edit the drawing or its saved page setups. 'Model' cannot share a PDF with paper layouts. Returns the path written.
 
 **Access:** Writes new files into the export folder. Does not change the model or drawing, so it **also works with `allowModifications: false`**. Ctrl+Z does not remove files.
 

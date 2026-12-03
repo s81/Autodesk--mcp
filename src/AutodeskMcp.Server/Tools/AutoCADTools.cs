@@ -282,7 +282,7 @@ public sealed class AutoCADTools(HostGateway gateway, ScriptCompiler compiler)
 
     [McpServerTool(Name = "autocad_export_pdf", ReadOnly = false, Destructive = false, Idempotent = false, OpenWorld = false)]
     [Description("Plots layouts to one PDF (DWG To PDF.pc3) in the export folder (see list_autodesk_instances). " +
-                 "Does not edit the drawing or its saved page setups. Returns the path written.")]
+                 "Does not edit the drawing or its saved page setups. 'Model' cannot share a PDF with paper layouts. Returns the path written.")]
     public Task<string> ExportPdf(
         [Description("Layout names in page order ('Model' for model space). Omit for the current layout.")] string[]? layouts = null,
         [Description("Optional file name without folder. Existing files are never overwritten.")] string? fileName = null,

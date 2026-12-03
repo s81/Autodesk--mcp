@@ -113,8 +113,13 @@ internal static class RevitDocumentation
                 {
                     int scale = spec.Int("scale", 0);
                     if (scale < 1) throw new BridgeException($"{at}: scale must be a positive whole number, e.g. 100 for 1:100.");
-                    // May conflict with a view template that controls the scale; Revit decides.
                     view.Scale = scale;
+                    // A template that controls the scale wins, but only shows it after regeneration.
+                    doc.Regenerate();
+                    if (view.Scale != scale)
+                        throw new BridgeException(
+                            $"{at}: view template '{doc.GetElement(view.ViewTemplateId)?.Name}' controls the scale (1:{view.Scale}), " +
+                            $"so 1:{scale} cannot be set. Omit scale or use another template. Nothing was changed.");
                 }
                 created.Add(new JsonObject
                 {
@@ -351,6 +356,8 @@ internal static class RevitDocumentation
             var created = new JsonArray();
             var skipped = new JsonArray();
             void Skip(long id, string reason) => skipped.Add(new JsonObject { ["elementId"] = id, ["reason"] = reason });
+            // Revit places the head of a tag with a leader itself, so a requested offset is applied afterwards.
+            var heads = new List<(IndependentTag Tag, XYZ Head)>();
 
             foreach (long id in targets.Distinct())
             {
@@ -374,7 +381,13 @@ internal static class RevitDocumentation
                         $"Could not tag element {id} ({element.Category?.Name}): {ex.Message} " +
                         "Check that a tag family for this category is loaded and that tagTypeId matches it. Nothing was changed.");
                 }
+                if (leader && p["offset"] is not null && tag is IndependentTag independent) heads.Add((independent, anchor + offset));
                 created.Add(new JsonObject { ["elementId"] = id, ["tagId"] = tag.Id.IdValue() });
+            }
+            if (heads.Count > 0)
+            {
+                doc.Regenerate();
+                foreach (var (tag, head) in heads) tag.TagHeadPosition = head;
             }
             return new JsonObject { ["created"] = created, ["skipped"] = skipped };
         });

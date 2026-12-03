@@ -95,42 +95,74 @@ internal static class AcadExports
     {
         var db = doc.Database;
         var manager = LayoutManager.Current;
-        // Fail on a bad name before any plotting starts.
+        // Fail on a bad name or combination before any plotting starts.
         using (var tr = db.TransactionManager.StartOpenCloseTransaction())
         {
             var dictionary = (DBDictionary)tr.GetObject(db.LayoutDictionaryId, OpenMode.ForRead);
             var missing = layouts.Where(n => !dictionary.Contains(n)).ToList();
             if (missing.Count > 0) throw new BridgeException($"Unknown layout(s): {string.Join(", ", missing)}");
+            var model = layouts.Select(n => ((Layout)tr.GetObject(dictionary.GetAt(n), OpenMode.ForRead)).ModelType).ToList();
+            // One plot document cannot hold both: the second kind fails with eInvalidPlotInfo.
+            if (model.Contains(true) && model.Contains(false))
+                throw new BridgeException(
+                    "'Model' cannot be combined with paper layouts in one PDF. Export 'Model' and the paper layouts separately.");
         }
 
         using var engine = PlotFactory.CreatePublishEngine();
-        engine.BeginPlot(null, null);
-        for (int i = 0; i < layouts.Count; i++)
+        bool plotting = false, inDocument = false, inPage = false;
+        try
         {
-            manager.CurrentLayout = layouts[i]; // plotting a layout that is not current fails
-            using var tr = db.TransactionManager.StartTransaction();
-            var layout = (Layout)tr.GetObject(manager.GetLayoutId(layouts[i]), OpenMode.ForRead);
+            engine.BeginPlot(null, null);
+            plotting = true;
+            for (int i = 0; i < layouts.Count; i++)
+            {
+                manager.CurrentLayout = layouts[i]; // plotting a layout that is not current fails
+                using var tr = db.TransactionManager.StartTransaction();
+                var layout = (Layout)tr.GetObject(manager.GetLayoutId(layouts[i]), OpenMode.ForRead);
 
-            // A copy of the page setup: the drawing's own setup is not touched.
-            using var settings = new PlotSettings(layout.ModelType);
-            settings.CopyFrom(layout);
-            string media = Configure(settings, layout, paperSize);
+                // A copy of the page setup: the drawing's own setup is not touched.
+                using var settings = new PlotSettings(layout.ModelType);
+                settings.CopyFrom(layout);
+                string media = Configure(settings, layout, paperSize);
 
-            using var info = new PlotInfo { Layout = layout.ObjectId, OverrideSettings = settings };
-            using var validator = new PlotInfoValidator { MediaMatchingPolicy = MatchingPolicy.MatchEnabled };
-            validator.Validate(info);
+                using var info = new PlotInfo { Layout = layout.ObjectId, OverrideSettings = settings };
+                using var validator = new PlotInfoValidator { MediaMatchingPolicy = MatchingPolicy.MatchEnabled };
+                validator.Validate(info);
 
-            if (i == 0) engine.BeginDocument(info, doc.Name, null, 1, true, path);
-            using (var page = new PlotPageInfo())
-                engine.BeginPage(page, info, i == layouts.Count - 1, null);
-            engine.BeginGenerateGraphics(null);
-            engine.EndGenerateGraphics(null);
-            engine.EndPage(null);
-            tr.Commit();
-            pages.Add(new JsonObject { ["layout"] = layouts[i], ["paperSize"] = media });
+                if (i == 0)
+                {
+                    engine.BeginDocument(info, doc.Name, null, 1, true, path);
+                    inDocument = true;
+                }
+                using (var page = new PlotPageInfo())
+                    engine.BeginPage(page, info, i == layouts.Count - 1, null);
+                inPage = true;
+                engine.BeginGenerateGraphics(null);
+                engine.EndGenerateGraphics(null);
+                engine.EndPage(null);
+                inPage = false;
+                tr.Commit();
+                pages.Add(new JsonObject { ["layout"] = layouts[i], ["paperSize"] = media });
+            }
+            engine.EndDocument(null);
+            inDocument = false;
+            engine.EndPlot(null);
+            plotting = false;
         }
-        engine.EndDocument(null);
-        engine.EndPlot(null);
+        finally
+        {
+            // A plot left open after a failure can crash AutoCAD on the next one.
+            if (inPage) TryEnd(() => engine.EndPage(null));
+            if (inDocument) TryEnd(() => engine.EndDocument(null));
+            if (plotting) TryEnd(() => engine.EndPlot(null));
+        }
+    }
+
+    private static void TryEnd(Action end)
+    {
+        // Cleanup runs while another error is on its way out; that one is the one to report.
+        try { end(); }
+        catch (Exception ex) { System.Diagnostics.Trace.WriteLine($"Plot cleanup failed: {ex.Message}"); }
     }
 
     private static string Configure(PlotSettings settings, Layout layout, string paperSize)
