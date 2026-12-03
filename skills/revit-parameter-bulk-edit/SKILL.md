@@ -1,6 +1,6 @@
 ---
 name: revit-parameter-bulk-edit
-description: Find Revit elements by category, level, type or current value and set a parameter on all of them through the Autodesk MCP. Use for filling Mark, Comments, Fire Rating or any other parameter across many elements, or for selected elements.
+description: Find Revit elements by category, level, type or current value and set a parameter on all of them through the Autodesk MCP. Load this before calling any Autodesk tool whenever asked to set, change, fill, renumber or clear a parameter on elements, even when the request is short or the new value or the elements are not yet named, such as "change the mark on these doors". Use for filling Mark, Comments, Fire Rating or any other parameter across many elements, or for selected elements.
 ---
 
 # Revit parameter bulk edit

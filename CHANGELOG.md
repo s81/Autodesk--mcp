@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Skills
+- `revit-model-audit`, `revit-quantity-takeoff` and `revit-parameter-bulk-edit`: descriptions now cover short questions and requests, which often did not load the skill.
+- `revit-to-autocad-handoff`: Claude must ask about the origin and wait for a yes before creating anything, including the layer.
+
 ## 0.6.1 (2026-12-03)
 
 Checked by direct tool calls on AutoCAD 2024 ([results](docs/TEST-results-live-0.5.0.md)). Other years were built, not run. Revit tools are unchanged.
