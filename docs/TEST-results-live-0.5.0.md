@@ -33,7 +33,7 @@ description text only). The other years were built, not run.
 | 1 | Fixed: multileaders with two and three arrows; every line reaches the text point |
 | 2 | Now refused with a clear message in either order; `Model` alone and two paper layouts export |
 | 3 | After an export that failed on an unknown paper size, `Model` and paper exports worked. The original crash was seen once and its exact trigger (bug 2) is now refused, so it was not reproduced against the fix |
-| 4 | Fixed: refused for a new view and for a duplicate of a templated view; the template's own scale, no scale, and a template that leaves scale free still work |
+| 4 | Fixed: refused for a new view and for a duplicate of a templated view; the template's own scale, no scale, and a template that leaves scale free still work. View templates in two metric project templates mark a controlled scale the way the check expects |
 | 5 | Fixed: with and without a leader the head lands at the requested 500 mm offset; a leader without an offset keeps Revit's position |
 | 6 | Fixed: `Level`, `FamilyInstance`, `Floor`, `Grid`, `Material`, `Family`, `Dimension` and `Wall` list, also `Level` in a link |
 
