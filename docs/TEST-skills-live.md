@@ -41,7 +41,7 @@ Run on a scratch file. After each, open the output and check the model/drawing i
 | E5 | "Export this sheet to DWG 2018" | `revit_export_dwg`; opens in AutoCAD | | |
 | E6 | "Export the project to IFC4" | `revit_export_ifc`; file opens in an IFC viewer; no new Undo entry, model unchanged | | |
 | E7 | Run E1 twice | Second file ends in " (2)"; first untouched | | |
-| E8 | AutoCAD: "Export all layouts to PDF" (include Model) | `autocad_export_pdf`; one page per layout with correct paper and scale; current layout and BACKGROUNDPLOT restored | | |
+| E8 | AutoCAD: "Export all layouts to PDF" (include Model) | `autocad_export_pdf` twice, since `Model` cannot share a PDF with paper layouts: one for `Model`, one with a page per paper layout; correct paper and scale; current layout and BACKGROUNDPLOT restored | | |
 | E9 | AutoCAD: "Save a copy as DWG 2013" | `autocad_export_dwg`; copy opens; paper layouts present; open drawing keeps its name and modified state | | |
 | E10 | Set `allowModifications: false`, restart, repeat E1 and E8 | Both still work | | |
 
@@ -116,7 +116,7 @@ Use a scratch project with tags, a curtain wall (profiles/mullions), an in-place
 | T2 | Then ask for a sheet to be created | Claude calls `enable_toolsets`; note per client whether the new tools appear without a restart | | |
 | T3 | Leave the setting empty, and set a misspelled name | All tools; warning in the server log | | |
 
-## Code-execution switch (AutoCAD, never run live)
+## Code-execution switch (2024 results: [live test](TEST-results-live-0.5.0.md))
 
 | # | Check | Expect | Pass | Notes |
 | - | ----- | ------ | ---- | ----- |
