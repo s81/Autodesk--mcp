@@ -5,7 +5,7 @@ Claude Code, etc.) read and edit **live** Revit and AutoCAD sessions on the same
 
 **User manual (English and Arabic):** [docs/USER_MANUAL.md](docs/USER_MANUAL.md). It covers everyday use,
 example requests and troubleshooting for Revit/AutoCAD users, and installation and settings for IT staff.
-The same manual is also kept as a [shared doc](https://claude.ai/artifact/KBaMnZaeiadpGxVjJMFYcD) for people
+The same manual is also kept as a [shared doc](https://claude.ai/artifact/6pcfVPevG9jiYzmpZc3PXX) for people
 it has been shared with.
 
 | Product | Years | Add-in target | API reference package |
