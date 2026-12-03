@@ -113,13 +113,12 @@ internal static class RevitDocumentation
                 {
                     int scale = spec.Int("scale", 0);
                     if (scale < 1) throw new BridgeException($"{at}: scale must be a positive whole number, e.g. 100 for 1:100.");
-                    view.Scale = scale;
-                    // A template that controls the scale wins, but only shows it after regeneration.
-                    doc.Regenerate();
-                    if (view.Scale != scale)
+                    // The API accepts a scale the template controls, and the template does not always take it back.
+                    if (ScaleTemplate(doc, view) is { } template && template.Scale != scale)
                         throw new BridgeException(
-                            $"{at}: view template '{doc.GetElement(view.ViewTemplateId)?.Name}' controls the scale (1:{view.Scale}), " +
+                            $"{at}: view template '{template.Name}' controls the scale (1:{template.Scale}), " +
                             $"so 1:{scale} cannot be set. Omit scale or use another template. Nothing was changed.");
+                    view.Scale = scale;
                 }
                 created.Add(new JsonObject
                 {
@@ -130,6 +129,19 @@ internal static class RevitDocumentation
             }
             return created;
         });
+    }
+
+    /// <summary>The view's template, if it controls the scale.</summary>
+    private static View? ScaleTemplate(Document doc, View view)
+    {
+        if (doc.GetElement(view.ViewTemplateId) is not View template) return null;
+        var included = template.GetTemplateParameterIds();
+        var free = template.GetNonControlledTemplateParameterIds();
+        // "View Scale" in the template's include list is one of the two scale pull-downs.
+        bool controls = new[] { BuiltInParameter.VIEW_SCALE_PULLDOWN_IMPERIAL, BuiltInParameter.VIEW_SCALE_PULLDOWN_METRIC }
+            .Select(parameter => new ElementId(parameter))
+            .Any(id => included.Contains(id) && !free.Contains(id));
+        return controls ? template : null;
     }
 
     private static View CreateView(Document doc, JsonObject spec, string at)
