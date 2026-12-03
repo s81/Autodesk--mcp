@@ -60,49 +60,64 @@ changes are description text only). The other years were built, not run.
 | `revit_export_schedule` | CSV: title, headings, then data with no blank row. XLSX: row counts checked from the reply only |
 | `revit_create_schedule` | A new door schedule reports 141 data rows |
 
+## Later checks on 0.6.0 (2026-12-03)
+
+Direct tool calls with the released 0.6.0 server and add-ins on Revit 2024 and AutoCAD 2024. The rows below include
+them. "Excel" means Microsoft 365 Excel driven by automation, with a comma list separator.
+
+### Annotative objects (found on 0.6.0, fixed after it, not yet released)
+
+With an annotative style or block, dimensions came out non-annotative, multileader text and landing were shrunk by the
+annotation scale, text and mtext were not annotative, and an annotative block was drawn at scale 1. Fixed in PR #41 and
+checked with an AutoCAD 2024 add-in built from it (the released 0.6.0 server), comparing drawn sizes: 23 dimensions of
+all five types; leaders, text, mtext and blocks at 1:50, 1:100 and in a paper layout, with their non-annotative
+counterparts (28 checks). In the paper layout, with `ANNOAUTOSCALE` on, an existing annotative dimension was not given
+the 1:1 scale. Not changed: a non-annotative multileader without `textHeight` takes `TEXTSIZE`, not the style's height.
+
 ## Results by row
 
 | Rows | Result | Notes |
 |------|--------|-------|
 | 1–14, trigger table | Not run | Need a Claude session with the skills installed |
-| E1, E2 | Partial | XLSX and CSV contents parsed: title, headings, rows, Arabic and quotes intact, CSV has a BOM. Not opened in Excel |
+| E1, E2 | P | On 0.6.0: a CSV door schedule matched Revit's own schedule export (136 rows); an XLSX and a CSV opened in Excel with every cell as read from the schedule and Arabic, commas and quotes intact |
 | E3, E4 | P | Page counts checked; separate files go to a sub-folder |
-| E5 | Partial | File header is AC1032; not opened in AutoCAD |
-| E6 | Partial | IFC4 header; not opened in a viewer; Undo list not checked |
+| E5 | P | The DWG 2018 sheet export written by 0.5.0 opened in AutoCAD 2024 with model space, layout and logo image, no external references |
+| E6 | Partial | On 0.6.0 an IFC4 export limited to one view left the model unmodified. The full IFC4 file written by 0.5.0 opened through Revit 2024's IFC import (about 18 minutes). Not opened in an IFC viewer; Undo list not checked |
 | E7 | P | " (2)" added |
-| E8 | **F** | Bugs 2 and 3 |
+| E8 | P | Failed on 0.5.0 (bugs 2 and 3). On 0.6.0: `Model` alone and two paper layouts export with the right page counts, current layout and `BACKGROUNDPLOT` unchanged; `Model` with paper layouts is refused by design. Plot scale not checked |
 | E9 | P | AC1027, three layouts, open drawing kept its name |
 | E10 | P | Read-only: a Revit schedule export and AutoCAD PDF and DWG exports still work |
 | V1, V2, V4, V5, V7, V9, V13 | P | |
-| V3 | **F** | Bug 4 |
+| V3 | P | Failed on 0.5.0 (bug 4). On 0.6.0: a conflicting scale is refused with nothing changed; the template applies without one |
 | V6, V8 | P | Positions checked from returned values, not by eye |
 | V10 | P | Unplaced room skipped; placed but unenclosed room is tagged; no duplicates |
 | V11 | P | Section and locked 3D tag doors; unlocked 3D refused; rooms skipped in a section |
-| V12 | **F** | Bug 5; vertical, leader and tag type applied |
+| V12 | P | Failed on 0.5.0 (bug 5). On 0.6.0: leader, vertical, 500 mm offset and a non-default tag type applied |
 | V14 | P | Read-only: creating views and sheets, placing, moving and tagging refused with the config path; reading a sheet and opening a view work |
-| F1, F2, F3 | Partial | Replies returned; counts not compared with a schedule or Purge Unused |
+| F1 | P | On 0.6.0: instance counts of 25 door types (142 doors) match an independent count; not compared with a schedule view |
+| F2, F3 | Partial | Replies returned; counts not compared with Purge Unused or the folders |
 | F4 | P | Undo of the load not checked |
 | F5 | Partial | `overwrite` on an unchanged family reports nothing to change; edited and nested cases not run |
-| F6 | Not run | No family with a type catalog available |
+| F6 | Not run | No family with a type catalog found |
 | F7 | Partial | A missing file cancels the whole call; newer-version file not available |
 | F8 | P | |
 | L1 | P | Not compared with Manage Links by eye |
-| L2 | Partial | Elements read; unloaded link gives a clear error; no rotated link, coordinates not spot-checked; bug 6 |
+| L2 | P | Some class names were refused on 0.5.0 (bug 6). On 0.6.0: walls of a second link instance rotated 30° are where rotating the unrotated instance puts them; unloaded link gives a clear error (0.5.0). Not compared with a spot coordinate |
 | L3 | Partial | Six links reloaded, no dialog blocked; workshared host and Undo history not checked |
 | L4 | P | Read-only: loading families and reloading links refused; listing works |
 | Q1 | P | Matches a wall schedule created in Revit |
 | Q2 | Partial | Design options and demolished elements reported as excluded; counts not verified independently |
 | Q3 | P | Matches a material take-off schedule; paint not verified |
-| Q4 | Partial | Unplaced and unenclosed rooms excluded; non-English Revit not run |
+| Q4 | Partial | Unplaced and unenclosed rooms excluded (0.5.0). On 0.6.0: with volume computation off, room volume is null. Non-English Revit not run |
 | Q5 | P | Duplicate name refused; unknown field lists the choices |
-| A1 | Partial | Values correct, including in a paper layout; annotative style not run |
-| A2 | **F** | Bug 1 |
+| A1 | **F** on 0.6.0 | Values correct, including in a paper layout. With an annotative style the dimension was not annotative; fixed after 0.6.0 (see above) and passes on that build |
+| A2 | P | Failed on 0.5.0 (bug 1). On 0.6.0: two arrows with a named style. Annotative style: shrunk on 0.6.0, fixed after it (see above). Appearance in viewports not checked |
 | A3, A8 | Partial | Cells read back (with escapes); not checked by eye |
 | A4, A5 | P | Centred and multiline attributes stay in place; locked layer changes nothing |
-| A6 | Partial | See invisible-attribute note; nested block not run |
-| A7 | Partial | MINSERT refused, non-uniform scale exploded; xref not run |
+| A6 | Partial | See invisible-attribute note. On 0.6.0: a nested block keeps its attribute value when the outer block is exploded. One-step undo not checked |
+| A7 | P | MINSERT refused, non-uniform scale exploded (0.5.0); an external reference is refused (0.6.0) |
 | P1 | P | 1128 walls in 9 pages, all unique |
-| P2 | Partial | Paging and name filter work; no large AutoCAD drawing |
+| P2 | P | On 0.6.0, a copy of the exported sheet (2575 entities, 1037 blocks, 40 layers, a moderate drawing): blocks, layers and entities page completely, with and without a name filter. Views: Revit, 0.5.0 |
 | P3, P5 | P | With two `parameterNames`, 100 walls are still shortened (57 kept) |
 | P4 | Partial | The reply is shortened and says so; whether Claude then asks for less was not tested |
 | T1 | Partial | Server offers the right tools; not checked in Claude clients |
