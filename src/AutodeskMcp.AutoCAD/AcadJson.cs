@@ -43,10 +43,12 @@ internal static class AcadJson
         d is Point3AngularDimension or LineAngularDimension2 ? Deg(d.Measurement) : R(d.Measurement);
 
     // Table cells hold MText markup; AutoCAD's own MText parser turns it into the text as shown.
-    private static string PlainText(string contents)
+    private static string PlainText(string contents, Database db)
     {
         if (string.IsNullOrEmpty(contents)) return "";
-        using var text = new MText { Contents = contents };
+        using var text = new MText();
+        text.SetDatabaseDefaults(db);
+        text.Contents = contents;
         return text.Text;
     }
 
@@ -125,7 +127,7 @@ internal static class AcadJson
                     for (int r = 0; r < table.Rows.Count && r < 200; r++)
                     {
                         var line = new JsonArray();
-                        for (int c = 0; c < table.Columns.Count && c < 50; c++) line.Add(PlainText(table.Cells[r, c].TextString));
+                        for (int c = 0; c < table.Columns.Count && c < 50; c++) line.Add(PlainText(table.Cells[r, c].TextString, table.Database));
                         cells.Add(line);
                     }
                     o["cells"] = cells;
