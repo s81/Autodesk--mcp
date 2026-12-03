@@ -10,9 +10,9 @@ Honest status for a team rollout. "Verified" means checked; "Open" means not yet
 - Security defaults: same-user pipe only, no network listener, `allowModifications` and `allowCodeExecution` switches (manual, Part 2).
 
 ## Open before a wide rollout
-1. **Skills on live Revit.** The tools ran on Revit 2024, but the Revit skills have not been tried in a Claude session. Run rows 1–14 of `docs/TEST-skills-live.md`.
+1. **Skills on live Revit.** Rows 1–14 were run headless on 0.6.1 with edits denied ([results](TEST-results-live-0.5.0.md#skill-triggering-on-061-2026-12-04)). Not run: the write, undo and verify steps, and Claude Desktop. Row 14 failed: it tried to create a layer before previewing.
 2. **Other years.** Only Revit 2024 and AutoCAD 2024 were run live. Smoke-test each deployed year (README "Status": instance file appears, `reachable: true`, one read, one write plus Undo, one script).
-3. **Skill triggering.** Not yet checked that Claude picks the right skill from plain prompts (trigger table in `docs/TEST-skills-live.md`).
+3. **Skill triggering.** Checked in Claude Code only. Weak prompts: "Are there any unplaced rooms?" (1/5), "How many windows are on level 2?" (0/5), "Change the mark on these doors" (2/5).
 4. **Code signing.** The `.mcpb` and add-ins are unsigned; Claude and Windows may show warnings. Decide whether IT needs signed builds.
 5. **Skills install is manual.** Claude Desktop does not load skills from an extension. IT must distribute them (or script the copy to `%USERPROFILE%\.claude\skills`).
 6. **.NET 8** went out of support on 10 Nov 2026; Revit/AutoCAD 2025–2026 add-ins still target it because those products run on it.
