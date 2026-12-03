@@ -38,6 +38,20 @@ internal static class AcadJson
     public static double Deg(double radians) => Math.Round(radians * 180.0 / Math.PI, 8);
     public static JsonArray P(Point3d p) => new(R(p.X), R(p.Y), R(p.Z));
 
+    // Angular dimensions measure in radians.
+    public static double Measurement(Dimension d) =>
+        d is Point3AngularDimension or LineAngularDimension2 ? Deg(d.Measurement) : R(d.Measurement);
+
+    // Table cells hold MText markup; AutoCAD's own MText parser turns it into the text as shown.
+    private static string PlainText(string contents, Database db)
+    {
+        if (string.IsNullOrEmpty(contents)) return "";
+        using var text = new MText();
+        text.SetDatabaseDefaults(db);
+        text.Contents = contents;
+        return text.Text;
+    }
+
     /// <param name="tr">Optional open transaction, used to resolve block names and attributes.</param>
     public static JsonObject Summary(Entity e, Transaction? tr, bool details = false, int? maxVertices = null)
     {
@@ -113,7 +127,7 @@ internal static class AcadJson
                     for (int r = 0; r < table.Rows.Count && r < 200; r++)
                     {
                         var line = new JsonArray();
-                        for (int c = 0; c < table.Columns.Count && c < 50; c++) line.Add(table.Cells[r, c].TextString);
+                        for (int c = 0; c < table.Columns.Count && c < 50; c++) line.Add(PlainText(table.Cells[r, c].TextString, table.Database));
                         cells.Add(line);
                     }
                     o["cells"] = cells;
@@ -159,7 +173,7 @@ internal static class AcadJson
                 }
                 break;
             case Dimension d:
-                o["measurement"] = R(d.Measurement);
+                o["measurement"] = Measurement(d);
                 o["dimensionText"] = d.DimensionText;
                 o["dimensionStyle"] = d.DimensionStyleName;
                 break;

@@ -78,10 +78,12 @@ internal static class RevitExports
         if (format is not ("csv" or "xlsx")) throw new BridgeException($"Unsupported format '{format}'. Use csv or xlsx.");
         string name = ExportFiles.BaseName(p.Str("fileName"), schedule.Name, format);
 
-        // Header rows then every body row: whichever section holds the column headings, nothing is lost.
+        // Title rows, column headings, then every data row. The blank row Revit puts under the headings is left out.
         var rows = RevitCommands.ReadSection(schedule, SectionType.Header, int.MaxValue);
+        var (headings, firstData, _) = RevitCommands.BodyLayout(schedule);
+        rows.AddRange(RevitCommands.ReadSection(schedule, SectionType.Body, headings));
         int headerRows = rows.Count;
-        rows.AddRange(RevitCommands.ReadSection(schedule, SectionType.Body, int.MaxValue));
+        rows.AddRange(RevitCommands.ReadSection(schedule, SectionType.Body, int.MaxValue, firstData));
 
         var result = ExportFiles.Write(config, name, folder =>
         {

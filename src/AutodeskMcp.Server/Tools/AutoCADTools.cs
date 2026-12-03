@@ -156,7 +156,8 @@ public sealed class AutoCADTools(HostGateway gateway, ScriptCompiler compiler)
         => Call(instanceId, "list_entities", new { space, types, layer, limit, offset }, ct);
 
     [McpServerTool(Name = "autocad_get_entities", ReadOnly = true, Idempotent = true, OpenWorld = false)]
-    [Description("Full details of entities by handle, including geometry, extents, block attributes and dynamic block properties.")]
+    [Description("Full details of entities by handle, including geometry, extents, block attributes, table cells as plain text " +
+                 "and dynamic block properties. Angular dimensions measure in degrees.")]
     public Task<string> GetEntities(
         [Description("Entity handles (hex strings, e.g. '2A3F').")] string[] handles,
         [Description("Maximum polyline vertices per entity (default 1000).")] int maxVertices = 1000,
@@ -269,10 +270,11 @@ public sealed class AutoCADTools(HostGateway gateway, ScriptCompiler compiler)
     [McpServerTool(Name = "autocad_explode_blocks", ReadOnly = false, Destructive = true, Idempotent = false, OpenWorld = false)]
     [Description("Explodes block references one level: the reference is erased and its parts are created in the same space. " +
                  "Parts on layer 0 or colored ByBlock keep those properties. Refuses external references, block arrays and " +
-                 "non-explodable blocks; any failure changes nothing.")]
+                 "non-explodable blocks; any failure changes nothing. With attributesAsText, invisible attributes and their values " +
+                 "are dropped.")]
     public Task<string> ExplodeBlocks(
         [Description("Block reference handles.")] string[] handles,
-        [Description("Keep attribute values as text (default true). False leaves attribute definitions, as the EXPLODE command does.")] bool attributesAsText = true,
+        [Description("Keep visible attribute values as text (default true). False leaves attribute definitions, as the EXPLODE command does.")] bool attributesAsText = true,
         [Description(InstanceDesc)] string? instanceId = null,
         CancellationToken ct = default)
         => Batch(instanceId, "explode_blocks", new { handles, attributesAsText }, ct);
