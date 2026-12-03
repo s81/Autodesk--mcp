@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+### Fixes
+- `autocad_create_dimensions`: a dimension using an annotative style is now annotative, at the current annotation scale (1:1 in a paper layout), with the style's paper sizes. Before, it came out non-annotative.
+- `autocad_create_mleaders`: with an annotative style, text and landing are no longer shrunk by the annotation scale. `textHeight` is then a paper height.
+- `autocad_create_entities`: text and mtext with an annotative text style are now annotative, with `height` and `width` as paper sizes.
+- `autocad_insert_block`: an annotative block now gets the annotation scale, on the block and its attributes. Before, it drew at scale 1.
+- In a paper layout all of these use 1:1. Existing annotative objects are not given extra scales.
+
 ## 0.6.0 (2026-12-03)
 
 The changes below were re-run by direct tool calls on Revit 2024 and AutoCAD 2024 ([results](docs/TEST-results-live-0.5.0.md)). Other years were built, not run.

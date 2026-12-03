@@ -439,6 +439,7 @@ internal static class AcadCommands
                 if (spec.Long("colorIndex") is long ci) entity.Color = Aci((int)ci);
                 space.AppendEntity(entity);
                 tr.AddNewlyCreatedDBObject(entity, true);
+                AnnotationScope.FollowTextStyle(db, tr, space, entity, spec.Double("height"), spec.Double("width"));
                 handles.Add(entity.Handle.ToString());
             }
             return (JsonNode)new JsonObject { ["createdHandles"] = handles };
@@ -519,6 +520,9 @@ internal static class AcadCommands
             if (p.Str("layer") is { Length: > 0 } layer) reference.LayerId = RequireLayer(db, tr, layer);
             space.AppendEntity(reference);
             tr.AddNewlyCreatedDBObject(reference, true);
+            // The scale goes on before the attributes are made, so that they take its size too.
+            using var scope = definition.Annotative == AnnotativeStates.True ? new AnnotationScope(db, space) : null;
+            scope?.Attach(reference);
 
             var used = new List<string>();
             if (definition.HasAttributeDefinitions)

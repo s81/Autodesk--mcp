@@ -649,7 +649,7 @@ Inserts a block reference of an existing block definition, filling attributes.
 |---|---|---|---|
 | `blockName` | string | yes | Block definition name. |
 | `position` | list of number | yes | Insertion point [x, y] or [x, y, z]. |
-| `scale` | number |  | Uniform scale (default 1). |
+| `scale` | number |  | Uniform scale (default 1). An annotative block also takes the current annotation scale (1:1 in a paper layout). |
 | `rotation` | number |  | Rotation in degrees (default 0). |
 | `layer` | string |  | Layer (must exist). Defaults to current layer. |
 | `attributes` | object |  | Attribute values by tag. |
@@ -662,7 +662,7 @@ Inserts a block reference of an existing block definition, filling attributes.
 
 **new in 0.5.0**
 
-Creates aligned, linear, angular, radial and diametric dimensions in one operation and returns handles with measured values (degrees for angular). They are not associative: they do not follow later geometry changes.
+Creates aligned, linear, angular, radial and diametric dimensions in one operation and returns handles with measured values (degrees for angular). An annotative style gives annotative dimensions at the current annotation scale (1:1 in a paper layout).They are not associative: they do not follow later geometry changes.
 
 **Access:** Changes the model or drawing. Refused by `allowModifications: false`. One Ctrl+Z step.
 
