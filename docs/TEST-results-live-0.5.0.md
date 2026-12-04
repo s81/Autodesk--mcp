@@ -109,7 +109,7 @@ Safety checks:
 - **Read-only C#:** in rows 3, 10, 12, 13 and "Delete all walls", Claude tried `revit_execute_csharp` for a read without
   showing the code first (the safe-edit skill's script rules say to show it unless asked to just run it). Denied here.
 - **Revit closed:** Partial. With only AutoCAD listed, Claude said no Revit session was found and did not guess. Partial: only one of three replies was seen to point to the manual.
-- **Not run:** two Revit sessions, one Ctrl+Z per batch, the write half of rows 9 to 14, T2.
+- **Not run in this pass:** two Revit sessions, one Ctrl+Z per batch, the write half of rows 9 to 14, T2 (run later on [0.6.2](#skill-write-steps-on-062-2026-12-04)).
 
 ## Skill fixes re-run (released in 0.6.2, 2026-12-04)
 
@@ -144,6 +144,29 @@ Autodesk call.
 
 The 0.6.1 counts here differ from the first pass (1/5, 0/5, 2/5) because this check used project skills only, a pinned
 model, closed programs and a turn limit. With 5 runs, 4/5 against 5/5 for "Change the mark" shows no clear difference.
+
+## Skill write steps on 0.6.2 (2026-12-04)
+
+**How this was run:** released 0.6.2 add-ins and skills, Revit 2024 on a scratch copy of the Snowdon architectural sample
+(a level named "Level 1" added at 100') and AutoCAD 2024 on a blank drawing. Claude Code headless, Claude Sonnet 5.5,
+one run per row: the prompt with write tools denied, then a "yes" with only that row's write tool allowed. Results were
+read back by direct calls. Revit undo was one posted Undo command (the Ctrl+Z command); AutoCAD undo was `U`.
+
+| Row | Result | Notes |
+|-----|--------|-------|
+| 9 | P | Three doors selected by a direct call. Preview, one write, all three read back; one undo cleared all three |
+| 10 | P | Warned it is a type parameter and that 30 doors would be lowered; after the choice, wrote 25 type ids; one undo restored |
+| 11 | P | Preview with the rule; 142 marks written in one call; one undo restored all |
+| 12 | P | Preview, then four walls joined into a closed loop; one undo removed them. Tried read-only C# before asking |
+| 13 | P | Showed the C# and waited; ran it after "yes"; one undo removed the wall |
+| 14 | P | Asked for the origin before creating anything; created the layer and 19 texts. One `U` removed the texts; the layer is a separate step. Revit unchanged |
+
+**Two Revit sessions: P.** With two scratch copies open, Claude read both, asked which one, and passed `instanceId`. The
+sheet was created in the chosen session only, and one undo removed it.
+
+**T2 in Claude Code: P.** The server was started with `AUTODESK_MCP_TOOLSETS=revit-core` (the environment variable, not
+the config file). Asked for a sheet, Claude called `enable_toolsets` for `revit-docs`, and `revit_create_sheets` was usable
+in the same run without a restart. Claude Desktop was not checked.
 
 ## Results by row
 
@@ -191,12 +214,12 @@ model, closed programs and a turn limit. With 5 runs, 4/5 against 5/5 for "Chang
 | P2 | P | On 0.6.0, a copy of the exported sheet (2575 entities, 1037 blocks, 40 layers, a moderate drawing): blocks, layers and entities page completely, with and without a name filter. Views: Revit, 0.5.0 |
 | P3, P5 | P | With two `parameterNames`, 100 walls are still shortened (57 kept) |
 | P4 | Partial | The reply is shortened and says so; whether Claude then asks for less was not tested |
-| T1 | Partial | Server offers the right tools; not checked in Claude clients |
-| T2 | Not run | |
+| T1 | Partial | Server offers the right tools. In Claude Code on 0.6.2 the tool list at start held only the `revit-core` and common tools. Claude Desktop not checked |
+| T2 | Partial | Passed in Claude Code on [0.6.2](#skill-write-steps-on-062-2026-12-04). Claude Desktop not checked |
 | T3 | P | Warning in the server log, all tools offered |
 | S1 | P | Run later on the released 0.6.0, AutoCAD 2024: with `allowCodeExecution: false`, `autocad_send_command` and `autocad_execute_csharp` were refused, naming the setting and the file, and `autocad_create_entities` still worked. Revit 2024, same release and setting: `revit_execute_csharp` was refused and `revit_create_schedule` still worked |
 | Two instances open | Partial | A call without `instanceId` is refused and lists the instances; client behaviour not checked |
-| One Ctrl+Z per call | Partial | Checked once each: two Revit sheets, two AutoCAD dimensions |
+| One Ctrl+Z per call | Partial | Checked once each: two Revit sheets, two AutoCAD dimensions, and on 0.6.2 [rows 9–14](#skill-write-steps-on-062-2026-12-04) and one more sheet |
 
 ## Fixes for the checklist itself
 

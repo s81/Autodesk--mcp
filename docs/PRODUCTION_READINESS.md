@@ -4,13 +4,13 @@ Honest status for a team rollout. "Verified" means checked; "Open" means not yet
 
 ## Verified
 - All 12 add-in variants (Revit and AutoCAD × 2022–2027) build with warnings as errors; server publishes; tests pass on Linux and Windows (CI, every PR).
-- Release assets build and publish from a tag (last checked with `v0.6.1`): `.mcpb`, per-year add-in zips, server zip, skills zip, `SHA256SUMS.txt`.
+- Release assets build and publish from a tag (last checked with `v0.6.2`): `.mcpb`, per-year add-in zips, server zip, skills zip, `SHA256SUMS.txt`.
 - Revit 2024 and AutoCAD 2024: tools run live by direct calls, row by row in [the results](TEST-results-live-0.5.0.md). Six bugs found in 0.5.0 are fixed in 0.5.1, and smaller findings in 0.6.0; their cases were re-run. Not every row is complete. Annotative objects were handled wrongly up to 0.6.0; fixed in 0.6.1 and checked on AutoCAD 2024.
 - Skills: frontmatter valid, every tool and parameter they name exists, behavior matches the add-in code. 12 skills ship in the `.mcpb` and the skills zip.
 - Security defaults: same-user pipe only, no network listener, `allowModifications` and `allowCodeExecution` switches (manual, Part 2).
 
 ## Open before a wide rollout
-1. **Skills on live Revit.** Rows 1–14 were run headless on 0.6.1 with edits denied ([results](TEST-results-live-0.5.0.md#skill-triggering-on-061-2026-12-04)). Not run: the write, undo and verify steps, and Claude Desktop. Row 14 failed on 0.6.1 (it tried to create a layer before previewing); the fix in 0.6.2 passed 5/5.
+1. **Skills on live Revit.** Rows 1–14 were run headless on 0.6.1 with edits denied ([results](TEST-results-live-0.5.0.md#skill-triggering-on-061-2026-12-04)). The write, verify and undo steps of rows 9–14 passed on 0.6.2 ([results](TEST-results-live-0.5.0.md#skill-write-steps-on-062-2026-12-04)). Not run: Claude Desktop. Row 14 failed on 0.6.1 (it tried to create a layer before previewing); the fix in 0.6.2 passed 5/5.
 2. **Other years.** Only Revit 2024 and AutoCAD 2024 were run live. Smoke-test each deployed year (README "Status": instance file appears, `reachable: true`, one read, one write plus Undo, one script).
 3. **Skill triggering.** Checked in Claude Code only. Three short prompts often missed their skill on 0.6.1; the descriptions in 0.6.2 loaded it 5/5 ([results](TEST-results-live-0.5.0.md#skill-fixes-re-run-released-in-062-2026-12-04)). Answers to "How many windows are on level 2?" still vary with linked models.
 4. **Code signing.** The `.mcpb` and add-ins are unsigned; Claude and Windows may show warnings. Decide whether IT needs signed builds.
@@ -18,7 +18,7 @@ Honest status for a team rollout. "Verified" means checked; "Open" means not yet
 6. **.NET 8** went out of support on 10 Nov 2026; Revit/AutoCAD 2025–2026 add-ins still target it because those products run on it.
 7. **Exports.** Checked from file contents and headers; the XLSX, DWG and IFC files have not been opened in Excel, AutoCAD or a viewer. Unchecked: whether the Claude client waits for an export that takes several minutes (two sheets to PDF took about 3 minutes).
 8. **Rows not complete.** Several view, family, link, quantity and annotation rows are partial or not run (for example a family type catalog, non-English Revit, opening an IFC export in a viewer). See the results table. Decide whether the default family folders (Documents plus Revit's library paths) suit your team, or set `familyFolders`.
-9. **Paging and toolsets.** Paging and the reply cap ran on Revit. Unknown: whether each Claude client refreshes its tool list after `enable_toolsets`, and whether 48,000 characters stays under the client's own limit (Claude Code: 25,000 tokens, and results over 50,000 characters go to a file) for text such as Arabic.
+9. **Paging and toolsets.** Paging and the reply cap ran on Revit. Claude Code picked up the new tools without a restart on 0.6.2. Unknown: whether Claude Desktop does, and whether 48,000 characters stays under the client's own limit (Claude Code: 25,000 tokens, and results over 50,000 characters go to a file) for text such as Arabic.
 10. **`autocad_send_command` and `allowCodeExecution`.** In v0.4.0 and earlier the switch does not block it, although the AutoCAD command line runs AutoLISP. Fixed in 0.5.0; row S1 passed by direct calls on 0.6.0 with AutoCAD 2024, and the setting was also checked on Revit 2024. Not tried live on other years. On older builds, use `allowModifications: false` where code execution must be off.
 
 ## Suggested rollout
