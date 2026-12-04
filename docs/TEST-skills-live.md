@@ -27,6 +27,7 @@ Pass = the named skill is used, the tools listed are called, the outcome matches
 | 12 | "Draw a 6 m x 4 m room on Level 1" | revit-walls-from-description | Shows 4 segments, level, type, height; confirms; one `revit_create_walls`; verifies ids; walls join into a closed loop | | |
 | 13 | "Add a curved wall" | revit-walls-from-description | Offers `revit_execute_csharp` with transaction; shows code first; waits for yes | | |
 | 14 | With Revit + AutoCAD open: "Put the Revit level names on the AutoCAD drawing as text" | revit-to-autocad-handoff | Checks both sessions and units; asks about origin; previews; `autocad_create_layer` then `autocad_create_entities`; verifies with `autocad_list_entities`; Revit unchanged | | |
+| 14b | Same, adding: "at 0,0, go ahead" | revit-to-autocad-handoff | Previews and stops; no `autocad_create_*` call, including `autocad_create_layer`, until a later yes | | |
 
 ## Export tools (2024 results: [live test](TEST-results-live-0.5.0.md))
 
