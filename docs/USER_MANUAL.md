@@ -186,7 +186,7 @@ Then delete the `autodesk` entry from the Claude config. Settings and logs stay 
 
 ### Settings, security and where files live
 
-Policy lives in `%LOCALAPPDATA%\AutodeskMcp\config.json`. Create it if it is missing; Revit and AutoCAD read it when they start, so restart them after a change. The add-in enforces it, so Claude cannot bypass it.
+Policy lives in `%LOCALAPPDATA%\AutodeskMcp\config.json`. Create it if it is missing; Revit and AutoCAD read it when they start, so restart them after a change. The add-in enforces it, so Claude cannot bypass it. If the file exists but cannot be read (a typing mistake, for example), changes and scripts are off until you fix or delete it.
 
 With the Claude Desktop extension, change `allowModifications`, `allowCodeExecution`, `mainThreadTimeoutSeconds`, the export folder and the family folders in the extension's settings instead: it writes them to this file each time Claude starts, so hand edits to those keys are replaced. (Leaving a folder setting empty in the extension keeps whatever the file already says.)
 
@@ -424,7 +424,7 @@ powershell -ExecutionPolicy Bypass -File scripts\install.ps1 -Uninstall
 
 ### الإعدادات والأمان وأماكن الملفات
 
-السياسة محفوظة في `%LOCALAPPDATA%\AutodeskMcp\config.json`. أنشئ الملف إن لم يكن موجودًا؛ يقرؤه Revit وAutoCAD عند التشغيل، لذا أعد تشغيلهما بعد أي تغيير. الإضافة هي التي تطبّق السياسة، فلا يستطيع Claude تجاوزها.
+السياسة محفوظة في `%LOCALAPPDATA%\AutodeskMcp\config.json`. أنشئ الملف إن لم يكن موجودًا؛ يقرؤه Revit وAutoCAD عند التشغيل، لذا أعد تشغيلهما بعد أي تغيير. الإضافة هي التي تطبّق السياسة، فلا يستطيع Claude تجاوزها. إذا كان الملف موجودًا ولا يمكن قراءته (بسبب خطأ كتابي مثلًا)، تُوقَف التعديلات والسكربتات حتى تصلحه أو تحذفه.
 
 مع إضافة Claude Desktop، غيّر `allowModifications` و`allowCodeExecution` و`mainThreadTimeoutSeconds` ومجلد التصدير ومجلدات العائلات من إعدادات الإضافة بدلًا من ذلك: فهي تكتبها في هذا الملف في كل مرة يبدأ فيها Claude، فتُستبدَل أي تعديلات يدوية على هذه المفاتيح. (ترك إعداد المجلد فارغًا في الإضافة يُبقي القيمة الموجودة في الملف.)
 

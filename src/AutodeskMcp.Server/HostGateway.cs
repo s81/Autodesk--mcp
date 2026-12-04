@@ -17,8 +17,11 @@ public sealed class HostGateway(ILogger<HostGateway> logger)
     public const string AutoCAD = "autocad";
 
     /// <summary>Upper bound for one round trip. The add-in itself cancels main-thread work after its own timeout.</summary>
-    public static TimeSpan CallTimeout { get; set; } = TimeSpan.FromSeconds(
-        int.TryParse(Environment.GetEnvironmentVariable("AUTODESK_MCP_TIMEOUT_SECONDS"), out int s) && s > 0 ? s : 300);
+    public static TimeSpan CallTimeout { get; set; } = CallTimeoutFor(BridgeConfig.Load().MainThreadTimeoutSeconds);
+
+    // Longer than the busy wait by enough for the work itself, or an applied change is reported as unanswered.
+    internal static TimeSpan CallTimeoutFor(int busySeconds) =>
+        TimeSpan.FromSeconds(Math.Max(300, Math.Min(busySeconds, 86_400) + 180));
 
     /// <summary>
     /// For exports and batch creation, which can run far longer than ordinary calls. Giving up would lose the

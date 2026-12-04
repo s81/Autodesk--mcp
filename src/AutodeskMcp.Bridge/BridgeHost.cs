@@ -225,11 +225,11 @@ public sealed class BridgeHost : IDisposable
 
         if (command.Modifies && !_config.AllowModifications)
             return Fail(request.Id, new BridgeException(
-                $"'{command.Name}' modifies the model, but modifications are disabled in {BridgeConfig.FilePath}."));
+                $"'{command.Name}' modifies the model, but modifications are disabled in {BridgeConfig.FilePath} (or that file could not be read; see the add-in log)."));
 
         if (command.ExecutesCode && !_config.AllowCodeExecution)
             return Fail(request.Id, new BridgeException(
-                $"Code execution is disabled in {BridgeConfig.FilePath} (allowCodeExecution=false)."));
+                $"Code execution is disabled in {BridgeConfig.FilePath} (allowCodeExecution=false, or the file could not be read; see the add-in log)."));
 
         var parameters = request.Params ?? new JsonObject();
         try
