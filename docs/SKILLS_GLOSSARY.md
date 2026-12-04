@@ -4,7 +4,7 @@ Last updated: 2026-12-04 (version 0.6.2)
 
 Skills are short instruction files that teach Claude how to do common Revit and AutoCAD jobs safely with the Autodesk MCP tools. You do not call a skill by name: ask for the job in plain words and Claude picks the skill. Install them first (see the README "Skills" section or the user manual).
 
-Key: **R** = read-only (never changes the model or drawing). **W** = changes the model or drawing, after a preview and your confirmation (unless you already told it to go ahead).
+Key: **R** = read-only (never changes the model or drawing). **W** = changes the model or drawing, after a preview and your confirmation (unless you already told it to go ahead; deletes, scripts and the Revit-to-AutoCAD handoff always ask).
 
 ## Skills at a glance
 

@@ -72,13 +72,13 @@ Tips:
 
 ### Skills (ready-made workflows)
 
-Skills teach Claude how to do common jobs safely, such as a model audit, a quantity take-off, a schedule export, a bulk parameter edit, drawing cleanup or a layer-standards check. You do not name a skill: ask for the job and Claude uses the right one. Every skill that changes something shows a preview and waits for your confirmation first, unless you already told it to go ahead.
+Skills teach Claude how to do common jobs safely, such as a model audit, a quantity take-off, a schedule export, a bulk parameter edit, drawing cleanup or a layer-standards check. You do not name a skill: ask for the job and Claude uses the right one. Every skill that changes something shows a preview and waits for your confirmation first, unless you already told it to go ahead. Deletes, scripts and the Revit-to-AutoCAD handoff always ask.
 
 | Say | Skill used |
 | --- | --- |
 | "Audit my Revit model" | `revit-model-audit` (read-only) |
 | "Count doors by level" | `revit-quantity-takeoff` (read-only) |
-| "Show the door schedule as CSV" | `revit-schedule-export` (read-only) |
+| "Show the door schedule as CSV" | `revit-schedule-export` (changes the model only to create a schedule) |
 | "Set Comments to 'Phase 2' on the selected elements" | `revit-parameter-bulk-edit` |
 | "Draw a 6 m × 4 m room on Level 1" | `revit-walls-from-description` |
 | "Check my layers against AIA" | `autocad-layer-standards` |
@@ -310,13 +310,13 @@ Source code, issues and releases: [github.com/s81/Autodesk--mcp](https://github.
 
 ### المهارات (Skills): سير عمل جاهز
 
-تعلّم المهارات Claude كيف ينفّذ المهام الشائعة بأمان، مثل تدقيق النموذج، وحصر الكميات، وتصدير الجداول، والتعديل الجماعي للمعاملات، وتنظيف الرسم، والتحقق من معايير الطبقات. لا تحتاج إلى ذكر اسم المهارة: اطلب المهمة وسيستخدم Claude المهارة المناسبة. كل مهارة تغيّر شيئًا تعرض معاينة أولًا وتنتظر موافقتك، ما لم تكن قد طلبت منه المتابعة مسبقًا.
+تعلّم المهارات Claude كيف ينفّذ المهام الشائعة بأمان، مثل تدقيق النموذج، وحصر الكميات، وتصدير الجداول، والتعديل الجماعي للمعاملات، وتنظيف الرسم، والتحقق من معايير الطبقات. لا تحتاج إلى ذكر اسم المهارة: اطلب المهمة وسيستخدم Claude المهارة المناسبة. كل مهارة تغيّر شيئًا تعرض معاينة أولًا وتنتظر موافقتك، ما لم تكن قد طلبت منه المتابعة مسبقًا. أما الحذف والسكربتات ونقل البيانات من Revit إلى AutoCAD فتطلب موافقتك دائمًا.
 
 | قل | المهارة المستخدمة |
 | --- | --- |
 | "دقّق نموذج Revit" | `revit-model-audit` (قراءة فقط) |
 | "عُدّ الأبواب في كل مستوى" | `revit-quantity-takeoff` (قراءة فقط) |
-| "اعرض جدول الأبواب بصيغة CSV" | `revit-schedule-export` (قراءة فقط) |
+| "اعرض جدول الأبواب بصيغة CSV" | `revit-schedule-export` (لا تغيّر النموذج إلا لإنشاء جدول) |
 | "اكتب 'Phase 2' في Comments للعناصر المحددة" | `revit-parameter-bulk-edit` |
 | "ارسم غرفة 6 م × 4 م في Level 1" | `revit-walls-from-description` |
 | "قارن طبقاتي بمعيار AIA" | `autocad-layer-standards` |
