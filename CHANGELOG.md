@@ -16,6 +16,7 @@
 - Extension add-in update: a file that is in use no longer stops the files after it, for example other years in the AutoCAD bundle.
 - `autocad_insert_block`: multi-line attributes get their value, and justified attributes are re-aligned, as `autocad_set_attributes` already did.
 - `revit_set_parameters`: when an element has several writable parameters with the same name, the call is refused and lists them. Before, Revit picked one without saying so.
+- A running program is no longer removed from the instance list for good when Windows does not allow checking it. It is left out until a check succeeds.
 
 ## 0.6.2 (2026-12-04)
 

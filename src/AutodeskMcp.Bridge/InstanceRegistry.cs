@@ -74,11 +74,13 @@ public static class InstanceRegistry
             catch { /* corrupt or being written */ }
 
             if (info is null) continue;
-            if (!IsAlive(info))
+            bool? alive = IsAlive(info);
+            if (alive == false)
             {
                 try { File.Delete(file); } catch { }
-                continue;
             }
+            // When it cannot be told, the file stays for a later look but the instance is not offered.
+            if (alive != true) continue;
             if (product is null || string.Equals(info.Product, product, StringComparison.OrdinalIgnoreCase))
                 result.Add(info);
         }
@@ -113,20 +115,31 @@ public static class InstanceRegistry
     private static string Describe(IReadOnlyList<InstanceInfo> list) =>
         list.Count == 0 ? "(none)" : string.Join(", ", list.Select(i => $"{i.InstanceId} ({i.Product} {i.ProductVersion})"));
 
-    private static bool IsAlive(InstanceInfo info)
+    private static bool? IsAlive(InstanceInfo info) => Liveness(info.ProcessStartTicksUtc, () =>
+    {
+        using var p = Process.GetProcessById(info.ProcessId);
+        if (p.HasExited) return null;
+        return info.ProcessStartTicksUtc == 0 ? 0 : p.StartTime.ToUniversalTime().Ticks;
+    });
+
+    /// <summary>Whether the registered process is still running; null when Windows does not let us tell.</summary>
+    /// <param name="expectedStartTicks">0 when the registration does not say.</param>
+    /// <param name="readStartTicks">Start time of the process now holding the id; null when it has exited.</param>
+    public static bool? Liveness(long expectedStartTicks, Func<long?> readStartTicks)
     {
         try
         {
-            using var p = Process.GetProcessById(info.ProcessId);
-            if (p.HasExited) return false;
-            if (info.ProcessStartTicksUtc == 0) return true;
+            if (readStartTicks() is not long actual) return false;
             // Guards against PID reuse after a crash left a stale file behind.
-            long actual = p.StartTime.ToUniversalTime().Ticks;
-            return Math.Abs(actual - info.ProcessStartTicksUtc) < TimeSpan.TicksPerSecond * 2;
+            return expectedStartTicks == 0 || Math.Abs(actual - expectedStartTicks) < TimeSpan.TicksPerSecond * 2;
         }
-        catch
+        catch (Exception ex) when (ex is ArgumentException or InvalidOperationException)
         {
-            return false;
+            return false; // no such process, or it ended while being read
+        }
+        catch (Exception)
+        {
+            return null; // e.g. access denied
         }
     }
 }
