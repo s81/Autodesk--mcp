@@ -1,4 +1,4 @@
-# Production readiness (v0.6.2, 2026-12-04)
+# Production readiness (v0.6.3, 2026-12-04)
 
 Honest status for a team rollout. "Verified" means checked; "Open" means not yet checked in a live session.
 
@@ -20,10 +20,11 @@ Honest status for a team rollout. "Verified" means checked; "Open" means not yet
 8. **Rows not complete.** Several view, family, link, quantity and annotation rows are partial or not run (for example a family type catalog, non-English Revit, opening an IFC export in a viewer). See the results table. Decide whether the default family folders (Documents plus Revit's library paths) suit your team, or set `familyFolders`.
 9. **Paging and toolsets.** Paging and the reply cap ran on Revit. Claude Code picked up the new tools without a restart on 0.6.2. Unknown: whether Claude Desktop does, and whether 48,000 characters stays under the client's own limit (Claude Code: 25,000 tokens, and results over 50,000 characters go to a file) for text such as Arabic.
 10. **`autocad_send_command` and `allowCodeExecution`.** In v0.4.0 and earlier the switch does not block it, although the AutoCAD command line runs AutoLISP. Fixed in 0.5.0; row S1 passed by direct calls on 0.6.0 with AutoCAD 2024, and the setting was also checked on Revit 2024. Not tried live on other years. On older builds, use `allowModifications: false` where code execution must be off.
+11. **0.6.3 changes not run live.** The server time limit, the unreadable-`config.json` behaviour, the busy refusal of `autocad_send_command`, block insert with multi-line and centred attributes, duplicate Revit parameter names, the instance list with an elevated program, and the changed skills (checklist rows 9, 12, 14, 14b and 15–17) have only builds and automated tests behind them, where a test exists.
 
 ## Suggested rollout
 1. Pilot with 2–3 users on one Revit and one AutoCAD year; run the checklist.
-2. Fix findings and re-run (fixes so far are in 0.5.1, 0.6.0, 0.6.1 and 0.6.2).
+2. Fix findings and re-run (fixes so far are in 0.5.1, 0.6.0, 0.6.1, 0.6.2 and 0.6.3).
 3. Roll out with `allowCodeExecution: false` unless the team needs scripts; keep `allowModifications` on only for trained users at first.
 4. Give users the manual (`docs/USER_MANUAL.md`) and the glossary (`docs/SKILLS_GLOSSARY.md`).
 
