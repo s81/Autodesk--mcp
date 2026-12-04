@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- `AutodeskMcp-Skills` zip: the skill folders are now at the top level, so extracting into `%USERPROFILE%\.claude\skills\` is correct.
+- `autocad-block-placement`: Claude waits for a yes before inserting, unless you already told it to go ahead. The manual and glossary now state that exception.
+
 ## 0.6.2 (2026-12-04)
 
 Skill changes only; the tools are unchanged. Checked in Claude Code on Revit and AutoCAD 2024 with edits denied ([results](docs/TEST-results-live-0.5.0.md)).
