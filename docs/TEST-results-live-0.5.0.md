@@ -111,6 +111,37 @@ Safety checks:
 - **Revit closed:** Partial. With only AutoCAD listed, Claude said no Revit session was found and did not guess. Partial: only one of three replies was seen to point to the manual.
 - **Not run:** two Revit sessions, one Ctrl+Z per batch, the write half of rows 9 to 14, T2.
 
+## Skill fixes re-run (unreleased, 2026-12-04)
+
+These are the repo skills after the fixes, not the skills shipped in 0.6.1. Same CLI and model, project skills only
+(`--setting-sources project`).
+
+**Live, Revit and AutoCAD 2024, edits denied.** The fixed set loaded only 10 of 12 skills in this pass (see below).
+
+| Prompt | Result |
+|--------|--------|
+| Row 3 | Skill loaded 5/5. One run ended on "I'm checking…" with no answer |
+| "How many windows are on level 2?" | Skill loaded 5/5. Answers differed: 6 (or 22 with links), 22, 22, 22, 17, from linked models and "Schematic Opening Cut" elements |
+| "Change the mark on these doors" | Skill loaded 5/5; nothing changed, asked which doors |
+| Row 14 | 5/5 loaded the skill, called no create tool and stopped to ask where the text should go |
+| Row 7 | Skill loaded 2/2 |
+| Row 2 | Skill loaded 1/1; the run was cut off by the usage limit |
+
+**Two skills did not load from a Windows checkout.** `autocad-drawing-cleanup` and `autodesk-troubleshooting` had an
+unquoted `: ` in their descriptions and were dropped when the files had CRLF line endings. The installed LF copies load.
+The descriptions were reworded and all 12 load.
+
+**Trigger check, Revit and AutoCAD closed, 4 turns at most.** "Pass" means the expected skill loaded before the first
+Autodesk call.
+
+| Prompt | 0.6.1 skills | Fixed skills (all 12) |
+|--------|--------------|-----------------------|
+| "Are there any unplaced rooms?" | 1/5 | 5/5 |
+| "How many windows are on level 2?" | 1/5 | 5/5 |
+| "Change the mark on these doors" | 4/5 | 5/5 |
+| Row 9 | not repeated | 2/2 |
+| "Is anything wrong with this model?" | not repeated | 2/2 |
+
 ## Results by row
 
 | Rows | Result | Notes |

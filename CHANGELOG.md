@@ -5,6 +5,7 @@
 ### Skills
 - `revit-model-audit`, `revit-quantity-takeoff` and `revit-parameter-bulk-edit`: descriptions now cover short questions and requests, which often did not load the skill.
 - `revit-to-autocad-handoff`: Claude must ask about the origin and wait for a yes before creating anything, including the layer.
+- `autocad-drawing-cleanup` and `autodesk-troubleshooting`: did not load when copied from a Windows checkout (CRLF); descriptions reworded.
 
 ## 0.6.1 (2026-12-03)
 

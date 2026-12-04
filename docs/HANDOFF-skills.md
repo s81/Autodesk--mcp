@@ -24,7 +24,7 @@
 
 ## Not done
 - **Revit skills** were run headless on 2026-12-04 with edits denied ([results](TEST-results-live-0.5.0.md#skill-triggering-on-061-2026-12-04)); their write steps have not been run.
-- **Skill triggering**: checked in Claude Code; three prompts often miss their skill and row 14 tried to write before previewing. Not checked in Claude Desktop.
+- **Skill triggering**: checked in Claude Code. Three weak prompts and row 14 are fixed in the repo but not released ([results](TEST-results-live-0.5.0.md#skill-fixes-re-run-unreleased-2026-12-04)). Not checked in Claude Desktop.
 - **Scratch state in the dev AutoCAD session**: an unsaved `Drawing1.dwg` has an empty layer `SKILLTEST`, and AutoCAD 2024 may still be waiting at a `-PURGE` prompt. Press Esc, then purge the layer or close the drawing without saving.
 - **Possible follow-ups**: an opt-in setting for the server to copy skills into `%USERPROFILE%\.claude\skills`; confirm the README's "Settings → Skills" wording for Claude Desktop.
 
