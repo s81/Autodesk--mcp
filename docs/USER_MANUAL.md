@@ -72,7 +72,7 @@ Tips:
 
 ### Skills (ready-made workflows)
 
-Skills teach Claude how to do common jobs safely, such as a model audit, a quantity take-off, a schedule export, a bulk parameter edit, drawing cleanup or a layer-standards check. You do not name a skill: ask for the job and Claude uses the right one. Every skill that changes something shows a preview and waits for your confirmation first.
+Skills teach Claude how to do common jobs safely, such as a model audit, a quantity take-off, a schedule export, a bulk parameter edit, drawing cleanup or a layer-standards check. You do not name a skill: ask for the job and Claude uses the right one. Every skill that changes something shows a preview and waits for your confirmation first, unless you already told it to go ahead.
 
 | Say | Skill used |
 | --- | --- |
@@ -186,7 +186,7 @@ Then delete the `autodesk` entry from the Claude config. Settings and logs stay 
 
 ### Settings, security and where files live
 
-Policy lives in `%LOCALAPPDATA%\AutodeskMcp\config.json`. Create it if it is missing; Revit and AutoCAD read it when they start, so restart them after a change. The add-in enforces it, so Claude cannot bypass it.
+Policy lives in `%LOCALAPPDATA%\AutodeskMcp\config.json`. Create it if it is missing; Revit and AutoCAD read it when they start, so restart them after a change. The add-in enforces it, so Claude cannot bypass it. If the file exists but cannot be read (a typing mistake, for example), changes and scripts are off until you fix or delete it.
 
 With the Claude Desktop extension, change `allowModifications`, `allowCodeExecution`, `mainThreadTimeoutSeconds`, the export folder and the family folders in the extension's settings instead: it writes them to this file each time Claude starts, so hand edits to those keys are replaced. (Leaving a folder setting empty in the extension keeps whatever the file already says.)
 
@@ -310,7 +310,7 @@ Source code, issues and releases: [github.com/s81/Autodesk--mcp](https://github.
 
 ### المهارات (Skills): سير عمل جاهز
 
-تعلّم المهارات Claude كيف ينفّذ المهام الشائعة بأمان، مثل تدقيق النموذج، وحصر الكميات، وتصدير الجداول، والتعديل الجماعي للمعاملات، وتنظيف الرسم، والتحقق من معايير الطبقات. لا تحتاج إلى ذكر اسم المهارة: اطلب المهمة وسيستخدم Claude المهارة المناسبة. كل مهارة تغيّر شيئًا تعرض معاينة أولًا وتنتظر موافقتك.
+تعلّم المهارات Claude كيف ينفّذ المهام الشائعة بأمان، مثل تدقيق النموذج، وحصر الكميات، وتصدير الجداول، والتعديل الجماعي للمعاملات، وتنظيف الرسم، والتحقق من معايير الطبقات. لا تحتاج إلى ذكر اسم المهارة: اطلب المهمة وسيستخدم Claude المهارة المناسبة. كل مهارة تغيّر شيئًا تعرض معاينة أولًا وتنتظر موافقتك، ما لم تكن قد طلبت منه المتابعة مسبقًا.
 
 | قل | المهارة المستخدمة |
 | --- | --- |
@@ -424,7 +424,7 @@ powershell -ExecutionPolicy Bypass -File scripts\install.ps1 -Uninstall
 
 ### الإعدادات والأمان وأماكن الملفات
 
-السياسة محفوظة في `%LOCALAPPDATA%\AutodeskMcp\config.json`. أنشئ الملف إن لم يكن موجودًا؛ يقرؤه Revit وAutoCAD عند التشغيل، لذا أعد تشغيلهما بعد أي تغيير. الإضافة هي التي تطبّق السياسة، فلا يستطيع Claude تجاوزها.
+السياسة محفوظة في `%LOCALAPPDATA%\AutodeskMcp\config.json`. أنشئ الملف إن لم يكن موجودًا؛ يقرؤه Revit وAutoCAD عند التشغيل، لذا أعد تشغيلهما بعد أي تغيير. الإضافة هي التي تطبّق السياسة، فلا يستطيع Claude تجاوزها. إذا كان الملف موجودًا ولا يمكن قراءته (بسبب خطأ كتابي مثلًا)، تُوقَف التعديلات والسكربتات حتى تصلحه أو تحذفه.
 
 مع إضافة Claude Desktop، غيّر `allowModifications` و`allowCodeExecution` و`mainThreadTimeoutSeconds` ومجلد التصدير ومجلدات العائلات من إعدادات الإضافة بدلًا من ذلك: فهي تكتبها في هذا الملف في كل مرة يبدأ فيها Claude، فتُستبدَل أي تعديلات يدوية على هذه المفاتيح. (ترك إعداد المجلد فارغًا في الإضافة يُبقي القيمة الموجودة في الملف.)
 

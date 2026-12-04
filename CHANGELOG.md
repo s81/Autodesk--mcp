@@ -2,7 +2,15 @@
 
 ## Unreleased
 
+### Skills
+- `AutodeskMcp-Skills` zip: the skill folders are now at the top level, so extracting into `%USERPROFILE%\.claude\skills\` is correct.
+- `autodesk-safe-edit` and `autocad-block-placement`: Claude waits for a yes before any change, including inserts and attribute edits, unless you already told it to go ahead. Destructive changes still always need a yes. The manual and glossary now state that exception.
+- If you followed the old release page and have a `.claude\skills\skills\` folder, delete it and extract the skills again.
+
 ### Fixes
+- The server no longer uses the busy timeout as its own limit for a whole call. With the Claude Desktop extension, both were 120 seconds, so an applied change could be reported as unanswered. The server now waits at least 300 seconds, and at least 180 seconds longer than the busy timeout. It no longer reads `AUTODESK_MCP_TIMEOUT_SECONDS` as that limit.
+- A `config.json` that exists but cannot be read now turns changes and scripts off. Before, everything was allowed. The extension reports such a file and no longer replaces it.
+- Setting names in `config.json` are read regardless of case on every year. Before, 2025–2027 ignored for example `AllowCodeExecution`.
 - `autocad_send_command` is refused while AutoCAD is busy with a command, like the other changing tools.
 - Extension add-in update: a file that is in use no longer stops the files after it, for example other years in the AutoCAD bundle.
 - `autocad_insert_block`: multi-line attributes get their value, and justified attributes are re-aligned, as `autocad_set_attributes` already did.

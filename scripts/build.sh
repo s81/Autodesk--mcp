@@ -107,7 +107,7 @@ for y in years:
     mcpb_entries.append((os.path.join(art, "revit", y), f"addins/revit/{y}"))
 make(f"AutodeskMcp-v{version}.mcpb", mcpb_entries)
 # The same skills on their own: one folder per skill, each with a SKILL.md.
-make(f"AutodeskMcp-Skills-v{version}.zip", [(os.path.join(root, "skills"), "skills")])
+make(f"AutodeskMcp-Skills-v{version}.zip", [(os.path.join(root, "skills"), "")])
 # Everything + installer, laid out so scripts/install.ps1 runs straight from the extracted folder.
 make(f"AutodeskMcp-All-v{version}.zip", [
     (art, "artifacts"),
