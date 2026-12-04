@@ -532,9 +532,9 @@ internal static class AcadCommands
                     if (tr.GetObject(id, OpenMode.ForRead) is not AttributeDefinition ad || ad.Constant) continue;
                     var ar = new AttributeReference();
                     ar.SetAttributeFromBlock(ad, reference.BlockTransform);
-                    if (values.TryGetValue(ad.Tag, out string? v)) { ar.TextString = v; used.Add(ad.Tag); }
                     reference.AttributeCollection.AppendAttribute(ar);
                     tr.AddNewlyCreatedDBObject(ar, true);
+                    if (values.TryGetValue(ad.Tag, out string? v)) { AcadAnnotation.SetText(db, ar, v); used.Add(ad.Tag); }
                 }
             }
 
@@ -550,6 +550,8 @@ internal static class AcadCommands
         string command = p.Str("command") ?? throw new BridgeException("Missing 'command'.");
         if (command.Length == 0) throw new BridgeException("Empty command.");
         var doc = Doc;
+        // Typed into a running command, the text would answer its prompt or run later.
+        RequireQuiescent(doc);
         doc.SendStringToExecute(command, true, false, true);
         return new JsonObject
         {

@@ -143,19 +143,30 @@ internal static class AddinSetup
         try
         {
             int changed = 0;
+            var failed = new List<string>();
             foreach (string file in Directory.GetFiles(src, "*", SearchOption.AllDirectories))
             {
-                string target = Path.Combine(dest, Path.GetRelativePath(src, file));
-                if (SameContent(file, target)) continue;
-                Directory.CreateDirectory(Path.GetDirectoryName(target)!);
-                File.Copy(file, target, overwrite: true);
-                changed++;
+                try
+                {
+                    string target = Path.Combine(dest, Path.GetRelativePath(src, file));
+                    if (SameContent(file, target)) continue;
+                    Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+                    File.Copy(file, target, overwrite: true);
+                    changed++;
+                }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+                {
+                    // Typically the program is running and has the old DLL loaded. The other files still go in.
+                    failed.Add(ex.Message);
+                }
             }
-            (changed > 0 ? result.Installed : result.UpToDate).Add($"{label} -> {dest}");
+            if (failed.Count > 0) result.Problems.Add($"{label}: {string.Join(" ", failed)} ({whenLocked}).");
+            // Files that did go in still need a restart, so they are reported even beside a failure.
+            if (changed > 0) result.Installed.Add($"{label} -> {dest}");
+            else if (failed.Count == 0) result.UpToDate.Add($"{label} -> {dest}");
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            // Typically the program is running and has the old DLL loaded.
             result.Problems.Add($"{label}: {ex.Message} ({whenLocked}).");
         }
     }
