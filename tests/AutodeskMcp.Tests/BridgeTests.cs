@@ -29,7 +29,7 @@ public sealed class BridgeTests
     [InlineData("{\"allowCodeExecution\": \"false\"}", false)]
     [InlineData("null", false)]
     [InlineData("{\"AllowCodeExecution\": false}", true)]
-    public void A_config_file_never_allows_more_than_it_says(string text, bool modifications)
+    public void An_unreadable_or_miscased_config_does_not_allow_scripts(string text, bool modifications)
     {
         Directory.CreateDirectory(TestEnvironment.Home);
         try

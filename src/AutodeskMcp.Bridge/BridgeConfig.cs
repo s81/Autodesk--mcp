@@ -44,7 +44,7 @@ public sealed class BridgeConfig
         {
             log?.Invoke($"Could not read {FilePath}; changes and scripts are off. {ex.Message}");
         }
-        // A policy that cannot be read must not allow more than the one that was meant.
+        // A policy that cannot be read must not allow changes or scripts.
         return new BridgeConfig { AllowModifications = false, AllowCodeExecution = false };
     }
 }
