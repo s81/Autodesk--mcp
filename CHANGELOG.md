@@ -3,7 +3,8 @@
 ## Unreleased
 
 - `AutodeskMcp-Skills` zip: the skill folders are now at the top level, so extracting into `%USERPROFILE%\.claude\skills\` is correct.
-- `autocad-block-placement`: Claude waits for a yes before inserting, unless you already told it to go ahead. The manual and glossary now state that exception.
+- `autodesk-safe-edit` and `autocad-block-placement`: Claude waits for a yes before any change, including inserts and attribute edits, unless you already told it to go ahead. Destructive changes still always need a yes. The manual and glossary now state that exception.
+- If you followed the old release page and have a `.claude\skills\skills\` folder, delete it and extract the skills again.
 
 ## 0.6.2 (2026-12-04)
 

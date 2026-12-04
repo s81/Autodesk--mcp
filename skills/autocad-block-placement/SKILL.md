@@ -15,6 +15,6 @@ Follow `autodesk-safe-edit`. Run `autodesk-session-check` first.
 6. **Verify.** `autocad_list_entities` with `types: ["INSERT"]` and the layer; compare the count and spot-check a few with `autocad_get_entities` (attributes, dynamic block properties).
 
 ## Editing attributes on placed blocks
-Use `autocad_set_attributes` with `handles`, or `blockName` for every reference (optionally one `space`). Read the current values first, preview which references change, and get a yes before a `blockName` edit. Report the returned `unknownAttributeTags` and `constantAttributeTags`.
+Use `autocad_set_attributes` with `handles`, or `blockName` for every reference (optionally one `space`). Read the current values first, preview which references change, and get a yes before editing, unless the user already gave everything and said to go ahead; a `blockName` edit always needs the yes. Report the returned `unknownAttributeTags` and `constantAttributeTags`.
 
 Dynamic block properties cannot be set with these tools; offer a script (`autocad_execute_csharp`) only with approval.
