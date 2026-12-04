@@ -161,6 +161,13 @@ read back by direct calls. Revit undo was one posted Undo command (the Ctrl+Z co
 | 13 | P | Showed the C# and waited; ran it after "yes"; one undo removed the wall |
 | 14 | P | Asked for the origin before creating anything; created the layer and 19 texts. One `U` removed the texts; the layer is a separate step. Revit unchanged |
 
+**Two Revit sessions: P.** With two scratch copies open, Claude read both, asked which one, and passed `instanceId`. The
+sheet was created in the chosen session only, and one undo removed it.
+
+**T2 in Claude Code: P.** The server was started with `AUTODESK_MCP_TOOLSETS=revit-core` (the environment variable, not
+the config file). Asked for a sheet, Claude called `enable_toolsets` for `revit-docs`, and `revit_create_sheets` was usable
+in the same run without a restart. Claude Desktop was not checked.
+
 ## Results by row
 
 | Rows | Result | Notes |

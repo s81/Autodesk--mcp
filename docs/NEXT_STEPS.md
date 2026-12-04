@@ -4,14 +4,15 @@ Status and history: [production readiness](PRODUCTION_READINESS.md), [test resul
 
 ## Tests to run
 - [x] Skill checklist rows 9–14: write, verify and undo, passed on 0.6.2 ([results](TEST-results-live-0.5.0.md#skill-write-steps-on-062-2026-12-04)).
-- [ ] Two Revit sessions: Claude asks which one and passes `instanceId`.
-- [ ] T2: with Toolsets set to `revit-core`, Claude calls `enable_toolsets`; note whether the new tools appear without a restart.
+- [x] Two Revit sessions: Claude asked which one and passed `instanceId`.
+- [x] T2 in Claude Code: Claude called `enable_toolsets` and the sheet tool worked without a restart.
 - [ ] Claude Desktop: install the 0.6.2 `.mcpb`, add the skills in Settings → Skills, then repeat the trigger prompts and T1/T2.
 - [ ] Other Revit and AutoCAD years: the smoke test in the README.
 
 ## Fixes to consider
 - Window counts for "How many windows are on level 2?" ranged from 6 to 22, depending on linked models and "Schematic Opening Cut" elements. The quantity skill should say what to count by default.
 - Claude tried read-only `revit_execute_csharp` without showing the code (rows 3, 10, 12, 13 and "Delete all walls").
+- Row 14 takes two undos in AutoCAD (text, then layer). The handoff skill could say so.
 - One of five "unplaced rooms" runs ended on an interim "I'm checking…" with no answer.
 
 ## Other
