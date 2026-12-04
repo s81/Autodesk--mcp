@@ -1,4 +1,4 @@
-# Production readiness (v0.6.1, 2026-12-03)
+# Production readiness (v0.6.2, 2026-12-04)
 
 Honest status for a team rollout. "Verified" means checked; "Open" means not yet checked in a live session.
 
@@ -10,9 +10,9 @@ Honest status for a team rollout. "Verified" means checked; "Open" means not yet
 - Security defaults: same-user pipe only, no network listener, `allowModifications` and `allowCodeExecution` switches (manual, Part 2).
 
 ## Open before a wide rollout
-1. **Skills on live Revit.** Rows 1–14 were run headless on 0.6.1 with edits denied ([results](TEST-results-live-0.5.0.md#skill-triggering-on-061-2026-12-04)). Not run: the write, undo and verify steps, and Claude Desktop. Row 14 failed on 0.6.1 (it tried to create a layer before previewing); the unreleased fix passed 5/5.
+1. **Skills on live Revit.** Rows 1–14 were run headless on 0.6.1 with edits denied ([results](TEST-results-live-0.5.0.md#skill-triggering-on-061-2026-12-04)). Not run: the write, undo and verify steps, and Claude Desktop. Row 14 failed on 0.6.1 (it tried to create a layer before previewing); the fix in 0.6.2 passed 5/5.
 2. **Other years.** Only Revit 2024 and AutoCAD 2024 were run live. Smoke-test each deployed year (README "Status": instance file appears, `reachable: true`, one read, one write plus Undo, one script).
-3. **Skill triggering.** Checked in Claude Code only. Three short prompts often missed their skill on 0.6.1; the unreleased descriptions loaded it 5/5 ([results](TEST-results-live-0.5.0.md#skill-fixes-re-run-unreleased-2026-12-04)). Answers to "How many windows are on level 2?" still vary with linked models.
+3. **Skill triggering.** Checked in Claude Code only. Three short prompts often missed their skill on 0.6.1; the descriptions in 0.6.2 loaded it 5/5 ([results](TEST-results-live-0.5.0.md#skill-fixes-re-run-released-in-062-2026-12-04)). Answers to "How many windows are on level 2?" still vary with linked models.
 4. **Code signing.** The `.mcpb` and add-ins are unsigned; Claude and Windows may show warnings. Decide whether IT needs signed builds.
 5. **Skills install is manual.** Claude Desktop does not load skills from an extension. IT must distribute them (or script the copy to `%USERPROFILE%\.claude\skills`).
 6. **.NET 8** went out of support on 10 Nov 2026; Revit/AutoCAD 2025–2026 add-ins still target it because those products run on it.
@@ -23,7 +23,7 @@ Honest status for a team rollout. "Verified" means checked; "Open" means not yet
 
 ## Suggested rollout
 1. Pilot with 2–3 users on one Revit and one AutoCAD year; run the checklist.
-2. Fix findings and re-run (fixes so far are in 0.5.1, 0.6.0 and 0.6.1).
+2. Fix findings and re-run (fixes so far are in 0.5.1, 0.6.0, 0.6.1 and 0.6.2).
 3. Roll out with `allowCodeExecution: false` unless the team needs scripts; keep `allowModifications` on only for trained users at first.
 4. Give users the manual (`docs/USER_MANUAL.md`) and the glossary (`docs/SKILLS_GLOSSARY.md`).
 

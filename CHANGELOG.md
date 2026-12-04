@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.6.2 (2026-12-04)
+
+Skill changes only; the tools are unchanged. Checked in Claude Code on Revit and AutoCAD 2024 with edits denied ([results](docs/TEST-results-live-0.5.0.md)).
 
 ### Skills
 - `revit-model-audit`, `revit-quantity-takeoff` and `revit-parameter-bulk-edit`: descriptions now cover short questions and requests, which often did not load the skill.

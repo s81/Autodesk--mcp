@@ -111,9 +111,9 @@ Safety checks:
 - **Revit closed:** Partial. With only AutoCAD listed, Claude said no Revit session was found and did not guess. Partial: only one of three replies was seen to point to the manual.
 - **Not run:** two Revit sessions, one Ctrl+Z per batch, the write half of rows 9 to 14, T2.
 
-## Skill fixes re-run (unreleased, 2026-12-04)
+## Skill fixes re-run (released in 0.6.2, 2026-12-04)
 
-These are the repo skills after the fixes, not the skills shipped in 0.6.1. Same CLI and model, project skills only
+These are the repo skills after the fixes (released in 0.6.2), not the skills shipped in 0.6.1. Same CLI and model, project skills only
 (`--setting-sources project`).
 
 **Live, Revit and AutoCAD 2024, edits denied.** The fixed set loaded only 10 of 12 skills in this pass (see below).
