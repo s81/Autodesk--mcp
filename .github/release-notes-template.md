@@ -1,21 +1,20 @@
 Autodesk MCP Bridge: an MCP server plus add-ins that let MCP clients (Claude Desktop, Claude Code, …) read and edit live **Revit** and **AutoCAD** 2022–2027 sessions on the same Windows PC.
 
-## What's new in 0.6.1
-Fixes for annotative objects in AutoCAD:
-- Dimensions with an annotative style are now annotative.
-- Multileaders with an annotative style are no longer shrunk by the annotation scale.
-- Text and mtext with an annotative text style are now annotative.
-- Annotative blocks are inserted at the annotation scale, attributes included.
+## What's new in 0.6.2
+Skill fixes; the tools are unchanged.
+- The model audit, quantity take-off and parameter bulk edit skills now load on short requests.
+- The Revit to AutoCAD handoff skill asks where to place things and waits for a yes before creating anything.
+- Two skills (troubleshooting, drawing cleanup) now load when copied from a Windows checkout of the repository.
 
-They take the current annotation scale (1:1 in a paper layout). With an annotative style, any text height or width you pass is a paper size.
+Replace your installed skill folders with the ones from this release.
 
-**Upgrading from 0.6.0:** with an annotative style, give text heights and widths as paper sizes. Values you scaled by hand to work around 0.6.0 would now come out too large by the annotation scale.
+**Upgrading from 0.6.0:** since 0.6.1, with an annotative style, give text heights and widths as paper sizes. Values you scaled by hand to work around 0.6.0 would now come out too large by the annotation scale.
 
 **Upgrading from 0.5.x:** since 0.6.0, anything that read column headings from a schedule's `body`, or relied on its row positions, should use `columnHeadings`.
 
 **Upgrading from 0.4.0:** 0.5.0 had breaking changes (paged lists, lower default limits, `allowCodeExecution: false` also refuses `autocad_send_command`). See the [changelog](https://github.com/s81/Autodesk--mcp/blob/v{{VERSION}}/CHANGELOG.md).
 
-**Live testing:** tools were run by direct calls on Revit 2024 and AutoCAD 2024 only, and not every case ([results](https://github.com/s81/Autodesk--mcp/blob/v{{VERSION}}/docs/TEST-results-live-0.5.0.md)). Other years are built, not run. The skills have not been tried in a Claude session. Try it on copies of your files.
+**Live testing:** tools were run by direct calls on Revit 2024 and AutoCAD 2024 only, and not every case ([results](https://github.com/s81/Autodesk--mcp/blob/v{{VERSION}}/docs/TEST-results-live-0.5.0.md)). Other years are built, not run. The skills were tried in Claude Code with edits denied; their write steps and Claude Desktop have not been tried. Try it on copies of your files.
 
 ## Downloads
 
