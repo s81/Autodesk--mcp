@@ -24,6 +24,37 @@ internal static class TestEnvironment
 [Collection("bridge")]
 public sealed class BridgeTests
 {
+    [Theory]
+    [InlineData("{\"allowCodeExecution\": false,}", false)]
+    [InlineData("{\"allowCodeExecution\": \"false\"}", false)]
+    [InlineData("null", false)]
+    [InlineData("{\"AllowCodeExecution\": false}", true)]
+    public void A_config_file_never_allows_more_than_it_says(string text, bool modifications)
+    {
+        Directory.CreateDirectory(TestEnvironment.Home);
+        try
+        {
+            File.WriteAllText(BridgeConfig.FilePath, text);
+            var config = BridgeConfig.Load();
+            Assert.False(config.AllowCodeExecution);
+            Assert.Equal(modifications, config.AllowModifications);
+        }
+        finally
+        {
+            File.Delete(BridgeConfig.FilePath);
+        }
+    }
+
+#if !NETFRAMEWORK
+    [Theory]
+    [InlineData(10, 300)]
+    [InlineData(120, 300)]
+    [InlineData(600, 780)]
+    [InlineData(int.MaxValue, 86_580)]
+    public void The_server_waits_longer_than_the_busy_timeout(int busy, int expected) =>
+        Assert.Equal(TimeSpan.FromSeconds(expected), HostGateway.CallTimeoutFor(busy));
+#endif
+
     [Fact]
     public async Task Framing_round_trips_large_unicode_payload()
     {

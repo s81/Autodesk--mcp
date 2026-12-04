@@ -15,7 +15,7 @@ Checked 2026-12-03 against version 0.5.0, by reading the source. No network capt
 - The named pipe accepts only the current Windows user, and every request needs a random 256-bit token kept in `%LOCALAPPDATA%\AutodeskMcp\instances\`.
 - **Any program running as that user can read the token** and drive the open Revit or AutoCAD. The token does not protect against malware in the user's own session.
 - With Revit or AutoCAD run as administrator, elevated programs of other administrator accounts also pass the pipe check (they still need the token).
-- Settings in `%LOCALAPPDATA%\AutodeskMcp\config.json`, enforced by the add-in and read when the program starts:
+- Settings in `%LOCALAPPDATA%\AutodeskMcp\config.json`, enforced by the add-in and read when the program starts. If the file exists but cannot be read, changes and scripts are off (**v0.6.2 and earlier allow everything instead**):
 
 | Setting | Effect |
 | --- | --- |

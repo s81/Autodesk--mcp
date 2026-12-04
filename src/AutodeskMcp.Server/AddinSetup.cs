@@ -185,20 +185,30 @@ internal static class AddinSetup
 
         try
         {
-            JsonObject config;
+            JsonObject? config;
             try
             {
-                config = File.Exists(configPath) ? JsonNode.Parse(File.ReadAllText(configPath)) as JsonObject ?? new() : new();
+                config = File.Exists(configPath) ? JsonNode.Parse(File.ReadAllText(configPath)) as JsonObject : new();
             }
-            catch (Exception ex) when (ex is System.Text.Json.JsonException)
+            catch (System.Text.Json.JsonException)
             {
-                result.Problems.Add($"{configPath} was not valid JSON and was replaced: {ex.Message}");
-                config = new JsonObject();
+                config = null;
+            }
+            // Replacing it would drop settings only the file holds, such as "enabled": false.
+            if (config is null)
+            {
+                result.Problems.Add($"{configPath} is not a valid settings file, so the extension settings were not saved " +
+                                    "and Revit/AutoCAD refuse changes and scripts. Fix or delete it, then restart Claude and Revit/AutoCAD.");
+                return;
             }
 
             bool changed = false;
             void Set(string key, JsonNode value)
             {
+                // The add-ins ignore case, so a differently cased copy of the key would compete with this one.
+                foreach (string other in config.Select(p => p.Key)
+                             .Where(k => k != key && k.Equals(key, StringComparison.OrdinalIgnoreCase)).ToList())
+                    changed |= config.Remove(other);
                 if (JsonNode.DeepEquals(config[key], value)) return;
                 config[key] = value;
                 changed = true;
