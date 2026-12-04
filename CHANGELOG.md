@@ -5,6 +5,7 @@
 ### Skills
 - `AutodeskMcp-Skills` zip: the skill folders are now at the top level, so extracting into `%USERPROFILE%\.claude\skills\` is correct.
 - `autodesk-safe-edit` and `autocad-block-placement`: Claude waits for a yes before any change, including inserts and attribute edits, unless you already told it to go ahead. Destructive changes still always need a yes. The manual and glossary now state that exception.
+- `revit-to-autocad-handoff` still stops and asks even if you said "go ahead".
 - If you followed the old release page and have a `.claude\skills\skills\` folder, delete it and extract the skills again.
 
 ### Fixes
