@@ -343,7 +343,19 @@ internal static class RevitCommands
 
     private static Parameter FindParameter(Element e, string name)
     {
-        var parameter = e.LookupParameter(name);
+        // LookupParameter returns just one of several parameters with this name, without saying so.
+        var named = e.GetParameters(name);
+        Parameter? parameter = null;
+        if (named.Count > 0)
+        {
+            int pick = ParameterChoice.Pick(named.Select(x => x.IsReadOnly).ToList());
+            if (pick < 0)
+                throw new BridgeException(
+                    $"Element {e.Id.IdValue()} has several writable parameters named '{name}': " +
+                    $"{string.Join(", ", named.Where(x => !x.IsReadOnly).Select(Describe))}. " +
+                    "Pass a BuiltInParameter name if one is listed; otherwise use revit_execute_csharp. Nothing was changed.");
+            parameter = named[pick];
+        }
         if (parameter is null && Enum.TryParse(name, true, out BuiltInParameter bip)) parameter = e.get_Parameter(bip);
         if (parameter is not null) return parameter;
 
@@ -354,6 +366,11 @@ internal static class RevitCommands
             ? $"Parameter '{name}' is a type parameter of element {e.Id.IdValue()}; set it on type id {e.GetTypeId().IdValue()} instead."
             : $"Element {e.Id.IdValue()} has no parameter '{name}'.");
     }
+
+    private static string Describe(Parameter p) =>
+        p.Definition is InternalDefinition { BuiltInParameter: var bip } && bip != BuiltInParameter.INVALID ? bip.ToString()
+        : p.IsShared ? $"shared {p.GUID}"
+        : $"project or family parameter {p.Id.IdValue()}";
 
     private static void SetValue(Parameter parameter, string value, bool internalMode)
     {

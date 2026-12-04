@@ -27,7 +27,7 @@ Follow this order for every change. Reading is free; writing needs a plan.
 
 ## Verified on live AutoCAD 2024
 - **Locked layers:** `autocad_modify_entities` fails with a bare `eOnLockedLayer` and changes nothing, even when moving the entity to another layer. Creating entities on a locked layer works. To edit, tell the user, unlock with `autocad_create_layer` (`isLocked: false`), edit, then re-lock.
-- **`autocad_send_command` returns at once** (`queued: true`) and the command runs afterwards. A command that asks questions (such as `-PURGE`) can leave AutoCAD waiting at a prompt. While it waits, every dedicated tool refuses to run ("busy with a command") and sending `^C^C` through the tool does not clear it. Only the user can, by pressing Esc in AutoCAD. Avoid prompting commands; if you must use one, give the whole answer chain in one string, tell the user to watch for a stuck prompt, and re-check `commandInProgress` with `autocad_get_session_info` afterwards.
+- **`autocad_send_command` returns at once** (`queued: true`) and the command runs afterwards. A command that asks questions (such as `-PURGE`) can leave AutoCAD waiting at a prompt. While it waits, every dedicated tool and `autocad_send_command` refuse to run ("busy with a command"). Only the user can, by pressing Esc in AutoCAD. Avoid prompting commands; if you must use one, give the whole answer chain in one string, tell the user to watch for a stuck prompt, and re-check `commandInProgress` with `autocad_get_session_info` afterwards.
 
 ## Never
 - Delete or overwrite without a preview and a yes.

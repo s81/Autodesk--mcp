@@ -260,19 +260,7 @@ internal static class AcadAnnotation
 
                 string before = attribute.IsMTextAttribute ? attribute.MTextAttribute.Contents : attribute.TextString;
                 if (!attribute.IsWriteEnabled) attribute.UpgradeOpen();
-                if (attribute.IsMTextAttribute)
-                {
-                    var text = attribute.MTextAttribute;
-                    text.Contents = value;
-                    attribute.MTextAttribute = text;
-                    attribute.UpdateMTextAttribute();
-                }
-                else
-                {
-                    attribute.TextString = value;
-                    // Justified attributes must be re-aligned or they drift from their alignment point.
-                    if (attribute.Justify != AttachmentPoint.BaseLeft) attribute.AdjustAlignment(db);
-                }
+                SetText(db, attribute, value);
                 changed++;
                 any = true;
                 if (changes.Count < MaxReported)
@@ -304,6 +292,24 @@ internal static class AcadAnnotation
             ["constantAttributeTags"] = Strings(constant),
             ["changes"] = changes,
         };
+    }
+
+    /// <summary>Sets the value of an attribute that is already in the drawing and open for write.</summary>
+    internal static void SetText(Database db, AttributeReference attribute, string value)
+    {
+        if (attribute.IsMTextAttribute)
+        {
+            var text = attribute.MTextAttribute;
+            text.Contents = value;
+            attribute.MTextAttribute = text;
+            attribute.UpdateMTextAttribute();
+        }
+        else
+        {
+            attribute.TextString = value;
+            // Justified attributes must be re-aligned or they drift from their alignment point.
+            if (attribute.Justify != AttachmentPoint.BaseLeft) attribute.AdjustAlignment(db);
+        }
     }
 
     private static List<BlockReference> ReferencesOf(Database db, Transaction tr, string blockName, string? space)

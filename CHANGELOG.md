@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+### Fixes
+- `autocad_send_command` is refused while AutoCAD is busy with a command, like the other changing tools.
+- Extension add-in update: a file that is in use no longer stops the files after it, for example other years in the AutoCAD bundle.
+- `autocad_insert_block`: multi-line attributes get their value, and justified attributes are re-aligned, as `autocad_set_attributes` already did.
+- `revit_set_parameters`: when an element has several writable parameters with the same name, the call is refused and lists them. Before, Revit picked one without saying so.
+
 ## 0.6.2 (2026-12-04)
 
 Skill changes only; the tools are unchanged. Checked in Claude Code on Revit and AutoCAD 2024 with edits denied ([results](docs/TEST-results-live-0.5.0.md)).

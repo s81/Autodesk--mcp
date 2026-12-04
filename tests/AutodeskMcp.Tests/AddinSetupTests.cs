@@ -126,6 +126,27 @@ public sealed class AddinSetupTests : System.IDisposable
     }
 
     [Fact]
+    public void A_locked_file_does_not_stop_the_other_years_in_the_AutoCAD_bundle()
+    {
+        Assert.SkipUnless(RuntimeInformation.IsOSPlatform(OSPlatform.Windows), "Only Windows locks files that are open.");
+        Directory.CreateDirectory(Path.Combine(ProgramFiles, "AutoCAD 2024"));
+        Directory.CreateDirectory(Path.Combine(ProgramFiles, "AutoCAD 2026"));
+        Run();
+        string Source(string y) => Path.Combine(Addins, "autocad", "AutodeskMcp.bundle", "Contents", y, "AutodeskMcp.AutoCAD.dll");
+        string Target(string y) => Path.Combine(AcadBundle, "Contents", y, "AutodeskMcp.AutoCAD.dll");
+        Write(Source("2024"), "acad 2024 v2");
+        Write(Source("2026"), "acad 2026 v2");
+
+        using (File.Open(Target("2024"), FileMode.Open, FileAccess.Read, FileShare.None))
+        {
+            var result = Run();
+            Assert.Contains(result.Problems, p => p.StartsWith("AutoCAD", StringComparison.Ordinal) && p.Contains("close AutoCAD"));
+            Assert.Contains(result.Installed, s => s.StartsWith("AutoCAD", StringComparison.Ordinal));
+        }
+        Assert.Equal("acad 2026 v2", File.ReadAllText(Target("2026")));
+    }
+
+    [Fact]
     public void Settings_are_merged_into_config_json()
     {
         Write(ConfigPath, "{ \"enabled\": true, \"allowCodeExecution\": true }");
