@@ -1,6 +1,6 @@
 ---
 name: autodesk-troubleshooting
-description: Diagnose Autodesk MCP problems: Revit or AutoCAD not found, add-in not loading, tool timeouts or busy errors, wrong session, script errors, or Claude not seeing the tools. Use when a tool call fails, returns no instances, or the user says it is not working.
+description: Diagnose Autodesk MCP problems such as Revit or AutoCAD not found, add-in not loading, tool timeouts or busy errors, wrong session, script errors, or Claude not seeing the tools. Use when a tool call fails, returns no instances, or the user says it is not working.
 ---
 
 # Autodesk MCP troubleshooting

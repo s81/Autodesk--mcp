@@ -1,6 +1,6 @@
 ---
 name: autocad-drawing-cleanup
-description: Find and fix clutter in the open AutoCAD drawing through the Autodesk MCP: entities on layer 0, empty layers, unused blocks, stray text or tiny entities. Use for drawing cleanup, pre-issue checks, or reducing file bloat.
+description: Find and fix clutter in the open AutoCAD drawing through the Autodesk MCP, such as entities on layer 0, empty layers, unused blocks, stray text or tiny entities. Use for drawing cleanup, pre-issue checks, or reducing file bloat.
 ---
 
 # AutoCAD drawing cleanup

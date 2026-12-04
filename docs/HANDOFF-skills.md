@@ -23,8 +23,8 @@
 - `autocad_send_command` returns at once. A command that asks questions (such as `-PURGE`) can leave AutoCAD waiting at a prompt; every dedicated tool then refuses ("busy with a command") and `^C^C` sent through the tool does not clear it. Only the user can, with Esc.
 
 ## Not done
-- **Revit skills** have not been run on a live Revit session (none was available).
-- **Skill triggering**: nobody has checked that Claude picks the right skill from a natural-language prompt with the skills installed.
+- **Revit skills** were run headless on 2026-12-04 with edits denied ([results](TEST-results-live-0.5.0.md#skill-triggering-on-061-2026-12-04)); their write steps have not been run.
+- **Skill triggering**: checked in Claude Code. Three weak prompts and row 14 are fixed in the repo but not released ([results](TEST-results-live-0.5.0.md#skill-fixes-re-run-unreleased-2026-12-04)). Not checked in Claude Desktop.
 - **Scratch state in the dev AutoCAD session**: an unsaved `Drawing1.dwg` has an empty layer `SKILLTEST`, and AutoCAD 2024 may still be waiting at a `-PURGE` prompt. Press Esc, then purge the layer or close the drawing without saving.
 - **Possible follow-ups**: an opt-in setting for the server to copy skills into `%USERPROFILE%\.claude\skills`; confirm the README's "Settings → Skills" wording for Claude Desktop.
 

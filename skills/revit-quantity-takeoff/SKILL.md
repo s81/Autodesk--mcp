@@ -1,6 +1,6 @@
 ---
 name: revit-quantity-takeoff
-description: Count and measure Revit elements by category, type and level through the Autodesk MCP and summarize quantities. Use for quantity take-offs, door and window counts, wall lengths and areas, room areas, material quantities, or comparing quantities between levels. Read-only.
+description: Count and measure Revit elements by category, type and level through the Autodesk MCP and summarize quantities. Load this before calling any Autodesk tool, even for a single count question such as "how many windows are on level 2?" or "how many doors are there?". Use for quantity take-offs, door and window counts, wall lengths and areas, room areas, material quantities, or comparing quantities between levels. Read-only.
 ---
 
 # Revit quantity take-off

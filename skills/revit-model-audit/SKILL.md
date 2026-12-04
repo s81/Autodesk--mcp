@@ -1,6 +1,6 @@
 ---
 name: revit-model-audit
-description: Read-only quality audit of the open Revit model using the Autodesk MCP. Use when asked to check, audit, QA or review a Revit model, find missing parameters, unnamed or unplaced elements, duplicate marks, or summarize model contents, audit loaded families or check linked models. Changes nothing.
+description: Read-only quality audit of the open Revit model using the Autodesk MCP. Load this before calling any Autodesk tool, even for a short yes/no question such as "are there any unplaced rooms?", "any duplicate marks?" or "is anything wrong with this model?". Use when asked to check, audit, QA or review a Revit model, find missing parameters, unnamed or unplaced elements, duplicate marks, or summarize model contents, audit loaded families or check linked models. Changes nothing.
 ---
 
 # Revit model audit (read-only)
