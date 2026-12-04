@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+### Fixes
+- The server no longer uses the busy timeout as its own limit for a whole call. With the Claude Desktop extension, both were 120 seconds, so an applied change could be reported as unanswered. The server now waits at least 300 seconds, and at least 180 seconds longer than the busy timeout. It no longer reads `AUTODESK_MCP_TIMEOUT_SECONDS` as that limit.
+- A `config.json` that exists but cannot be read now turns changes and scripts off. Before, everything was allowed. The extension reports such a file and no longer replaces it.
+- Setting names in `config.json` are read regardless of case on every year. Before, 2025–2027 ignored for example `AllowCodeExecution`.
+
 ## 0.6.2 (2026-12-04)
 
 Skill changes only; the tools are unchanged. Checked in Claude Code on Revit and AutoCAD 2024 with edits denied ([results](docs/TEST-results-live-0.5.0.md)).

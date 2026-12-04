@@ -153,6 +153,31 @@ public sealed class AddinSetupTests : System.IDisposable
         }).ConfigChanged);
     }
 
+    [Fact]
+    public void A_broken_config_json_is_reported_and_left_alone()
+    {
+        const string broken = "{ \"enabled\": false, }";
+        Write(ConfigPath, broken);
+
+        var result = Run(new() { [AddinSetup.AllowCodeExecutionVar] = "true" });
+
+        Assert.False(result.ConfigChanged);
+        Assert.Contains(result.Problems, p => p.Contains("not a valid settings file"));
+        Assert.Equal(broken, File.ReadAllText(ConfigPath));
+    }
+
+    [Fact]
+    public void A_differently_cased_key_is_replaced_not_kept_beside_the_setting()
+    {
+        Write(ConfigPath, "{ \"allowCodeExecution\": false, \"AllowCodeExecution\": true }");
+
+        Run(new() { [AddinSetup.AllowCodeExecutionVar] = "false" });
+
+        var config = JsonNode.Parse(File.ReadAllText(ConfigPath))!.AsObject();
+        Assert.Single(config);
+        Assert.False(config["allowCodeExecution"]!.GetValue<bool>());
+    }
+
     [Theory]
     [InlineData("${user_config.allow_modifications}")]
     [InlineData("")]

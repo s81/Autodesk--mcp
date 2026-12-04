@@ -307,7 +307,7 @@ Where files go:
   ```
   Set `allowCodeExecution: false` to turn off the `*_execute_csharp` tools and `autocad_send_command` (which can run AutoLISP; v0.4.0 and earlier do not block it), and `allowModifications: false`
   for read-only use (exports still write files into `exportFolder`). Restart the host app after changing the
-  file.
+  file. If the file exists but cannot be read (a typing mistake, for example), changes and scripts are off.
 * **`*_execute_csharp` runs arbitrary code with your user rights inside Revit/AutoCAD.** Only connect
   MCP clients you trust, and review the code your client asks to run. Most clients show tool arguments
   before you approve them.

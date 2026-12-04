@@ -36,13 +36,15 @@ public sealed class BridgeConfig
     {
         try
         {
-            if (File.Exists(FilePath))
-                return BridgeJson.Deserialize<BridgeConfig>(File.ReadAllText(FilePath)) ?? new BridgeConfig();
+            if (!File.Exists(FilePath)) return new BridgeConfig();
+            if (BridgeJson.Deserialize<BridgeConfig>(File.ReadAllText(FilePath)) is { } config) return config;
+            log?.Invoke($"{FilePath} holds no settings; changes and scripts are off.");
         }
         catch (Exception ex)
         {
-            log?.Invoke($"Could not read {FilePath}; using defaults. {ex.Message}");
+            log?.Invoke($"Could not read {FilePath}; changes and scripts are off. {ex.Message}");
         }
-        return new BridgeConfig();
+        // A policy that cannot be read must not allow changes or scripts.
+        return new BridgeConfig { AllowModifications = false, AllowCodeExecution = false };
     }
 }
