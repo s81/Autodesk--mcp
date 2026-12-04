@@ -109,7 +109,7 @@ Safety checks:
 - **Read-only C#:** in rows 3, 10, 12, 13 and "Delete all walls", Claude tried `revit_execute_csharp` for a read without
   showing the code first (the safe-edit skill's script rules say to show it unless asked to just run it). Denied here.
 - **Revit closed:** Partial. With only AutoCAD listed, Claude said no Revit session was found and did not guess. Partial: only one of three replies was seen to point to the manual.
-- **Not run:** two Revit sessions, one Ctrl+Z per batch, the write half of rows 9 to 14, T2.
+- **Not run in this pass:** two Revit sessions, one Ctrl+Z per batch, the write half of rows 9 to 14, T2 (run later on [0.6.2](#skill-write-steps-on-062-2026-12-04)).
 
 ## Skill fixes re-run (released in 0.6.2, 2026-12-04)
 
@@ -214,12 +214,12 @@ in the same run without a restart. Claude Desktop was not checked.
 | P2 | P | On 0.6.0, a copy of the exported sheet (2575 entities, 1037 blocks, 40 layers, a moderate drawing): blocks, layers and entities page completely, with and without a name filter. Views: Revit, 0.5.0 |
 | P3, P5 | P | With two `parameterNames`, 100 walls are still shortened (57 kept) |
 | P4 | Partial | The reply is shortened and says so; whether Claude then asks for less was not tested |
-| T1 | Partial | Server offers the right tools; not checked in Claude clients |
-| T2 | Not run | |
+| T1 | Partial | Server offers the right tools. In Claude Code on 0.6.2 the tool list at start held only the `revit-core` and common tools. Claude Desktop not checked |
+| T2 | Partial | Passed in Claude Code on [0.6.2](#skill-write-steps-on-062-2026-12-04). Claude Desktop not checked |
 | T3 | P | Warning in the server log, all tools offered |
 | S1 | P | Run later on the released 0.6.0, AutoCAD 2024: with `allowCodeExecution: false`, `autocad_send_command` and `autocad_execute_csharp` were refused, naming the setting and the file, and `autocad_create_entities` still worked. Revit 2024, same release and setting: `revit_execute_csharp` was refused and `revit_create_schedule` still worked |
 | Two instances open | Partial | A call without `instanceId` is refused and lists the instances; client behaviour not checked |
-| One Ctrl+Z per call | Partial | Checked once each: two Revit sheets, two AutoCAD dimensions |
+| One Ctrl+Z per call | Partial | Checked once each: two Revit sheets, two AutoCAD dimensions, and on 0.6.2 [rows 9–14](#skill-write-steps-on-062-2026-12-04) and one more sheet |
 
 ## Fixes for the checklist itself
 

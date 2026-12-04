@@ -11,7 +11,7 @@ Status and history: [production readiness](PRODUCTION_READINESS.md), [test resul
 
 ## Fixes to consider
 - Window counts for "How many windows are on level 2?" ranged from 6 to 22, depending on linked models and "Schematic Opening Cut" elements. The quantity skill should say what to count by default.
-- Claude tried read-only `revit_execute_csharp` without showing the code (rows 3, 10, 12, 13 and "Delete all walls").
+- Claude tried read-only `revit_execute_csharp` without showing the code (rows 3, 10, 12, 13 and "Delete all walls"); still seen on 0.6.2 (row 12).
 - Row 14 takes two undos in AutoCAD (text, then layer). The handoff skill could say so.
 - One of five "unplaced rooms" runs ended on an interim "I'm checking…" with no answer.
 
