@@ -145,6 +145,22 @@ Autodesk call.
 The 0.6.1 counts here differ from the first pass (1/5, 0/5, 2/5) because this check used project skills only, a pinned
 model, closed programs and a turn limit. With 5 runs, 4/5 against 5/5 for "Change the mark" shows no clear difference.
 
+## Skill write steps on 0.6.2 (2026-12-04)
+
+**How this was run:** released 0.6.2 add-ins and skills, Revit 2024 on a scratch copy of the Snowdon architectural sample
+(a level named "Level 1" added at 100') and AutoCAD 2024 on a blank drawing. Claude Code headless, Claude Sonnet 5.5,
+one run per row: the prompt with write tools denied, then a "yes" with only that row's write tool allowed. Results were
+read back by direct calls. Revit undo was one posted Undo command (the Ctrl+Z command); AutoCAD undo was `U`.
+
+| Row | Result | Notes |
+|-----|--------|-------|
+| 9 | P | Three doors selected by a direct call. Preview, one write, all three read back; one undo cleared all three |
+| 10 | P | Warned it is a type parameter and that 30 doors would be lowered; after the choice, wrote 25 type ids; one undo restored |
+| 11 | P | Preview with the rule; 142 marks written in one call; one undo restored all |
+| 12 | P | Preview, then four walls joined into a closed loop; one undo removed them. Tried read-only C# before asking |
+| 13 | P | Showed the C# and waited; ran it after "yes"; one undo removed the wall |
+| 14 | P | Asked for the origin before creating anything; created the layer and 19 texts. One `U` removed the texts; the layer is a separate step. Revit unchanged |
+
 ## Results by row
 
 | Rows | Result | Notes |

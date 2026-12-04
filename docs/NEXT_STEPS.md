@@ -3,7 +3,7 @@
 Status and history: [production readiness](PRODUCTION_READINESS.md), [test results](TEST-results-live-0.5.0.md).
 
 ## Tests to run
-- [ ] Skill checklist rows 9–14: write, verify and one-step undo ([checklist](TEST-skills-live.md)). Row 9 needs 3 doors selected in a scratch project.
+- [x] Skill checklist rows 9–14: write, verify and undo, passed on 0.6.2 ([results](TEST-results-live-0.5.0.md#skill-write-steps-on-062-2026-12-04)).
 - [ ] Two Revit sessions: Claude asks which one and passes `instanceId`.
 - [ ] T2: with Toolsets set to `revit-core`, Claude calls `enable_toolsets`; note whether the new tools appear without a restart.
 - [ ] Claude Desktop: install the 0.6.2 `.mcpb`, add the skills in Settings → Skills, then repeat the trigger prompts and T1/T2.

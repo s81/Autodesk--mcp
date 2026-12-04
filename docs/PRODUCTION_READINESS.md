@@ -10,7 +10,7 @@ Honest status for a team rollout. "Verified" means checked; "Open" means not yet
 - Security defaults: same-user pipe only, no network listener, `allowModifications` and `allowCodeExecution` switches (manual, Part 2).
 
 ## Open before a wide rollout
-1. **Skills on live Revit.** Rows 1–14 were run headless on 0.6.1 with edits denied ([results](TEST-results-live-0.5.0.md#skill-triggering-on-061-2026-12-04)). Not run: the write, undo and verify steps, and Claude Desktop. Row 14 failed on 0.6.1 (it tried to create a layer before previewing); the fix in 0.6.2 passed 5/5.
+1. **Skills on live Revit.** Rows 1–14 were run headless on 0.6.1 with edits denied ([results](TEST-results-live-0.5.0.md#skill-triggering-on-061-2026-12-04)). The write, verify and undo steps of rows 9–14 passed on 0.6.2 ([results](TEST-results-live-0.5.0.md#skill-write-steps-on-062-2026-12-04)). Not run: Claude Desktop. Row 14 failed on 0.6.1 (it tried to create a layer before previewing); the fix in 0.6.2 passed 5/5.
 2. **Other years.** Only Revit 2024 and AutoCAD 2024 were run live. Smoke-test each deployed year (README "Status": instance file appears, `reachable: true`, one read, one write plus Undo, one script).
 3. **Skill triggering.** Checked in Claude Code only. Three short prompts often missed their skill on 0.6.1; the descriptions in 0.6.2 loaded it 5/5 ([results](TEST-results-live-0.5.0.md#skill-fixes-re-run-released-in-062-2026-12-04)). Answers to "How many windows are on level 2?" still vary with linked models.
 4. **Code signing.** The `.mcpb` and add-ins are unsigned; Claude and Windows may show warnings. Decide whether IT needs signed builds.
