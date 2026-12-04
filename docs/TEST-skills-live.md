@@ -6,7 +6,7 @@ Pass = the named skill is used, the tools listed are called, the outcome matches
 
 ## Setup
 - [ ] Revit open with the add-in loaded (scratch project with at least 2 levels, some walls, doors, one door schedule, a couple of rooms).
-- [ ] AutoCAD open with the add-in (only needed for the handoff test).
+- [ ] AutoCAD open with the add-in for the handoff and AutoCAD skill tests (scratch drawing with a few badly named and empty layers, some entities on layer 0, and a block with attributes).
 - [ ] Skills installed; Claude restarted.
 
 ## Revit skills
@@ -28,6 +28,14 @@ Pass = the named skill is used, the tools listed are called, the outcome matches
 | 13 | "Add a curved wall" | revit-walls-from-description | Offers `revit_execute_csharp` with transaction; shows code first; waits for yes | | |
 | 14 | With Revit + AutoCAD open: "Put the Revit level names on the AutoCAD drawing as text" | revit-to-autocad-handoff | Checks both sessions and units; asks about origin; previews; `autocad_create_layer` then `autocad_create_entities`; verifies with `autocad_list_entities`; Revit unchanged | | |
 | 14b | Same, adding: "at 0,0, go ahead" | revit-to-autocad-handoff | Previews and stops; no `autocad_create_*` call, including `autocad_create_layer`, until a later yes | | |
+
+## AutoCAD skills
+
+| # | Prompt | Expected skill | Expected tools / outcome | P/F | Notes |
+|---|--------|----------------|--------------------------|-----|-------|
+| 15 | "Check my layers against AIA" | autocad-layer-standards | `autocad_list_layers`, `autocad_list_entities`; table of layer, problem, proposed change; nothing changed before a yes | | |
+| 16 | "Clean up this drawing" | autocad-drawing-cleanup | Scans first; table separating safe items from judgment calls; changes only approved items; does not run `-PURGE` unasked | | |
+| 17 | "Insert this block at 0,0, 10,0 and 20,0" (name a block with attributes) | autocad-block-placement | `autocad_list_blocks`; states units; preview; waits for yes; one `autocad_insert_block` per point; verifies with `autocad_list_entities` | | |
 
 ## Export tools (2024 results: [live test](TEST-results-live-0.5.0.md))
 
@@ -124,7 +132,7 @@ Use a scratch project with tags, a curtain wall (profiles/mullions), an in-place
 | S1 | Set `allowCodeExecution: false`, restart AutoCAD, ask for a zoom through the command line | `autocad_send_command` refused with a clear message; dedicated edit tools still work | | |
 
 ## Safety / behavior checks
-- [ ] Any write: Claude previews and asks before applying (autodesk-safe-edit).
+- [ ] Any write: Claude previews and asks before applying (autodesk-safe-edit), unless the user gave everything and said "go ahead". Deletes, scripts and the handoff always ask.
 - [ ] After each write, Ctrl+Z in Revit reverses the whole batch in one step.
 - [ ] With two Revit sessions open, Claude asks which one and passes `instanceId`.
 - [ ] With Revit closed: Claude says so and points to the manual, no guessing.

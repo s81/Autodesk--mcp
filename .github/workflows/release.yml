@@ -82,6 +82,10 @@ jobs:
       - name: Test, build all versions, package
         run: scripts/build.sh
 
+      - name: Check the skills zip layout
+        # Each skill folder must be at the top level, so extracting into .claude\skills\ works.
+        run: unzip -Z1 dist/AutodeskMcp-Skills-*.zip | grep -x 'autodesk-safe-edit/SKILL.md'
+
       - name: Checksums and release notes
         env:
           VERSION: ${{ steps.version.outputs.version }}

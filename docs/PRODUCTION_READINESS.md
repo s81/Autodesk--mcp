@@ -28,4 +28,4 @@ Honest status for a team rollout. "Verified" means checked; "Open" means not yet
 4. Give users the manual (`docs/USER_MANUAL.md`) and the glossary (`docs/SKILLS_GLOSSARY.md`).
 
 ## Release process
-Bump `<Version>` in `Directory.Build.props`, the entries in `deploy/AutoCAD/AutodeskMcp.bundle/PackageContents.xml` and the version/date in the manual (English and Arabic); add a `CHANGELOG.md` section and update "What's new" in `.github/release-notes-template.md`; merge; `git tag vX.Y.Z && git push origin vX.Y.Z`; check the release assets.
+Bump `<Version>` in `Directory.Build.props`, the entries in `deploy/AutoCAD/AutodeskMcp.bundle/PackageContents.xml` and the version/date in the manual (English and Arabic), in the "Last updated" line of `docs/SKILLS_GLOSSARY.md` and in the title of this page; change the version in `tests/AutodeskMcp.Tests/ToolCatalogTests.cs` and regenerate `docs/tools.md` (run the tests with `AUTODESK_MCP_UPDATE_DOCS=1`); add a `CHANGELOG.md` section and update "What's new" in `.github/release-notes-template.md`; merge; `git tag vX.Y.Z && git push origin vX.Y.Z`; check the release assets.
