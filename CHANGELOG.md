@@ -1,6 +1,10 @@
 # Changelog
 
-## Unreleased
+## 0.6.3 (2026-12-04)
+
+Fixes to the server, the add-ins and the skills. Built and covered by automated tests; not yet run in Revit, AutoCAD or Claude Desktop.
+
+**Upgrading from 0.6.2:** a `config.json` that is already broken now turns changes and scripts off until you fix or delete it. Replace your installed skill folders with the ones from this release.
 
 ### Skills
 - `AutodeskMcp-Skills` zip: the skill folders are now at the top level, so extracting into `%USERPROFILE%\.claude\skills\` is correct.
