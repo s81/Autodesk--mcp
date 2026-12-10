@@ -155,6 +155,33 @@ tools, 36,000 with `revit` and 9,000 with `revit-core`.
 depends on the client. Toolsets save context; they are **not** a security control. Use `allowModifications` and
 `allowCodeExecution` for that.
 
+## How it compares
+
+Compared with two other open-source Revit MCP servers, from their public READMEs on 2026-12-11. I have not
+run them, and their features change, so check their repositories before relying on this table. "Not found" means
+the README did not mention it, not that it is missing.
+
+| | This project | [mcp-servers-for-revit](https://github.com/mcp-servers-for-revit/mcp-servers-for-revit) | [revit-model-mcp](https://github.com/sharafutdinovdi/revit-model-mcp) |
+|---|---|---|---|
+| Products | Revit and AutoCAD (+ verticals) | Revit | Revit |
+| Years | 2022–2027 | 2020–2026 | 2022–2027 |
+| Server | .NET, self-contained exe | TypeScript, needs Node.js 18+ | bundled with its MSI, no Python or .NET SDK needed |
+| Install | `.mcpb`, zips, PowerShell script | zip per Revit year, then edit Claude config | MSI (Intune/SCCM guides), ZIP, MCPB |
+| Create elements | Revit: levels, grids, rooms, walls, floors, roofs, beams, doors, windows, furniture and columns (from loaded families), views, sheets, dimensions. AutoCAD: layers, entities, blocks, dimensions, tables. Straight edges only | doors/windows/furniture, walls/beams/pipes, floors/ceilings/roofs, grids, levels, rooms, dimensions, structural framing systems | not found |
+| Read and audit | elements, schedules, families (with audit), links, quantity take-off, warnings, model statistics, model health, empty-parameter check | views, selection, quantities, model statistics | model health, warnings, family and model audit, parameter-fill check, ISO 19650 issue register |
+| Exports | PDF, DWG, IFC, CSV/XLSX (own folder, never overwrites) | room data | PDF/image, Navisworks (NWC) |
+| Run your own code | `*_execute_csharp`, compiled in the server | `send_code_to_revit` (transaction mode) | saved tool packs of reviewed C# |
+| Edit safety | one Undo step per tool, all-or-none batches, read-only switch, code-off switch | per-command enable list in Revit | one named Undo per edit, read-only lock, dry run, confirmation for save/sync |
+| Guided skills | 12 Claude skills | none found | skills (for example ISO 19650) |
+| Live-tested | Revit 2024 and AutoCAD 2024 (tools up to 0.6); Revit 2026 only for the 12 Revit tools added in 0.7 (see [status](#status-what-has-and-hasnt-been-verified)) | integration tests against live Revit 2025/2026 | not found |
+
+**What the others have that this project does not:** a dry-run preview of an edit (revit-model-mcp), confirmation
+prompts for save and sync (revit-model-mcp), Navisworks (NWC) export, saved and shareable tool packs, an MSI installer
+with Intune and SCCM guides (revit-model-mcp), a ribbon tab inside Revit, and pipe, room-data and structural
+framing-system creation (mcp-servers-for-revit). **What this project has that they do not mention:** AutoCAD support
+in the same server, quantity take-off, schedule creation and export, family loading, link reloading, IFC and DWG
+export into a folder that never overwrites, and a set of Claude skills that ask before they change anything.
+
 ## Build
 
 You need the **.NET 10 SDK**; it builds every target (net48, net8.0, net10.0). You don't need Revit or
@@ -335,7 +362,8 @@ Verified automatically on every pull request (GitHub Actions, Linux and Windows)
 
 **Not verified automatically:** running inside actual Revit or AutoCAD (2022–2024 are new in 0.2.0). The host-specific handlers
 (`RevitCommands`, `AcadCommands`) compile against the real APIs; they have been run live by hand on Revit 2024 and
-AutoCAD 2024 only, not every case ([results](docs/TEST-results-live-0.5.0.md)). Before production use, test each year
+AutoCAD 2024 (tools up to 0.6) and, for the 12 Revit tools added in 0.7, on Revit 2026 only, not every case
+([results](docs/TEST-results-live-0.5.0.md)). Before production use, test each year
 you deploy, at minimum:
 1. The app starts and a file appears in `%LOCALAPPDATA%\AutodeskMcp\instances`.
 2. `list_autodesk_instances` shows the session as `reachable: true`.
