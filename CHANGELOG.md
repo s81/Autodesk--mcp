@@ -2,9 +2,12 @@
 
 ## Unreleased
 
-Eight new Revit tools: four read-only checks and four that create levels, grids, rooms and family instances. Built and covered by automated tests; not yet run in Revit.
+Eleven new Revit tools: four read-only checks and seven that create levels, grids, rooms, family instances, floors, roofs and beams. Built and covered by automated tests; not yet run in Revit.
 
 ### Tools
+- `revit_create_floors`: flat floors from closed outlines of straight edges, with floor type, height above the level and structural flag. Outlines are checked first (at least 3 corners, no repeated or crossing edges).
+- `revit_create_roofs`: footprint roofs from the same kind of outline; every edge slopes by one angle in degrees (0 is flat). Mixed slopes, gables and extrusion roofs are refused or left to `revit_execute_csharp`.
+- `revit_create_beams`: straight beams between two points from a loaded structural framing family; other families are refused with a clear message.
 - `revit_create_family_instances`: places loaded family types on a level in one undoable step. Furniture, columns and equipment go at a point (optional rotation and height); doors and windows go into the nearest wall on the level, or a given `hostId`, snapped onto its location line. Families placed on faces, work planes, curves or between levels are refused with a clear message.
 - `revit_create_levels`: levels at given elevations in one undoable step, optionally with a floor plan view each. Names are checked first, so a duplicate fails before anything is created.
 - `revit_create_grids`: straight grid lines with optional names, all or none.

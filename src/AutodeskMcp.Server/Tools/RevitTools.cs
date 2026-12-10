@@ -83,6 +83,41 @@ public sealed class InstanceSpec
     public long? HostId { get; set; }
 }
 
+public sealed class FloorSpec
+{
+    [Description("Corners [[x, y], ...] of a closed outline, in the tool's 'units', in order around the edge. At least 3, straight edges, " +
+                 "not crossing itself. Do not repeat the first corner at the end.")]
+    public List<double[]> Boundary { get; set; } = new();
+
+    [Description("Floor type id (revit_list_elements category 'OST_Floors' typesOnly=true). Defaults to the document's default floor type.")]
+    public long? FloorTypeId { get; set; }
+}
+
+public sealed class RoofSpec
+{
+    [Description("Corners [[x, y], ...] of a closed outline, in the tool's 'units', in order around the edge. At least 3, straight edges, " +
+                 "not crossing itself. Do not repeat the first corner at the end.")]
+    public List<double[]> Boundary { get; set; } = new();
+
+    [Description("Roof type id (revit_list_elements category 'OST_Roofs' typesOnly=true). Defaults to the document's default roof type.")]
+    public long? RoofTypeId { get; set; }
+
+    [Description("Slope of every edge in degrees, 0 up to 90 (not including 90). Overrides the call's 'slope' for this roof.")]
+    public double? Slope { get; set; }
+}
+
+public sealed class BeamSpec
+{
+    [Description("Type id of a structural framing family, from revit_list_families.")]
+    public long FamilyTypeId { get; set; }
+
+    [Description("Start point [x, y] in the tool's 'units'. An optional third number is the height above the level.")]
+    public double[] Start { get; set; } = Array.Empty<double>();
+
+    [Description("End point [x, y] in the tool's 'units'. An optional third number is the height above the level.")]
+    public double[] End { get; set; } = Array.Empty<double>();
+}
+
 public sealed class ViewSpec
 {
     [Description("'floorPlan', 'ceilingPlan', 'structuralPlan', '3d' (isometric), 'drafting' or 'duplicate'.")]
@@ -599,6 +634,44 @@ public sealed class RevitTools(HostGateway gateway, ScriptCompiler compiler)
         [Description(InstanceDesc)] string? instanceId = null,
         CancellationToken ct = default)
         => Call(instanceId, "create_family_instances", new { levelId, units, instances, maxHostDistance }, ct);
+
+    [McpServerTool(Name = "revit_create_floors", ReadOnly = false, Destructive = false, Idempotent = false, OpenWorld = false)]
+    [Description("Creates flat floors from closed outlines on a level in one undoable transaction; all are created or none. " +
+                 "Straight edges only; sloped floors, openings and curved edges are not covered (use revit_execute_csharp).")]
+    public Task<string> CreateFloors(
+        [Description("Level id (see revit_list_levels).")] long levelId,
+        [Description("Length unit of all coordinates: 'mm', 'cm', 'm', 'ft' or 'in'.")] string units,
+        [Description("Floors to create.")] List<FloorSpec> floors,
+        [Description("Height of the floor above the level, in 'units' (default 0).")] double? heightOffset = null,
+        [Description("Create as structural floors (default false).")] bool structural = false,
+        [Description(InstanceDesc)] string? instanceId = null,
+        CancellationToken ct = default)
+        => Call(instanceId, "create_floors", new { levelId, units, floors, heightOffset, structural }, ct);
+
+    [McpServerTool(Name = "revit_create_roofs", ReadOnly = false, Destructive = false, Idempotent = false, OpenWorld = false)]
+    [Description("Creates roofs by footprint from closed outlines on a level in one undoable transaction; all are created or none. " +
+                 "Every edge slopes by the same angle (0 gives a flat roof). Mixed slopes, gables, extrusion roofs and openings " +
+                 "are not covered (use revit_execute_csharp).")]
+    public Task<string> CreateRoofs(
+        [Description("Level id of the roof's base (see revit_list_levels).")] long levelId,
+        [Description("Length unit of all coordinates: 'mm', 'cm', 'm', 'ft' or 'in'.")] string units,
+        [Description("Roofs to create.")] List<RoofSpec> roofs,
+        [Description("Slope of every edge in degrees (default 0, flat), 0 up to 90 (not including 90).")] double? slope = null,
+        [Description("Height of the roof base above the level, in 'units' (default 0).")] double? heightOffset = null,
+        [Description(InstanceDesc)] string? instanceId = null,
+        CancellationToken ct = default)
+        => Call(instanceId, "create_roofs", new { levelId, units, roofs, slope, heightOffset }, ct);
+
+    [McpServerTool(Name = "revit_create_beams", ReadOnly = false, Destructive = false, Idempotent = false, OpenWorld = false)]
+    [Description("Places straight structural framing (beams) between two points in one undoable transaction; all are placed or none. " +
+                 "The family must be loaded (revit_load_families, revit_list_families).")]
+    public Task<string> CreateBeams(
+        [Description("Level id the beams belong to (see revit_list_levels).")] long levelId,
+        [Description("Length unit of all coordinates: 'mm', 'cm', 'm', 'ft' or 'in'.")] string units,
+        [Description("Beams to place.")] List<BeamSpec> beams,
+        [Description(InstanceDesc)] string? instanceId = null,
+        CancellationToken ct = default)
+        => Call(instanceId, "create_beams", new { levelId, units, beams }, ct);
 
     [McpServerTool(Name = "revit_delete_elements", ReadOnly = false, Destructive = true, Idempotent = true, OpenWorld = false)]
     [Description("Deletes elements in one undoable transaction. Revit also deletes dependents (e.g. hosted doors); " +
