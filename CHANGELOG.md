@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+Four new read-only Revit tools. Built and covered by automated tests; not yet run in Revit.
+
+### Tools
+- `revit_list_warnings`: the model's warnings with the elements involved, and the most common descriptions with counts.
+- `revit_model_statistics`: element counts by category, and counts of types, levels, grids, views, sheets, schedules, rooms, links, CAD imports, in-place families and worksets, with file size.
+- `revit_parameter_fill_check`: for chosen categories and parameter names, how many elements are filled, empty or missing, with element ids.
+- `revit_model_health`: one-call check of warnings, rooms not placed or not enclosed, in-place families, imported CAD, links that are not loaded and views not on a sheet.
+
 ## 0.6.3 (2026-12-04)
 
 Fixes to the server, the add-ins and the skills. Built and covered by automated tests; not yet run in Revit, AutoCAD or Claude Desktop.

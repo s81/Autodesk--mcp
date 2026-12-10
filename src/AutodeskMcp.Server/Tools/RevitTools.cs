@@ -348,6 +348,53 @@ public sealed class RevitTools(HostGateway gateway, ScriptCompiler compiler)
         CancellationToken ct = default)
         => Batch(instanceId, "reload_links", new { linkTypeIds }, ct);
 
+    [McpServerTool(Name = "revit_list_warnings", ReadOnly = true, Idempotent = true, OpenWorld = false)]
+    [Description("Lists the model's Revit warnings (the ones in Manage > Inspect > Review Warnings) with the elements involved, plus the " +
+                 "most common descriptions with counts. Changes nothing. Paged.")]
+    public Task<string> ListWarnings(
+        [Description("Only warnings whose description contains this text (any case).")] string? descriptionContains = null,
+        [Description("Maximum warnings returned (default 100).")] int limit = 100,
+        [Description("Warnings to skip.")] int offset = 0,
+        [Description(InstanceDesc)] string? instanceId = null,
+        CancellationToken ct = default)
+        => Batch(instanceId, "list_warnings", new { descriptionContains, limit, offset }, ct);
+
+    [McpServerTool(Name = "revit_model_statistics", ReadOnly = true, Idempotent = true, OpenWorld = false)]
+    [Description("Size and content of the active model: element counts by category, types, levels, grids, views, sheets, schedules, " +
+                 "rooms (placed, not placed, not enclosed), links, CAD imports, in-place families, worksets, warnings and file size. " +
+                 "Changes nothing.")]
+    public Task<string> ModelStatistics(
+        [Description("Also count annotation elements (tags, dimensions, text). Default false: model elements only.")] bool includeAnnotations = false,
+        [Description("Maximum categories listed (default 50, largest first).")] int limit = 50,
+        [Description(InstanceDesc)] string? instanceId = null,
+        CancellationToken ct = default)
+        => Batch(instanceId, "model_statistics", new { includeAnnotations, limit }, ct);
+
+    [McpServerTool(Name = "revit_parameter_fill_check", ReadOnly = true, Idempotent = true, OpenWorld = false)]
+    [Description("For each category and parameter name, counts the elements where the parameter is filled, empty (no value or blank " +
+                 "text) or missing (the element has no such parameter), and lists the element ids of the empty and missing ones. " +
+                 "Type parameters count when the element itself has none. A number of 0 counts as filled. Changes nothing.")]
+    public Task<string> ParameterFillCheck(
+        [Description("Categories, e.g. ['OST_Doors','OST_Rooms'] or UI names (at most 20).")] string[] categories,
+        [Description("Parameter names to check, as shown in Revit, or BuiltInParameter names (at most 20).")] string[] parameterNames,
+        [Description("Also look at type parameters when the element has no such parameter (default true).")] bool includeTypeParameters = true,
+        [Description("Only elements visible in this view id.")] long? viewId = null,
+        [Description("Maximum ids listed per finding (default 100); counts are always complete.")] int limit = 100,
+        [Description(InstanceDesc)] string? instanceId = null,
+        CancellationToken ct = default)
+        => Batch(instanceId, "parameter_fill_check", new { categories, parameterNames, includeTypeParameters, viewId, limit }, ct);
+
+    [McpServerTool(Name = "revit_model_health", ReadOnly = true, Idempotent = true, OpenWorld = false)]
+    [Description("A quick health check of the active model: warnings, rooms not placed or not enclosed, in-place families, imported CAD, " +
+                 "links that are not loaded, and views not on any sheet. Each check says ok or attention, with a count and some " +
+                 "element ids. Changes nothing. For unused families use revit_audit_families; for empty parameters use " +
+                 "revit_parameter_fill_check.")]
+    public Task<string> ModelHealth(
+        [Description("Maximum ids listed per check (default 50).")] int limit = 50,
+        [Description(InstanceDesc)] string? instanceId = null,
+        CancellationToken ct = default)
+        => Batch(instanceId, "model_health", new { limit }, ct);
+
     [McpServerTool(Name = "revit_quantity_takeoff", ReadOnly = true, Idempotent = true, OpenWorld = false)]
     [Description("Counts and sums length, area and volume for categories, grouped by type, level and/or material, in the " +
                  "units you ask for. Excludes non-primary design options, nested sub-components, demolished elements and " +

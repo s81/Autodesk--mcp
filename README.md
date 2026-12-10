@@ -69,6 +69,8 @@ Every tool with its parameters and access level: [tool catalog](docs/tools.md). 
 | `revit_create_sheets` | Batch of sheets with number, name and title block |
 | `revit_place_views` / `revit_move_viewports` | Views, legends and schedules onto a sheet; move viewports (**explicit `units`**) |
 | `revit_tag_elements` | Tag elements, rooms, spaces and areas in a view, by id or category; skips what is already tagged |
+| `revit_list_warnings` / `revit_model_statistics` | The model's warnings with the elements involved; element, view, room and link counts |
+| `revit_model_health` / `revit_parameter_fill_check` | A quick health check (warnings, rooms not placed or enclosed, in-place families, imported CAD, unloaded links, views not on sheets); elements with empty or missing parameters |
 | `revit_list_families` / `revit_audit_families` | Loaded families and types with instance counts; audit of types without instances, in-place families and likely copies (Revit's purge verdict on 2024+) |
 | `revit_list_family_files` / `revit_load_families` | Browse and load `.rfa` files from the allowed family folders; loaded families are kept unless `overwrite` |
 | `revit_list_links` / `revit_list_linked_elements` | Linked Revit models with status, path and placement; their elements in host coordinates |
@@ -130,7 +132,7 @@ Every tool description Claude is offered uses context. Set `AUTODESK_MCP_TOOLSET
 
 | Toolset | Tools |
 |---|---|
-| `revit-core` | Session info, list/get/select elements, views, levels, set parameters, delete |
+| `revit-core` | Session info, list/get/select elements, views, levels, set parameters, delete, warnings, statistics, health and parameter-fill checks |
 | `revit-model` | Walls, quantity take-off, schedules |
 | `revit-docs` | Sheets, views, viewports, tags |
 | `revit-families` | Families and linked models |

@@ -24,6 +24,7 @@ public sealed class ToolsetManager
         {
             "revit_get_session_info", "revit_list_elements", "revit_get_elements", "revit_get_selection",
             "revit_set_selection", "revit_list_views", "revit_list_levels", "revit_set_parameters", "revit_delete_elements",
+            "revit_list_warnings", "revit_model_statistics", "revit_parameter_fill_check", "revit_model_health",
         },
         ["revit-model"] = new[] { "revit_create_walls", "revit_quantity_takeoff", "revit_create_schedule", "revit_get_schedule_data" },
         ["revit-docs"] = new[]
