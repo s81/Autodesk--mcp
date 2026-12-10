@@ -82,6 +82,8 @@ Every tool with its parameters and access level: [tool catalog](docs/tools.md). 
 | `revit_export_ifc` | The project (or one view's content) to IFC; the model is left unchanged |
 | `revit_export_schedule` | A whole schedule to CSV or XLSX |
 | `revit_set_parameters` | Batch parameter edits in one transaction; all apply or none do |
+| `revit_create_levels` / `revit_create_grids` | Levels at given elevations (optionally with floor plans); straight grid lines. Unique names checked first; all or none |
+| `revit_create_rooms` | Rooms at points inside closed boundaries, or one in every enclosed region of a level that has none |
 | `revit_create_walls` | Straight walls; **explicit `units` required** (mm/cm/m/ft/in) |
 | `revit_delete_elements` | Delete (reports dependents that Revit also deleted) |
 | `revit_execute_csharp` | Run a C# method body with `uiapp`, `app`, `uidoc`, `doc`, `output`; optional auto-transaction |
@@ -133,7 +135,7 @@ Every tool description Claude is offered uses context. Set `AUTODESK_MCP_TOOLSET
 | Toolset | Tools |
 |---|---|
 | `revit-core` | Session info, list/get/select elements, views, levels, set parameters, delete, warnings, statistics, health and parameter-fill checks |
-| `revit-model` | Walls, quantity take-off, schedules |
+| `revit-model` | Levels, grids, rooms, walls, quantity take-off, schedules |
 | `revit-docs` | Sheets, views, viewports, tags |
 | `revit-families` | Families and linked models |
 | `revit-export` / `revit-script` | Exports / `revit_execute_csharp` |
