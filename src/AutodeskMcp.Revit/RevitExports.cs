@@ -103,7 +103,7 @@ internal static class RevitExports
             catch (Exception ex) when (ex is not BridgeException)
             {
                 throw new BridgeException("Revit could not export the NWC file. Navisworks export needs Autodesk's \"Navisworks NWC Export Utility\" for this Revit year " +
-                                          "(a separate download from Autodesk), and the model must have a 3D view that is not empty. Revit said: " + ex.Message);
+                                          "(a separate download from Autodesk). Revit said: " + ex.Message);
             }
         });
     }
