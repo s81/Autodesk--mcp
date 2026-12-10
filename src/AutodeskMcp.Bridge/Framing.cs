@@ -14,6 +14,12 @@ public static class Framing
 {
     public const int MaxMessageBytes = 256 * 1024 * 1024;
 
+    /// <summary>
+    /// Largest request the add-in reads. The length header arrives before the token is checked, so this bounds
+    /// what an unauthenticated peer can make the host allocate. A compiled script assembly is far smaller.
+    /// </summary>
+    public const int MaxRequestBytes = 32 * 1024 * 1024;
+
     public static async Task WriteAsync(Stream stream, string json, CancellationToken ct)
     {
         byte[] payload = Encoding.UTF8.GetBytes(json);
@@ -28,7 +34,7 @@ public static class Framing
     }
 
     /// <returns>The message, or null if the peer closed the stream before sending a header.</returns>
-    public static async Task<string?> ReadAsync(Stream stream, CancellationToken ct)
+    public static async Task<string?> ReadAsync(Stream stream, CancellationToken ct, int maxBytes = MaxMessageBytes)
     {
         byte[] header = new byte[4];
         int read = 0;
@@ -44,7 +50,7 @@ public static class Framing
         }
 
         int length = header[0] | (header[1] << 8) | (header[2] << 16) | (header[3] << 24);
-        if (length < 0 || length > MaxMessageBytes)
+        if (length < 0 || length > maxBytes)
             throw new InvalidDataException($"Invalid message length {length}.");
 
         byte[] payload = new byte[length];

@@ -67,6 +67,15 @@ public sealed class BridgeTests
     }
 
     [Fact]
+    public async Task Framing_refuses_a_message_longer_than_the_given_limit()
+    {
+        using var ms = new MemoryStream();
+        await Framing.WriteAsync(ms, new string('x', 2_000), default);
+        ms.Position = 0;
+        await Assert.ThrowsAsync<InvalidDataException>(() => Framing.ReadAsync(ms, default, maxBytes: 1_000));
+    }
+
+    [Fact]
     public async Task Call_runs_on_main_thread_and_round_trips()
     {
         using var host = new FakeHost("revit");

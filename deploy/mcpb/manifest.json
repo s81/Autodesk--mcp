@@ -106,13 +106,13 @@
       "type": "boolean",
       "title": "Allow changes to models and drawings",
       "description": "Off = read-only: Revit and AutoCAD refuse every tool that changes a model or drawing. Restart Revit/AutoCAD after changing this.",
-      "default": true
+      "default": false
     },
     "allow_code_execution": {
       "type": "boolean",
       "title": "Allow scripts and AutoCAD commands",
       "description": "Lets Claude run C# code and AutoCAD command-line input (including AutoLISP) with your Windows rights. Restart Revit/AutoCAD after changing this.",
-      "default": true
+      "default": false
     },
     "main_thread_timeout_seconds": {
       "type": "number",
