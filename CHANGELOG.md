@@ -1,9 +1,15 @@
 # Changelog
 
-## Unreleased
+## 0.8.0 (2026-12-11)
+
+Three additions to the Revit tools (68 tools in all). Revit 2026 is the only year they were run in, and the Navisworks export has not yet produced a real file (see the notes under each).
 
 ### Added
 - **`revit_export_nwc`** exports the project, or one 3D view, to a Navisworks `.nwc` file in the export folder (never overwrites; works with `allowModifications: false`). Options: linked models, shared or internal coordinates, one part per level. It needs Autodesk's "Navisworks NWC Export Utility" for your Revit year (a separate download); without it the call fails and says so. Only that refusal has been run live (Revit 2026); a real `.nwc` file has not been produced yet.
+
+### Upgrading
+- If you list toolsets by hand (`AUTODESK_MCP_TOOLSETS`), add `revit-save` to get the new save and synchronise tools. The default, `all`, already includes it.
+- `confirmSaveAndSync` is a new setting in `config.json` (default true). Nothing changes if you leave it out.
 - **`revit_save_document` and `revit_sync_with_central`** (new toolset `revit-save`). Save the open document in place, or synchronise a workshared model with its central model (with a comment and optional relinquish and compact). Before either acts, Revit shows a Yes/No dialog that only the person at the computer can answer, so the AI cannot approve itself; declining stops it. `confirmSaveAndSync: false` in `config.json` turns the dialog off. Neither can be undone, and both are refused by `allowModifications: false`.
 - **Dry run for Revit edits.** The 18 Revit tools that change the model in one transaction take `dryRun: true`: `revit_create_views`, `_sheets`, `_levels`, `_grids`, `_rooms`, `_walls`, `_floors`, `_roofs`, `_beams`, `_dimensions`, `_family_instances`, `_schedule`, `revit_place_views`, `revit_move_viewports`, `revit_tag_elements`, `revit_load_families`, `revit_set_parameters` and `revit_delete_elements`. The edit runs for real inside a transaction group, so Revit applies its own checks and refusals, and the reply says what it would do and carries the same warnings. The group is then rolled back, so nothing stays in the model or the Undo list. Ids of elements the edit would have created do not exist afterwards. `revit_reload_links` and `revit_execute_csharp` do not offer it.
 
