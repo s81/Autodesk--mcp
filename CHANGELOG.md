@@ -2,9 +2,12 @@
 
 ## Unreleased
 
-Four new read-only Revit tools. Built and covered by automated tests; not yet run in Revit.
+Seven new Revit tools: four read-only checks and three that create levels, grids and rooms. Built and covered by automated tests; not yet run in Revit.
 
 ### Tools
+- `revit_create_levels`: levels at given elevations in one undoable step, optionally with a floor plan view each. Names are checked first, so a duplicate fails before anything is created.
+- `revit_create_grids`: straight grid lines with optional names, all or none.
+- `revit_create_rooms`: rooms at points inside closed boundaries, and/or a room in every enclosed region of a level that has none. A point that is not enclosed fails the whole call.
 - `revit_list_warnings`: the model's warnings with the elements involved, and the most common descriptions with counts.
 - `revit_model_statistics`: element counts by category, and counts of types, levels, grids, views, sheets, schedules, rooms, links, CAD imports, in-place families and worksets, with file size.
 - `revit_parameter_fill_check`: for chosen categories and parameter names, how many elements are filled, empty or missing, with element ids.

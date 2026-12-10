@@ -34,6 +34,39 @@ public sealed class WallSpec
     public double[] End { get; set; } = Array.Empty<double>();
 }
 
+public sealed class LevelSpec
+{
+    [Description("Elevation in the tool's 'units', measured from the project's internal origin (the same zero as revit_list_levels).")]
+    public double Elevation { get; set; }
+
+    [Description("Level name. Must not be used by another level. Revit numbers it itself when omitted.")]
+    public string? Name { get; set; }
+}
+
+public sealed class GridSpec
+{
+    [Description("Start point [x, y] in the tool's 'units'.")]
+    public double[] Start { get; set; } = Array.Empty<double>();
+
+    [Description("End point [x, y] in the tool's 'units'.")]
+    public double[] End { get; set; } = Array.Empty<double>();
+
+    [Description("Grid name or number. Must not be used by another grid. Revit numbers it itself when omitted.")]
+    public string? Name { get; set; }
+}
+
+public sealed class RoomSpec
+{
+    [Description("A point [x, y] in the tool's 'units', inside a closed boundary on the level.")]
+    public double[] Point { get; set; } = Array.Empty<double>();
+
+    [Description("Room name.")]
+    public string? Name { get; set; }
+
+    [Description("Room number.")]
+    public string? Number { get; set; }
+}
+
 public sealed class ViewSpec
 {
     [Description("'floorPlan', 'ceilingPlan', 'structuralPlan', '3d' (isometric), 'drafting' or 'duplicate'.")]
@@ -501,6 +534,41 @@ public sealed class RevitTools(HostGateway gateway, ScriptCompiler compiler)
         [Description(InstanceDesc)] string? instanceId = null,
         CancellationToken ct = default)
         => Call(instanceId, "create_walls", new { walls, units, levelId, height, wallTypeId, structural }, ct);
+
+    [McpServerTool(Name = "revit_create_levels", ReadOnly = false, Destructive = false, Idempotent = false, OpenWorld = false)]
+    [Description("Creates levels at given elevations in one undoable transaction; all are created or none. Optionally creates a floor " +
+                 "plan view for each. Rename or move levels later with revit_set_parameters.")]
+    public Task<string> CreateLevels(
+        [Description("Levels to create.")] List<LevelSpec> levels,
+        [Description("Length unit of the elevations: 'mm', 'cm', 'm', 'ft' or 'in'.")] string units,
+        [Description("Also create a floor plan view for each new level (default false).")] bool createFloorPlans = false,
+        [Description(InstanceDesc)] string? instanceId = null,
+        CancellationToken ct = default)
+        => Call(instanceId, "create_levels", new { levels, units, createFloorPlans }, ct);
+
+    [McpServerTool(Name = "revit_create_grids", ReadOnly = false, Destructive = false, Idempotent = false, OpenWorld = false)]
+    [Description("Creates straight grid lines in one undoable transaction; all are created or none. Arcs and multi-segment grids " +
+                 "are not covered (use revit_execute_csharp).")]
+    public Task<string> CreateGrids(
+        [Description("Grids to create.")] List<GridSpec> grids,
+        [Description("Length unit of all coordinates: 'mm', 'cm', 'm', 'ft' or 'in'.")] string units,
+        [Description(InstanceDesc)] string? instanceId = null,
+        CancellationToken ct = default)
+        => Call(instanceId, "create_grids", new { grids, units }, ct);
+
+    [McpServerTool(Name = "revit_create_rooms", ReadOnly = false, Destructive = false, Idempotent = false, OpenWorld = false)]
+    [Description("Creates rooms on a level in one undoable transaction; all are created or none. Give points inside closed " +
+                 "boundaries (walls, room-separation lines), and/or fillLevel to place a room in every closed boundary on the " +
+                 "level that has none. A point that is not enclosed makes the whole call fail with its index. Rooms use the " +
+                 "active view's phase.")]
+    public Task<string> CreateRooms(
+        [Description("Level id (see revit_list_levels).")] long levelId,
+        [Description("Rooms to create at points. Needs 'units'.")] List<RoomSpec>? rooms = null,
+        [Description("Length unit of the points: 'mm', 'cm', 'm', 'ft' or 'in'. Required with 'rooms'.")] string? units = null,
+        [Description("Also create a room in every enclosed region on the level that has none (default false).")] bool fillLevel = false,
+        [Description(InstanceDesc)] string? instanceId = null,
+        CancellationToken ct = default)
+        => Call(instanceId, "create_rooms", new { levelId, rooms, units, fillLevel }, ct);
 
     [McpServerTool(Name = "revit_delete_elements", ReadOnly = false, Destructive = true, Idempotent = true, OpenWorld = false)]
     [Description("Deletes elements in one undoable transaction. Revit also deletes dependents (e.g. hosted doors); " +
