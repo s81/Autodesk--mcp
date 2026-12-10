@@ -79,6 +79,7 @@
     { "name": "revit_create_floors", "description": "Create flat Revit floors from outlines (one undoable step)" },
     { "name": "revit_create_roofs", "description": "Create Revit footprint roofs from outlines (one undoable step)" },
     { "name": "revit_create_beams", "description": "Place straight Revit beams between two points (one undoable step)" },
+    { "name": "revit_create_dimensions", "description": "Create linear dimensions between grids, walls and family instances in a Revit plan view" },
     { "name": "revit_delete_elements", "description": "Delete Revit elements (one undoable step)" },
     { "name": "revit_execute_csharp", "description": "Run a C# snippet inside Revit" },
     { "name": "autocad_get_session_info", "description": "AutoCAD drawing, units, current layer and layouts" },

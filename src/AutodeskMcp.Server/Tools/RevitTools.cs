@@ -118,6 +118,28 @@ public sealed class BeamSpec
     public double[] End { get; set; } = Array.Empty<double>();
 }
 
+public sealed class DimensionReference
+{
+    [Description("Element id of a grid, a wall, or a family instance (column, door, window, furniture).")]
+    public long ElementId { get; set; }
+
+    [Description("Which part to measure to. Wall: 'exterior' (default) or 'interior' face. Family instance: 'center' (default, the " +
+                 "centre plane facing the dimension line), 'left', 'right', 'front' or 'back'. Not used for grids.")]
+    public string? Side { get; set; }
+}
+
+public sealed class RevitDimensionSpec
+{
+    [Description("Elements to measure between, in order along the line; at least 2. More than 2 makes a chain of segments.")]
+    public List<DimensionReference> References { get; set; } = new();
+
+    [Description("Start of the dimension line [x, y] in the tool's 'units'. The line should run across the elements, square to them.")]
+    public double[] Start { get; set; } = Array.Empty<double>();
+
+    [Description("End of the dimension line [x, y] in the tool's 'units'.")]
+    public double[] End { get; set; } = Array.Empty<double>();
+}
+
 public sealed class ViewSpec
 {
     [Description("'floorPlan', 'ceilingPlan', 'structuralPlan', '3d' (isometric), 'drafting' or 'duplicate'.")]
@@ -672,6 +694,20 @@ public sealed class RevitTools(HostGateway gateway, ScriptCompiler compiler)
         [Description(InstanceDesc)] string? instanceId = null,
         CancellationToken ct = default)
         => Call(instanceId, "create_beams", new { levelId, units, beams }, ct);
+
+    [McpServerTool(Name = "revit_create_dimensions", ReadOnly = false, Destructive = false, Idempotent = false, OpenWorld = false)]
+    [Description("Creates linear dimensions in a plan view in one undoable transaction; all are created or none. Each dimension " +
+                 "measures between grids, wall faces and family instances (column, door and window centres or edges) along a " +
+                 "line you give, which must run square to them. Returns the measured values in 'units'. Section, elevation and " +
+                 "3D views, and other element kinds, are not covered (use revit_execute_csharp).")]
+    public Task<string> CreateDimensions(
+        [Description("Plan view id (revit_list_views). The elements must be visible in it.")] long viewId,
+        [Description("Length unit of the line points and returned values: 'mm', 'cm', 'm', 'ft' or 'in'.")] string units,
+        [Description("Dimensions to create.")] List<RevitDimensionSpec> dimensions,
+        [Description("Dimension type id. Defaults to the project's default linear dimension type.")] long? dimensionTypeId = null,
+        [Description(InstanceDesc)] string? instanceId = null,
+        CancellationToken ct = default)
+        => Call(instanceId, "create_dimensions", new { viewId, units, dimensions, dimensionTypeId }, ct);
 
     [McpServerTool(Name = "revit_delete_elements", ReadOnly = false, Destructive = true, Idempotent = true, OpenWorld = false)]
     [Description("Deletes elements in one undoable transaction. Revit also deletes dependents (e.g. hosted doors); " +

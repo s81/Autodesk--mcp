@@ -30,7 +30,7 @@ public sealed class ToolsetManager
         ["revit-docs"] = new[]
         {
             "revit_get_sheet", "revit_open_view", "revit_create_views", "revit_create_sheets", "revit_place_views",
-            "revit_move_viewports", "revit_tag_elements",
+            "revit_move_viewports", "revit_tag_elements", "revit_create_dimensions",
         },
         ["revit-families"] = new[]
         {
