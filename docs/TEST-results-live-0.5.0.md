@@ -168,6 +168,44 @@ sheet was created in the chosen session only, and one undo removed it.
 the config file). Asked for a sheet, Claude called `enable_toolsets` for `revit-docs`, and `revit_create_sheets` was usable
 in the same run without a restart. Claude Desktop was not checked.
 
+## New tools on 0.7.0 (2026-12-11)
+
+Revit 2026 (build 26.5.10.38, .NET 10), the released 0.7.0 add-in and server, run by direct calls against the Snowdon Towers Structural sample. Everything was created on a throwaway level 150 m above the building and removed afterwards; the model's counts (19 levels, 15 grids, 60 views, 2,991 model elements, 2 warnings) were identical before and after. Revit 2022–2025 and 2027 were not run.
+
+| Tool | Result | Notes |
+| --- | --- | --- |
+| `revit_list_warnings` | P | 2 warnings, matching the statistics and health counts |
+| `revit_model_statistics` | Bug | Counts match (74 columns, 19 levels), but `<Sketch>`, Materials, Material Assets, Sun Path, Legend Components and `<Area Boundary>` are counted as model elements |
+| `revit_parameter_fill_check` | P | 74 of 74 columns with empty Mark; levels have no Mark parameter and are reported as missing |
+| `revit_model_health` | P | Rooms, warnings and unplaced views matched. Found the redundant room created by `fillLevel` |
+| `revit_create_levels` | P | 150 m became 492.125984 ft; floor plan view created; duplicate names (any case) refused; a failed batch created nothing |
+| `revit_create_grids` | P | Created two grids; too-short and duplicate-name refused |
+| `revit_create_floors` | Bug | Floor is 258 SF (24 m²) as asked, but the reply said `areaSquareFeet: 0` because it was read before regeneration. Crossing and 2-corner outlines refused |
+| `revit_create_roofs` | P | 20° roof: base offset 3.0 m, larger surface area than its footprint. Flat roof 172 SF (16 m²). Slope 95° refused |
+| `revit_create_rooms` | Bug | Room at a point inside four walls created and named. A point outside, and a point where a room exists, refused. `fillLevel` added a "Redundant Room" in the already-filled region and reported success |
+| `revit_create_family_instances` | Bug | Door placed in the nearest wall at exactly 3.0 m; explicit `hostId` worked and rotated the door with the wall. Refused: rotation on a door, no wall within 500 mm, a wall-cutting family with nothing to cut (rolled back). **Structural column families were refused**: Revit reports them as `TwoLevelsBased` |
+| `revit_create_beams` | Bug | **Every framing family was refused**: Revit reports them as `CurveDrivenStructural`, not `CurveBased` |
+| `revit_create_dimensions` | Bug | Grid to grid 6.000 m; chain grid, door centre, grid gave 3 and 3 m; wall faces 4.61 m (0.61 m wall, faces Revit calls interior). Roof reference and a sheet were refused. A grid and a wall face that are not square to each other were accepted and gave a meaningless −0.3048 m |
+| `revit_delete_elements` | P | Deleting a level removed 68 dependents (walls, floor, roofs, doors, rooms, dimensions, the plan view) and listed them |
+
+### Re-run on 0.7.1 (2026-12-11)
+
+The fixes were installed over the 0.7.0 add-in and the failed cases re-run on Revit 2026, on the Snowdon Towers Architectural sample (rooms, floors, dimensions) and the Structural sample (beams, columns). Each run used a throwaway level, was deleted afterwards, and the model returned to its starting counts.
+
+| Case | Result | Notes |
+| --- | --- | --- |
+| Floor area in the reply | P | 258.33 SF for a 24 m² floor |
+| `revit_create_rooms` `fillLevel` | P | Skipped the region that already had a room (1), created one room for a second enclosure, created nothing on a repeat run; warnings stayed at the baseline 49 and no redundant rooms |
+| Dimension, grid to wall face | P | Refused: "this reference is not square to the dimension line. It measures along 90° … the line runs along 0°". A line tilted 7.1° off the grids was refused too |
+| Dimensions that are square | P | Grid to grid 6.000 m; grid, door centre, grid [3, 3] m; wall faces 4.156 and 4.000 m, consistent with a 0.156 m wall |
+| `revit_create_beams` | P | Two beams, 6 m long, start and end 3.0 m above the level, 6 m apart. A column type, and a zero-length beam, were refused |
+| Structural columns | P | Two columns, the first rotated 30°; base on the level, default 9 ft height (no higher level to attach to). A beam type in `revit_create_family_instances` is refused |
+| `revit_model_statistics` | Partial | Dropped from 2,991 to 1,559 elements on the Structural sample. Camera markers (13) and legend components (76) still counted; a later change excludes them, and the same filter run as a script on the live model gave 1,470. That last change has built for 2022–2027 but not run as the add-in |
+
+Deleting a level removes its columns but not beams that use it as a reference level; delete the beams yourself.
+
+Not checked: that each call is a single Undo step in Revit's Undo list; Revit 2022–2025 and 2027; floors, roofs and beams on a model with real structure; doors and windows in curved walls.
+
 ## Results by row
 
 | Rows | Result | Notes |

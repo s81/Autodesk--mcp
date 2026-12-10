@@ -143,6 +143,7 @@ internal static class RevitShapes
                 }
                 if (structural) floor.get_Parameter(BuiltInParameter.FLOOR_PARAM_IS_STRUCTURAL)?.Set(1);
                 SetOffset(floor, BuiltInParameter.FLOOR_HEIGHTABOVELEVEL_PARAM, offset, at);
+                doc.Regenerate(); // the area is only computed after a regeneration
                 created.Add(new JsonObject
                 {
                     ["id"] = floor.Id.IdValue(),
@@ -228,7 +229,9 @@ internal static class RevitShapes
             long typeId = specs[i].ReqLong("familyTypeId");
             var symbol = doc.GetElement(RevitCompat.ToElementId(typeId)) as FamilySymbol
                          ?? throw new BridgeException($"{at}: familyTypeId {typeId} is not a family type (see revit_list_families).");
-            if (symbol.Family.FamilyPlacementType != FamilyPlacementType.CurveBased ||
+            // Beams and braces report CurveDrivenStructural; other line-placed families report CurveBased.
+            var placement = symbol.Family.FamilyPlacementType;
+            if ((placement != FamilyPlacementType.CurveDrivenStructural && placement != FamilyPlacementType.CurveBased) ||
                 symbol.Category is null || symbol.Category.Id.IdValue() != new ElementId(BuiltInCategory.OST_StructuralFraming).IdValue())
                 throw new BridgeException($"{at}: '{symbol.Family.Name}' is not a structural framing family placed along a line. " +
                                           "Load one (for example a beam family) with revit_load_families.");

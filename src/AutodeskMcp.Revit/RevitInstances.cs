@@ -59,9 +59,11 @@ internal static class RevitInstances
 
             var placement = symbol.Family.FamilyPlacementType;
             bool hosted = placement == FamilyPlacementType.OneLevelBasedHosted;
-            if (placement != FamilyPlacementType.OneLevelBased && !hosted)
+            // Structural columns report TwoLevelsBased (base and top level) but are placed by a point and a base level.
+            bool column = IsStructuralColumn(symbol);
+            if (placement != FamilyPlacementType.OneLevelBased && !hosted && !(column && placement == FamilyPlacementType.TwoLevelsBased))
                 throw new BridgeException($"{at}: '{symbol.Family.Name}' is placed as {placement}, which this tool does not cover. " +
-                                          "It places point-based families on a level (furniture, columns, equipment) and doors or windows in walls. " +
+                                          "It places point-based families on a level (furniture, structural columns, equipment) and doors or windows in walls. " +
                                           "Use revit_execute_csharp for the rest.");
 
             var point = Params.Point(spec["point"], $"{at}.point");
@@ -109,8 +111,7 @@ internal static class RevitInstances
                 else
                 {
                     var location = new XYZ(plan.Point[0], plan.Point[1], level.Elevation + plan.Point[2]);
-                    var structural = symbol.Category is { } c && c.Id.IdValue() == new ElementId(BuiltInCategory.OST_StructuralColumns).IdValue()
-                        ? StructuralType.Column : StructuralType.NonStructural;
+                    var structural = IsStructuralColumn(symbol) ? StructuralType.Column : StructuralType.NonStructural;
                     instance = doc.Create.NewFamilyInstance(location, symbol, level, structural);
 
                     if (Math.Abs(plan.RotationDegrees) > 1e-9)
@@ -138,6 +139,9 @@ internal static class RevitInstances
             };
         });
     }
+
+    private static bool IsStructuralColumn(FamilySymbol symbol) =>
+        symbol.Category is { } c && c.Id.IdValue() == new ElementId(BuiltInCategory.OST_StructuralColumns).IdValue();
 
     private static (Wall Wall, XYZ Location) FindHost(Document doc, Plan plan, List<(Wall Wall, Curve Curve)> walls, double maxHost, string at)
     {
