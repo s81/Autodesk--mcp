@@ -144,22 +144,24 @@ Lists levels with id, name and elevation (feet and project display units).
 
 Sets parameter values on elements in one undoable transaction. All updates succeed or none are applied.
 
-**Access:** Changes the model or drawing. Refused by `allowModifications: false`. One Ctrl+Z step.
+**Access:** Changes the model or drawing. Refused by `allowModifications: false`. One Ctrl+Z step. `dryRun: true` previews it and undoes it.
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
 | `updates` | list of object | yes | Updates to apply. |
+| `dryRun` | boolean |  | Preview only: run the whole edit, report what it would do (and any Revit refusal), then undo it. Nothing is changed or added to the Undo list. Default false. |
 | `instanceId` | string |  | Optional Revit instanceId from list_autodesk_instances; needed only when several Revit sessions are running. |
 
 ### revit_delete_elements
 
 Deletes elements in one undoable transaction. Revit also deletes dependents (e.g. hosted doors); all deleted ids are returned.
 
-**Access:** Changes the model or drawing. Refused by `allowModifications: false`. One Ctrl+Z step.
+**Access:** Changes the model or drawing. Refused by `allowModifications: false`. One Ctrl+Z step. `dryRun: true` previews it and undoes it.
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
 | `elementIds` | list of integer | yes | Element ids to delete. |
+| `dryRun` | boolean |  | Preview only: run the whole edit, report what it would do (and any Revit refusal), then undo it. Nothing is changed or added to the Undo list. Default false. |
 | `instanceId` | string |  | Optional Revit instanceId from list_autodesk_instances; needed only when several Revit sessions are running. |
 
 ### revit_list_warnings
@@ -227,7 +229,7 @@ A quick health check of the active model: warnings, rooms not placed or not encl
 
 Creates straight walls on a level in one undoable transaction. Returns the new element ids.
 
-**Access:** Changes the model or drawing. Refused by `allowModifications: false`. One Ctrl+Z step.
+**Access:** Changes the model or drawing. Refused by `allowModifications: false`. One Ctrl+Z step. `dryRun: true` previews it and undoes it.
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
@@ -237,6 +239,7 @@ Creates straight walls on a level in one undoable transaction. Returns the new e
 | `height` | number | yes | Unconnected wall height in 'units'. |
 | `wallTypeId` | integer |  | Wall type id (see revit_list_elements category 'OST_Walls' typesOnly=true). Defaults to the document's default wall type. |
 | `structural` | boolean |  | Create as structural walls (default false). |
+| `dryRun` | boolean |  | Preview only: run the whole edit, report what it would do (and any Revit refusal), then undo it. Nothing is changed or added to the Undo list. Default false. |
 | `instanceId` | string |  | Optional Revit instanceId from list_autodesk_instances; needed only when several Revit sessions are running. |
 
 ### revit_create_levels
@@ -245,13 +248,14 @@ Creates straight walls on a level in one undoable transaction. Returns the new e
 
 Creates levels at given elevations in one undoable transaction; all are created or none. Optionally creates a floor plan view for each. Rename or move levels later with revit_set_parameters.
 
-**Access:** Changes the model or drawing. Refused by `allowModifications: false`. One Ctrl+Z step.
+**Access:** Changes the model or drawing. Refused by `allowModifications: false`. One Ctrl+Z step. `dryRun: true` previews it and undoes it.
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
 | `levels` | list of object | yes | Levels to create. |
 | `units` | string | yes | Length unit of the elevations: 'mm', 'cm', 'm', 'ft' or 'in'. |
 | `createFloorPlans` | boolean |  | Also create a floor plan view for each new level (default false). |
+| `dryRun` | boolean |  | Preview only: run the whole edit, report what it would do (and any Revit refusal), then undo it. Nothing is changed or added to the Undo list. Default false. |
 | `instanceId` | string |  | Optional Revit instanceId from list_autodesk_instances; needed only when several Revit sessions are running. |
 
 ### revit_create_grids
@@ -260,12 +264,13 @@ Creates levels at given elevations in one undoable transaction; all are created 
 
 Creates straight grid lines in one undoable transaction; all are created or none. Arcs and multi-segment grids are not covered (use revit_execute_csharp).
 
-**Access:** Changes the model or drawing. Refused by `allowModifications: false`. One Ctrl+Z step.
+**Access:** Changes the model or drawing. Refused by `allowModifications: false`. One Ctrl+Z step. `dryRun: true` previews it and undoes it.
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
 | `grids` | list of object | yes | Grids to create. |
 | `units` | string | yes | Length unit of all coordinates: 'mm', 'cm', 'm', 'ft' or 'in'. |
+| `dryRun` | boolean |  | Preview only: run the whole edit, report what it would do (and any Revit refusal), then undo it. Nothing is changed or added to the Undo list. Default false. |
 | `instanceId` | string |  | Optional Revit instanceId from list_autodesk_instances; needed only when several Revit sessions are running. |
 
 ### revit_create_rooms
@@ -274,7 +279,7 @@ Creates straight grid lines in one undoable transaction; all are created or none
 
 Creates rooms on a level in one undoable transaction; all are created or none. Give points inside closed boundaries (walls, room-separation lines), and/or fillLevel to place a room in every closed boundary on the level that has none. A point that is not enclosed makes the whole call fail with its index. Rooms use the active view's phase.
 
-**Access:** Changes the model or drawing. Refused by `allowModifications: false`. One Ctrl+Z step.
+**Access:** Changes the model or drawing. Refused by `allowModifications: false`. One Ctrl+Z step. `dryRun: true` previews it and undoes it.
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
@@ -282,6 +287,7 @@ Creates rooms on a level in one undoable transaction; all are created or none. G
 | `rooms` | list of object |  | Rooms to create at points. Needs 'units'. |
 | `units` | string |  | Length unit of the points: 'mm', 'cm', 'm', 'ft' or 'in'. Required with 'rooms'. |
 | `fillLevel` | boolean |  | Also create a room in every enclosed region on the level that has none (default false). Regions that already have a room are skipped and counted. |
+| `dryRun` | boolean |  | Preview only: run the whole edit, report what it would do (and any Revit refusal), then undo it. Nothing is changed or added to the Undo list. Default false. |
 | `instanceId` | string |  | Optional Revit instanceId from list_autodesk_instances; needed only when several Revit sessions are running. |
 
 ### revit_create_family_instances
@@ -290,7 +296,7 @@ Creates rooms on a level in one undoable transaction; all are created or none. G
 
 Places loaded family types on a level in one undoable transaction; all are placed or none. Covers furniture, columns, equipment and other families placed by a point, and doors and windows, which go into a wall. Families placed on faces, work planes, along curves (beams) or between levels are refused (use revit_execute_csharp). Load missing families first with revit_load_families.
 
-**Access:** Changes the model or drawing. Refused by `allowModifications: false`. One Ctrl+Z step.
+**Access:** Changes the model or drawing. Refused by `allowModifications: false`. One Ctrl+Z step. `dryRun: true` previews it and undoes it.
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
@@ -298,6 +304,7 @@ Places loaded family types on a level in one undoable transaction; all are place
 | `units` | string | yes | Length unit of all coordinates: 'mm', 'cm', 'm', 'ft' or 'in'. |
 | `instances` | list of object | yes | Instances to place. |
 | `maxHostDistance` | number |  | How far a door or window point may be from its wall, in 'units' (default 0.5 m). |
+| `dryRun` | boolean |  | Preview only: run the whole edit, report what it would do (and any Revit refusal), then undo it. Nothing is changed or added to the Undo list. Default false. |
 | `instanceId` | string |  | Optional Revit instanceId from list_autodesk_instances; needed only when several Revit sessions are running. |
 
 ### revit_create_floors
@@ -306,7 +313,7 @@ Places loaded family types on a level in one undoable transaction; all are place
 
 Creates flat floors from closed outlines on a level in one undoable transaction; all are created or none. Straight edges only; sloped floors, openings and curved edges are not covered (use revit_execute_csharp).
 
-**Access:** Changes the model or drawing. Refused by `allowModifications: false`. One Ctrl+Z step.
+**Access:** Changes the model or drawing. Refused by `allowModifications: false`. One Ctrl+Z step. `dryRun: true` previews it and undoes it.
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
@@ -315,6 +322,7 @@ Creates flat floors from closed outlines on a level in one undoable transaction;
 | `floors` | list of object | yes | Floors to create. |
 | `heightOffset` | number |  | Height of the floor above the level, in 'units' (default 0). |
 | `structural` | boolean |  | Create as structural floors (default false). |
+| `dryRun` | boolean |  | Preview only: run the whole edit, report what it would do (and any Revit refusal), then undo it. Nothing is changed or added to the Undo list. Default false. |
 | `instanceId` | string |  | Optional Revit instanceId from list_autodesk_instances; needed only when several Revit sessions are running. |
 
 ### revit_create_roofs
@@ -323,7 +331,7 @@ Creates flat floors from closed outlines on a level in one undoable transaction;
 
 Creates roofs by footprint from closed outlines on a level in one undoable transaction; all are created or none. Every edge slopes by the same angle (0 gives a flat roof). Mixed slopes, gables, extrusion roofs and openings are not covered (use revit_execute_csharp).
 
-**Access:** Changes the model or drawing. Refused by `allowModifications: false`. One Ctrl+Z step.
+**Access:** Changes the model or drawing. Refused by `allowModifications: false`. One Ctrl+Z step. `dryRun: true` previews it and undoes it.
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
@@ -332,6 +340,7 @@ Creates roofs by footprint from closed outlines on a level in one undoable trans
 | `roofs` | list of object | yes | Roofs to create. |
 | `slope` | number |  | Slope of every edge in degrees (default 0, flat), 0 up to 90 (not including 90). |
 | `heightOffset` | number |  | Height of the roof base above the level, in 'units' (default 0). |
+| `dryRun` | boolean |  | Preview only: run the whole edit, report what it would do (and any Revit refusal), then undo it. Nothing is changed or added to the Undo list. Default false. |
 | `instanceId` | string |  | Optional Revit instanceId from list_autodesk_instances; needed only when several Revit sessions are running. |
 
 ### revit_create_beams
@@ -340,13 +349,14 @@ Creates roofs by footprint from closed outlines on a level in one undoable trans
 
 Places straight structural framing (beams) between two points in one undoable transaction; all are placed or none. The family must be loaded (revit_load_families, revit_list_families).
 
-**Access:** Changes the model or drawing. Refused by `allowModifications: false`. One Ctrl+Z step.
+**Access:** Changes the model or drawing. Refused by `allowModifications: false`. One Ctrl+Z step. `dryRun: true` previews it and undoes it.
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
 | `levelId` | integer | yes | Level id the beams belong to (see revit_list_levels). |
 | `units` | string | yes | Length unit of all coordinates: 'mm', 'cm', 'm', 'ft' or 'in'. |
 | `beams` | list of object | yes | Beams to place. |
+| `dryRun` | boolean |  | Preview only: run the whole edit, report what it would do (and any Revit refusal), then undo it. Nothing is changed or added to the Undo list. Default false. |
 | `instanceId` | string |  | Optional Revit instanceId from list_autodesk_instances; needed only when several Revit sessions are running. |
 
 ### revit_quantity_takeoff
@@ -374,7 +384,7 @@ Counts and sums length, area and volume for categories, grouped by type, level a
 
 Creates a schedule or a material take-off schedule for a category, in one undoable transaction. Field names are the ones Revit shows (in Revit's language); an unknown or empty field list is refused with the available names. Read the result with revit_get_schedule_data, export it with revit_export_schedule, and place it with revit_place_views.
 
-**Access:** Changes the model or drawing. Refused by `allowModifications: false`. One Ctrl+Z step.
+**Access:** Changes the model or drawing. Refused by `allowModifications: false`. One Ctrl+Z step. `dryRun: true` previews it and undoes it.
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
@@ -386,6 +396,7 @@ Creates a schedule or a material take-off schedule for a category, in one undoab
 | `totals` | list of string |  | Fields (also in 'fields') to total. |
 | `itemize` | boolean |  | One row per element (default true). False collapses rows that sort together. |
 | `grandTotal` | boolean |  | Show a grand total row. |
+| `dryRun` | boolean |  | Preview only: run the whole edit, report what it would do (and any Revit refusal), then undo it. Nothing is changed or added to the Undo list. Default false. |
 | `instanceId` | string |  | Optional Revit instanceId from list_autodesk_instances; needed only when several Revit sessions are running. |
 
 ### revit_get_schedule_data
@@ -437,11 +448,12 @@ Switches the Revit window to a view or sheet (does not change the model).
 
 Creates floor, ceiling and structural plans, isometric 3D and drafting views, or duplicates views, in one undoable transaction. Sections, elevations and area plans are not covered (use revit_execute_csharp). Rename or change views later with revit_set_parameters; remove them with revit_delete_elements. A scale that a view template controls is refused.
 
-**Access:** Changes the model or drawing. Refused by `allowModifications: false`. One Ctrl+Z step.
+**Access:** Changes the model or drawing. Refused by `allowModifications: false`. One Ctrl+Z step. `dryRun: true` previews it and undoes it.
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
 | `views` | list of object | yes | Views to create. |
+| `dryRun` | boolean |  | Preview only: run the whole edit, report what it would do (and any Revit refusal), then undo it. Nothing is changed or added to the Undo list. Default false. |
 | `instanceId` | string |  | Optional Revit instanceId from list_autodesk_instances; needed only when several Revit sessions are running. |
 
 ### revit_create_sheets
@@ -450,11 +462,12 @@ Creates floor, ceiling and structural plans, isometric 3D and drafting views, or
 
 Creates sheets with number, name and title block in one undoable transaction; all are created or none. Renumber or rename later with revit_set_parameters.
 
-**Access:** Changes the model or drawing. Refused by `allowModifications: false`. One Ctrl+Z step.
+**Access:** Changes the model or drawing. Refused by `allowModifications: false`. One Ctrl+Z step. `dryRun: true` previews it and undoes it.
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
 | `sheets` | list of object | yes | Sheets to create. |
+| `dryRun` | boolean |  | Preview only: run the whole edit, report what it would do (and any Revit refusal), then undo it. Nothing is changed or added to the Undo list. Default false. |
 | `instanceId` | string |  | Optional Revit instanceId from list_autodesk_instances; needed only when several Revit sessions are running. |
 
 ### revit_place_views
@@ -463,13 +476,14 @@ Creates sheets with number, name and title block in one undoable transaction; al
 
 Places views, legends and schedules on a sheet in one undoable transaction and returns the new viewports with their outlines. A view (other than a legend or schedule) can be on only one sheet. Deleting a viewport with revit_delete_elements takes the view off the sheet; deleting the view also removes its viewport.
 
-**Access:** Changes the model or drawing. Refused by `allowModifications: false`. One Ctrl+Z step.
+**Access:** Changes the model or drawing. Refused by `allowModifications: false`. One Ctrl+Z step. `dryRun: true` previews it and undoes it.
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
 | `sheetId` | integer | yes | Sheet id. |
 | `units` | string | yes | Length unit of positions on the paper: 'mm', 'cm', 'm', 'ft' or 'in'. |
 | `placements` | list of object | yes | What to place and where. Without a center, items land on top of each other in the middle. |
+| `dryRun` | boolean |  | Preview only: run the whole edit, report what it would do (and any Revit refusal), then undo it. Nothing is changed or added to the Undo list. Default false. |
 | `instanceId` | string |  | Optional Revit instanceId from list_autodesk_instances; needed only when several Revit sessions are running. |
 
 ### revit_move_viewports
@@ -478,12 +492,13 @@ Places views, legends and schedules on a sheet in one undoable transaction and r
 
 Moves viewports on their sheets in one undoable transaction. Returns the new outlines.
 
-**Access:** Changes the model or drawing. Refused by `allowModifications: false`. One Ctrl+Z step.
+**Access:** Changes the model or drawing. Refused by `allowModifications: false`. One Ctrl+Z step. `dryRun: true` previews it and undoes it.
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
 | `units` | string | yes | Length unit of the centers: 'mm', 'cm', 'm', 'ft' or 'in'. |
 | `moves` | list of object | yes | Viewports to move. |
+| `dryRun` | boolean |  | Preview only: run the whole edit, report what it would do (and any Revit refusal), then undo it. Nothing is changed or added to the Undo list. Default false. |
 | `instanceId` | string |  | Optional Revit instanceId from list_autodesk_instances; needed only when several Revit sessions are running. |
 
 ### revit_tag_elements
@@ -492,7 +507,7 @@ Moves viewports on their sheets in one undoable transaction. Returns the new out
 
 Tags elements, rooms, spaces or areas in a view, in one undoable transaction. Pass elementIds, or a category to tag everything of it visible in the view. Rooms, spaces and areas are tagged in plan views only. Elements already tagged there, not visible or not placed are skipped and listed with the reason; any other failure changes nothing. The tag family must be loaded.
 
-**Access:** Changes the model or drawing. Refused by `allowModifications: false`. One Ctrl+Z step.
+**Access:** Changes the model or drawing. Refused by `allowModifications: false`. One Ctrl+Z step. `dryRun: true` previews it and undoes it.
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
@@ -504,6 +519,7 @@ Tags elements, rooms, spaces or areas in a view, in one undoable transaction. Pa
 | `orientation` | string |  | 'horizontal' (default) or 'vertical'. Ignored for room, space and area tags. |
 | `offset` | list of number |  | Shift [x, y] of each tag from the element, in model distances given in 'units'. With a leader it positions the tag head. |
 | `units` | string |  | Unit of offset: 'mm', 'cm', 'm', 'ft' or 'in'. |
+| `dryRun` | boolean |  | Preview only: run the whole edit, report what it would do (and any Revit refusal), then undo it. Nothing is changed or added to the Undo list. Default false. |
 | `instanceId` | string |  | Optional Revit instanceId from list_autodesk_instances; needed only when several Revit sessions are running. |
 
 ### revit_create_dimensions
@@ -512,7 +528,7 @@ Tags elements, rooms, spaces or areas in a view, in one undoable transaction. Pa
 
 Creates linear dimensions in a plan view in one undoable transaction; all are created or none. Each dimension measures between grids, wall faces and family instances (column, door and window centres or edges) along a line you give, which must run square to them (references that are not are refused). Returns the measured values in 'units'. Section, elevation and 3D views, and other element kinds, are not covered (use revit_execute_csharp).
 
-**Access:** Changes the model or drawing. Refused by `allowModifications: false`. One Ctrl+Z step.
+**Access:** Changes the model or drawing. Refused by `allowModifications: false`. One Ctrl+Z step. `dryRun: true` previews it and undoes it.
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
@@ -520,6 +536,7 @@ Creates linear dimensions in a plan view in one undoable transaction; all are cr
 | `units` | string | yes | Length unit of the line points and returned values: 'mm', 'cm', 'm', 'ft' or 'in'. |
 | `dimensions` | list of object | yes | Dimensions to create. |
 | `dimensionTypeId` | integer |  | Dimension type id. Defaults to the project's default linear dimension type. |
+| `dryRun` | boolean |  | Preview only: run the whole edit, report what it would do (and any Revit refusal), then undo it. Nothing is changed or added to the Undo list. Default false. |
 | `instanceId` | string |  | Optional Revit instanceId from list_autodesk_instances; needed only when several Revit sessions are running. |
 
 ## revit-families
@@ -575,13 +592,14 @@ The folders families may be loaded from and the .rfa files in them.
 
 Loads families from the allowed family folders in one undoable transaction. A family already in the project is kept unless overwrite is true. Any file that cannot be loaded cancels the whole call.
 
-**Access:** Changes the model or drawing. Refused by `allowModifications: false`. One Ctrl+Z step.
+**Access:** Changes the model or drawing. Refused by `allowModifications: false`. One Ctrl+Z step. `dryRun: true` previews it and undoes it.
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
 | `families` | list of object | yes | Families to load. |
 | `overwrite` | boolean |  | Replace families that are already loaded with the file's version (default false). |
 | `overwriteParameterValues` | boolean |  | With overwrite: also replace parameter values of existing types (default false). |
+| `dryRun` | boolean |  | Preview only: run the whole edit, report what it would do (and any Revit refusal), then undo it. Nothing is changed or added to the Undo list. Default false. |
 | `instanceId` | string |  | Optional Revit instanceId from list_autodesk_instances; needed only when several Revit sessions are running. |
 
 ### revit_list_links

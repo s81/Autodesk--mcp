@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Added
+- **Dry run for Revit edits.** The 18 Revit tools that change the model in one transaction take `dryRun: true`: `revit_create_views`, `_sheets`, `_levels`, `_grids`, `_rooms`, `_walls`, `_floors`, `_roofs`, `_beams`, `_dimensions`, `_family_instances`, `_schedule`, `revit_place_views`, `revit_move_viewports`, `revit_tag_elements`, `revit_load_families`, `revit_set_parameters` and `revit_delete_elements`. The edit runs for real inside a transaction group, so Revit applies its own checks and refusals, and the reply says what it would do and carries the same warnings. The group is then rolled back, so nothing stays in the model or the Undo list. Ids of elements the edit would have created do not exist afterwards. `revit_reload_links` and `revit_execute_csharp` do not offer it.
+
 ## 0.7.1 (2026-12-11)
 
 Fixes to the new Revit tools, found when they were first run in Revit 2026 ([results](docs/TEST-results-live-0.5.0.md#new-tools-on-070-2026-12-11)). No new tools.

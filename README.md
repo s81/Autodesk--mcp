@@ -105,7 +105,7 @@ Every tool with its parameters and access level: [tool catalog](docs/tools.md). 
 | `autocad_send_command` | Queue a command-line string (runs asynchronously) |
 | `autocad_execute_csharp` | Run a C# method body with `doc`, `db`, `ed`, `tr`, `output`; commit or abort |
 
-Each dedicated editing tool is a single Undo step. This is not guaranteed for `autocad_send_command` or
+Each dedicated editing tool is a single Undo step. Most Revit editing tools also take `dryRun: true`, which runs the edit, reports what it would do, and undoes it (not `revit_reload_links` or `revit_execute_csharp`). This is not guaranteed for `autocad_send_command` or
 C# scripts: they may take several Undo steps, and some effects, such as writing a file, can't be undone
 that way. Revit warnings are collected and returned instead of opening dialogs that would block Revit.
 Revit errors roll the transaction back with a readable message. AutoCAD writes are refused while a user
@@ -171,11 +171,11 @@ the README did not mention it, not that it is missing.
 | Read and audit | elements, schedules, families (with audit), links, quantity take-off, warnings, model statistics, model health, empty-parameter check | views, selection, quantities, model statistics | model health, warnings, family and model audit, parameter-fill check, ISO 19650 issue register |
 | Exports | PDF, DWG, IFC, CSV/XLSX (own folder, never overwrites) | room data | PDF/image, Navisworks (NWC) |
 | Run your own code | `*_execute_csharp`, compiled in the server | `send_code_to_revit` (transaction mode) | saved tool packs of reviewed C# |
-| Edit safety | one Undo step per tool, all-or-none batches, read-only switch, code-off switch | per-command enable list in Revit | one named Undo per edit, read-only lock, dry run, confirmation for save/sync |
+| Edit safety | one Undo step per tool, all-or-none batches, dry run for Revit edits (live-tested on Revit 2026 only), read-only switch, code-off switch | per-command enable list in Revit | one named Undo per edit, read-only lock, dry run, confirmation for save/sync |
 | Guided skills | 12 Claude skills | none found | skills (for example ISO 19650) |
 | Live-tested | Revit 2024 and AutoCAD 2024 (tools up to 0.6); Revit 2026 only for the 12 Revit tools added in 0.7 (see [status](#status-what-has-and-hasnt-been-verified)) | integration tests against live Revit 2025/2026 | not found |
 
-**What the others have that this project does not:** a dry-run preview of an edit (revit-model-mcp), confirmation
+**What the others have that this project does not:** confirmation
 prompts for save and sync (revit-model-mcp), Navisworks (NWC) export, saved and shareable tool packs, an MSI installer
 with Intune and SCCM guides (revit-model-mcp), a ribbon tab inside Revit, and pipe, room-data and structural
 framing-system creation (mcp-servers-for-revit). **What this project has that they do not mention:** AutoCAD support
