@@ -21,6 +21,7 @@ Checked 2026-12-03 against version 0.5.0, by reading the source. No network capt
 | --- | --- |
 | `enabled: false` | The add-in accepts no connections |
 | `allowModifications: false` | Tools that change a model or drawing are refused. Exports still write files into the export folder |
+| `confirmSaveAndSync: false` | Turns off the Yes/No dialog that Revit shows before `revit_save_document` and `revit_sync_with_central`. On by default; only a person at the computer can answer the dialog, so the AI cannot approve itself |
 | `allowCodeExecution: false` | C# scripts and `autocad_send_command` (which can run AutoLISP) are refused. **v0.4.0 and earlier do not block `autocad_send_command`** |
 
 - **These are not locked by policy.** The file and the extension settings belong to the user, who can change them. There is no machine-wide or Group Policy setting.

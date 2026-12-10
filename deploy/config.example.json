@@ -3,5 +3,6 @@
   "allowModifications": true,
   "allowCodeExecution": true,
   "mainThreadTimeoutSeconds": 120,
-  "exportFolder": ""
+  "exportFolder": "",
+  "confirmSaveAndSync": true
 }

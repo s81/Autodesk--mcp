@@ -37,6 +37,7 @@ public sealed class ToolsetManager
             "revit_list_families", "revit_audit_families", "revit_list_family_files", "revit_load_families",
             "revit_list_links", "revit_list_linked_elements", "revit_reload_links",
         },
+        ["revit-save"] = new[] { "revit_save_document", "revit_sync_with_central" },
         ["revit-export"] = new[] { "revit_export_pdf", "revit_export_dwg", "revit_export_ifc", "revit_export_schedule" },
         ["revit-script"] = new[] { "revit_execute_csharp" },
         ["autocad-core"] = new[]

@@ -462,6 +462,28 @@ public sealed class RevitTools(HostGateway gateway, ScriptCompiler compiler)
         CancellationToken ct = default)
         => Batch(instanceId, "reload_links", new { linkTypeIds }, ct);
 
+    [McpServerTool(Name = "revit_save_document", ReadOnly = false, Destructive = true, Idempotent = true, OpenWorld = false)]
+    [Description("Saves the active Revit document in place (it never saves under another name). Revit first shows a Yes/No dialog " +
+                 "that only the person at the computer can answer; if they decline, nothing happens. This overwrites the file on disk " +
+                 "and CANNOT be undone. For a workshared model it saves the local file only; use revit_sync_with_central to send " +
+                 "changes to the central model. Wait for the person to answer before asking again.")]
+    public Task<string> SaveDocument(
+        [Description(InstanceDesc)] string? instanceId = null,
+        CancellationToken ct = default)
+        => Batch(instanceId, "save_document", new { }, ct);
+
+    [McpServerTool(Name = "revit_sync_with_central", ReadOnly = false, Destructive = true, Idempotent = false, OpenWorld = false)]
+    [Description("Synchronises the active workshared Revit document with its central model (it then saves the local file). Revit " +
+                 "first shows a Yes/No dialog that only the person at the computer can answer; if they decline, nothing happens. " +
+                 "Other users see the changes and this CANNOT be undone. Wait for the person to answer before asking again.")]
+    public Task<string> SyncWithCentral(
+        [Description("Comment stored with the synchronisation (shown in the central model's history).")] string? comment = null,
+        [Description("Relinquish everything you borrowed or own after the sync (default false).")] bool relinquishAll = false,
+        [Description("Compact the central file, which is slower (default false).")] bool compact = false,
+        [Description(InstanceDesc)] string? instanceId = null,
+        CancellationToken ct = default)
+        => Batch(instanceId, "sync_with_central", new { comment, relinquishAll, compact }, ct);
+
     [McpServerTool(Name = "revit_list_warnings", ReadOnly = true, Idempotent = true, OpenWorld = false)]
     [Description("Lists the model's Revit warnings (the ones in Manage > Inspect > Review Warnings) with the elements involved, plus the " +
                  "most common descriptions with counts. Changes nothing. Paged.")]

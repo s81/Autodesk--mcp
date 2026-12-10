@@ -188,6 +188,18 @@ Revit 2026 (build 26.5.10.38, .NET 10), the released 0.7.0 add-in and server, ru
 | `revit_create_dimensions` | Bug | Grid to grid 6.000 m; chain grid, door centre, grid gave 3 and 3 m; wall faces 4.61 m (0.61 m wall, faces Revit calls interior). Roof reference and a sheet were refused. A grid and a wall face that are not square to each other were accepted and gave a meaningless −0.3048 m |
 | `revit_delete_elements` | P | Deleting a level removed 68 dependents (walls, floor, roofs, doors, rooms, dimensions, the plan view) and listed them |
 
+### Save and synchronise on Revit 2026 (2026-12-11)
+
+Run on a copy of the Snowdon Towers Structural sample (not the original in Program Files), with the person at the computer answering the Revit dialog.
+
+| Case | Result | Notes |
+| --- | --- | --- |
+| `revit_sync_with_central` on a model that is not workshared | P | Refused with "The document is not workshared..."; no dialog |
+| `revit_save_document`, person clicks No | P | "You declined in Revit, so nothing was done."; the file's date and size did not change |
+| `revit_save_document`, person clicks Yes | P | Reply `saved: true` with title, path and size; the file was rewritten at the time of the click |
+
+Not checked: `revit_sync_with_central` against a real central model (none available), `confirmSaveAndSync: false`, other Revit years, and whether the dialog is hidden when Revit is not the foreground window (the first request waited about 10 minutes for an answer before the person saw it).
+
 ### Dry run on Revit 2026 (2026-12-11)
 
 Each Revit editing tool was run with `dryRun: true` on the Snowdon Towers Structural sample, and the model was fingerprinted before and after (all elements, types, levels, grids, highest element id, warnings). Every dry run left the fingerprint identical: walls, floors, roofs, rooms, structural columns, beams, grids, views, sheets, dimensions, a schedule, a family load, set parameters (a grid's name stayed `MCPT1`) and deleting a real element (the grid stayed). Revit's own checks apply: a duplicate level name and a placement the tool refuses were refused in a dry run, and the beam dry run returned Revit's warning "One element is completely inside another." A real edit followed the dry runs normally. Not checked: that Revit's Undo list shows no entry (the Undo list cannot be read through the tools), other Revit years, and levels created with a dry run in a workshared model.

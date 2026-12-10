@@ -75,6 +75,7 @@ Every tool with its parameters and access level: [tool catalog](docs/tools.md). 
 | `revit_list_family_files` / `revit_load_families` | Browse and load `.rfa` files from the allowed family folders; loaded families are kept unless `overwrite` |
 | `revit_list_links` / `revit_list_linked_elements` | Linked Revit models with status, path and placement; their elements in host coordinates |
 | `revit_reload_links` | Reload linked models (**cannot be undone**) |
+| `revit_save_document` / `revit_sync_with_central` | Save the open document in place, or synchronise a workshared model with its central model. Revit asks you first with a Yes/No dialog that the model cannot answer; both **cannot be undone** |
 | `revit_quantity_takeoff` | Count, length, area and volume by type, level and/or material, in the units you ask for |
 | `revit_create_schedule` | Schedules and material take-off schedules, with sorting and totals |
 | `revit_get_schedule_data` | Schedule header and body cells, as displayed |
@@ -142,7 +143,7 @@ Every tool description Claude is offered uses context. Set `AUTODESK_MCP_TOOLSET
 | `revit-model` | Levels, grids, rooms, family instances, floors, roofs, beams, walls, quantity take-off, schedules |
 | `revit-docs` | Sheets, views, viewports, tags, dimensions |
 | `revit-families` | Families and linked models |
-| `revit-export` / `revit-script` | Exports / `revit_execute_csharp` |
+| `revit-save` / `revit-export` / `revit-script` | Save and synchronise (with a confirmation in Revit) / Exports / `revit_execute_csharp` |
 | `autocad-core` | Session info, layers, entities, blocks |
 | `autocad-annotation` | Dimensions, multileaders, tables, attributes, explode |
 | `autocad-export` / `autocad-script` | Exports / `autocad_execute_csharp` and `autocad_send_command` |
@@ -338,10 +339,11 @@ Where files go:
 * Policy lives in `%LOCALAPPDATA%\AutodeskMcp\config.json` (see `deploy/config.example.json`). The add-in
   enforces it, so an MCP client can't bypass it:
   ```json
-  { "enabled": true, "allowModifications": true, "allowCodeExecution": true, "mainThreadTimeoutSeconds": 120, "exportFolder": "" }
+  { "enabled": true, "allowModifications": true, "allowCodeExecution": true, "mainThreadTimeoutSeconds": 120, "exportFolder": "", "confirmSaveAndSync": true }
   ```
   Set `allowCodeExecution: false` to turn off the `*_execute_csharp` tools and `autocad_send_command` (which can run AutoLISP; v0.4.0 and earlier do not block it), and `allowModifications: false`
-  for read-only use (exports still write files into `exportFolder`). Restart the host app after changing the
+  for read-only use (exports still write files into `exportFolder`). `revit_save_document` and `revit_sync_with_central` ask
+  you in Revit first; `confirmSaveAndSync: false` turns that dialog off. Restart the host app after changing the
   file. If the file exists but cannot be read (a typing mistake, for example), changes and scripts are off.
 * **`*_execute_csharp` runs arbitrary code with your user rights inside Revit/AutoCAD.** Only connect
   MCP clients you trust, and review the code your client asks to run. Most clients show tool arguments
