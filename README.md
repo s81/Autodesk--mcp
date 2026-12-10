@@ -85,6 +85,8 @@ Every tool with its parameters and access level: [tool catalog](docs/tools.md). 
 | `revit_create_levels` / `revit_create_grids` | Levels at given elevations (optionally with floor plans); straight grid lines. Unique names checked first; all or none |
 | `revit_create_rooms` | Rooms at points inside closed boundaries, or one in every enclosed region of a level that has none |
 | `revit_create_family_instances` | Place loaded family types on a level: furniture, columns and equipment by point; doors and windows into a wall (nearest wall, or `hostId`). Other placement kinds are refused |
+| `revit_create_floors` / `revit_create_roofs` | Flat floors and footprint roofs from closed outlines of straight edges (roof edges share one slope angle); outlines are checked first; all or none |
+| `revit_create_beams` | Straight structural framing between two points from a loaded framing family |
 | `revit_create_walls` | Straight walls; **explicit `units` required** (mm/cm/m/ft/in) |
 | `revit_delete_elements` | Delete (reports dependents that Revit also deleted) |
 | `revit_execute_csharp` | Run a C# method body with `uiapp`, `app`, `uidoc`, `doc`, `output`; optional auto-transaction |
@@ -136,7 +138,7 @@ Every tool description Claude is offered uses context. Set `AUTODESK_MCP_TOOLSET
 | Toolset | Tools |
 |---|---|
 | `revit-core` | Session info, list/get/select elements, views, levels, set parameters, delete, warnings, statistics, health and parameter-fill checks |
-| `revit-model` | Levels, grids, rooms, family instances, walls, quantity take-off, schedules |
+| `revit-model` | Levels, grids, rooms, family instances, floors, roofs, beams, walls, quantity take-off, schedules |
 | `revit-docs` | Sheets, views, viewports, tags |
 | `revit-families` | Families and linked models |
 | `revit-export` / `revit-script` | Exports / `revit_execute_csharp` |
