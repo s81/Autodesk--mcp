@@ -366,6 +366,7 @@ public sealed class BridgeTests
                          "revit_list_families", "revit_audit_families", "revit_list_family_files", "revit_load_families",
                          "revit_list_links", "revit_list_linked_elements", "revit_reload_links",
                          "revit_quantity_takeoff", "revit_create_schedule",
+                         "revit_list_warnings", "revit_model_statistics", "revit_parameter_fill_check", "revit_model_health",
                          "autocad_create_dimensions", "autocad_create_mleaders", "autocad_create_table",
                          "autocad_set_attributes", "autocad_explode_blocks", "list_toolsets", "enable_toolsets",
                      })
