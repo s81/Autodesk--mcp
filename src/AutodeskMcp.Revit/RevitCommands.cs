@@ -55,6 +55,7 @@ internal static class RevitCommands
         new BridgeCommand("create_levels", p => RevitDatums.CreateLevels(Doc, p)) { Modifies = true },
         new BridgeCommand("create_grids", p => RevitDatums.CreateGrids(Doc, p)) { Modifies = true },
         new BridgeCommand("create_rooms", p => RevitDatums.CreateRooms(Doc, p)) { Modifies = true },
+        new BridgeCommand("create_family_instances", p => RevitInstances.Create(Doc, p)) { Modifies = true },
         new BridgeCommand("set_parameters", SetParameters) { Modifies = true },
         new BridgeCommand("create_walls", CreateWalls) { Modifies = true },
         new BridgeCommand("delete_elements", DeleteElements) { Modifies = true },

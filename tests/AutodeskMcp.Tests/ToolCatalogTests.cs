@@ -34,7 +34,7 @@ public sealed class ToolCatalogTests
     private static readonly HashSet<string> InV070 = new(StringComparer.Ordinal)
     {
         "revit_list_warnings", "revit_model_statistics", "revit_parameter_fill_check", "revit_model_health",
-        "revit_create_levels", "revit_create_grids", "revit_create_rooms",
+        "revit_create_levels", "revit_create_grids", "revit_create_rooms", "revit_create_family_instances",
     };
 
     private sealed record Command(bool Modifies, bool ExecutesCode);
