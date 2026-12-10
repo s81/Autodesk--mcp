@@ -1,8 +1,14 @@
 # Changelog
 
-## Unreleased
+## 0.7.0 (2026-12-11)
 
-Twelve new Revit tools: four read-only checks and eight that create levels, grids, rooms, family instances, floors, roofs, beams and dimensions. Built and covered by automated tests; not yet run in Revit.
+Twelve new Revit tools: four read-only checks and eight that create levels, grids, rooms, family instances, floors, roofs, beams and dimensions. The server now has 65 tools. Built and covered by automated tests; not yet run in Revit, AutoCAD or Claude Desktop.
+
+**Upgrading from 0.6.3:** nothing breaks. The new tools appear in the toolsets `revit-core` (checks), `revit-model` (creation) and `revit-docs` (dimensions); if you set `AUTODESK_MCP_TOOLSETS`, a set you already list includes its new tools. Replace your installed skill folders with the ones from this release; `autodesk-safe-edit` and `revit-model-audit` know the new tools.
+
+### Skills
+- `autodesk-safe-edit` lists the new creation tools, so they follow the same preview-and-confirm steps as the others.
+- `revit-model-audit` starts from `revit_model_health` and `revit_model_statistics`, reads warnings with `revit_list_warnings` and finds empty parameters with `revit_parameter_fill_check`.
 
 ### Tools
 - `revit_create_dimensions`: linear dimensions in a plan view between grids, wall faces (exterior or interior) and family instances (centre, left, right, front or back), along a line you give. More than two references make a chain. Returns the measured values in the units you ask for. Other views and element kinds are refused with a message.
