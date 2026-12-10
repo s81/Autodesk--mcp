@@ -83,6 +83,19 @@ public sealed class ToolCatalogTests
     }
 
     [Fact]
+    public async Task Every_Revit_tool_that_edits_the_model_through_a_transaction_offers_dry_run()
+    {
+        // reload_links is not a transaction and execute_script can do anything, so neither can be undone as a preview.
+        var expected = Revit().Where(c => c.Value.Modifies && !c.Value.ExecutesCode && c.Key != "reload_links")
+            .Select(c => "revit_" + c.Key).ToHashSet();
+        using var server = await ToolsetTests.Server.Start(null);
+        var offered = (await server.ToolList()).Select(t => t!.AsObject())
+            .Where(t => t["inputSchema"]?["properties"]?.AsObject().ContainsKey("dryRun") == true)
+            .Select(t => t["name"]!.GetValue<string>()).ToHashSet();
+        Assert.Equal(expected.OrderBy(n => n), offered.OrderBy(n => n));
+    }
+
+    [Fact]
     public async Task The_server_log_does_not_contain_tool_arguments()
     {
         using var server = await ToolsetTests.Server.Start(null);
@@ -180,7 +193,9 @@ public sealed class ToolCatalogTests
                 ? "**Runs arbitrary code with the user's Windows rights.** Undo is not guaranteed."
                 : name == "revit_reload_links" ? "Cannot be undone and may clear the Undo history."
                 : "One Ctrl+Z step.";
-            return $"Changes the model or drawing. Refused by {refused}. {undo}";
+            bool preview = tool["inputSchema"]?["properties"]?.AsObject().ContainsKey("dryRun") == true;
+            return $"Changes the model or drawing. Refused by {refused}. {undo}" +
+                   (preview ? " `dryRun: true` previews it and undoes it." : "");
         }
         if (ReadOnly(tool)) return "Reads only.";
         Assert.True(name is "revit_open_view" or "revit_set_selection", $"{name}: say what this tool can change");

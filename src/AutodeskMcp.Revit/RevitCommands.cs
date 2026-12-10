@@ -17,7 +17,21 @@ namespace AutodeskMcp.Revit;
 /// <summary>Bridge methods implemented against the Revit API. Every handler runs on Revit's API thread.</summary>
 internal static class RevitCommands
 {
-    public static IEnumerable<BridgeCommand> Create(RevitDispatcher dispatcher, BridgeConfig config) => new[]
+    /// <summary>Tools that accept <c>dryRun</c>: all that change the model through one RevitTransactions.Run.</summary>
+    private static readonly HashSet<string> DryRunCommands = new(StringComparer.Ordinal)
+    {
+        "create_views", "create_sheets", "place_views", "move_viewports", "tag_elements", "load_families", "create_schedule",
+        "create_levels", "create_grids", "create_rooms", "create_family_instances", "create_floors", "create_roofs",
+        "create_beams", "create_dimensions", "set_parameters", "create_walls", "delete_elements",
+    };
+
+    public static IEnumerable<BridgeCommand> Create(RevitDispatcher dispatcher, BridgeConfig config) => CreateAll(dispatcher, config)
+        .Select(c => DryRunCommands.Contains(c.Name)
+            ? new BridgeCommand(c.Name, p => RevitTransactions.WithDryRun(p, c.Handler)) { Modifies = c.Modifies, ExecutesCode = c.ExecutesCode, RequiresMainThread = c.RequiresMainThread }
+            : c)
+        .ToList();
+
+    private static IEnumerable<BridgeCommand> CreateAll(RevitDispatcher dispatcher, BridgeConfig config) => new[]
     {
         new BridgeCommand("session_info", _ => SessionInfo()),
         new BridgeCommand("list_elements", ListElements),

@@ -188,6 +188,10 @@ Revit 2026 (build 26.5.10.38, .NET 10), the released 0.7.0 add-in and server, ru
 | `revit_create_dimensions` | Bug | Grid to grid 6.000 m; chain grid, door centre, grid gave 3 and 3 m; wall faces 4.61 m (0.61 m wall, faces Revit calls interior). Roof reference and a sheet were refused. A grid and a wall face that are not square to each other were accepted and gave a meaningless −0.3048 m |
 | `revit_delete_elements` | P | Deleting a level removed 68 dependents (walls, floor, roofs, doors, rooms, dimensions, the plan view) and listed them |
 
+### Dry run on Revit 2026 (2026-12-11)
+
+Each Revit editing tool was run with `dryRun: true` on the Snowdon Towers Structural sample, and the model was fingerprinted before and after (all elements, types, levels, grids, highest element id, warnings). Every dry run left the fingerprint identical: walls, floors, roofs, rooms, structural columns, beams, grids, views, sheets, dimensions, a schedule, a family load, set parameters (a grid's name stayed `MCPT1`) and deleting a real element (the grid stayed). Revit's own checks apply: a duplicate level name and a placement the tool refuses were refused in a dry run, and the beam dry run returned Revit's warning "One element is completely inside another." A real edit followed the dry runs normally. Not checked: that Revit's Undo list shows no entry (the Undo list cannot be read through the tools), other Revit years, and levels created with a dry run in a workshared model.
+
 ### Re-run on 0.7.1 (2026-12-11)
 
 The fixes were installed over the 0.7.0 add-in and the failed cases re-run on Revit 2026, on the Snowdon Towers Architectural sample (rooms, floors, dimensions) and the Structural sample (beams, columns). Each run used a throwaway level, was deleted afterwards, and the model returned to its starting counts.
