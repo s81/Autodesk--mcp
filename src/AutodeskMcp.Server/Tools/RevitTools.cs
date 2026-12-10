@@ -606,6 +606,20 @@ public sealed class RevitTools(HostGateway gateway, ScriptCompiler compiler)
         CancellationToken ct = default)
         => Export(instanceId, "export_ifc", new { fileName, version, viewId, baseQuantities }, ct);
 
+    [McpServerTool(Name = "revit_export_nwc", ReadOnly = false, Destructive = false, Idempotent = false, OpenWorld = false)]
+    [Description("Exports the active project to a Navisworks cache file (.nwc) in the export folder. The model is left unchanged. " +
+                 "Needs Autodesk's \"Navisworks NWC Export Utility\" for this Revit year installed in Revit (a separate download); " +
+                 "without it the call fails and says so. Large models take several minutes.")]
+    public Task<string> ExportNwc(
+        [Description(FileNameDesc)] string? fileName = null,
+        [Description("Only export what this 3D view shows. Omit for the whole model.")] long? viewId = null,
+        [Description("Include linked Revit models (default false).")] bool exportLinks = false,
+        [Description("'Shared' or 'Internal' coordinates. Omit for Revit's default.")] string? coordinates = null,
+        [Description("Divide the file into one part per level (default false).")] bool divideFileIntoLevels = false,
+        [Description(InstanceDesc)] string? instanceId = null,
+        CancellationToken ct = default)
+        => Export(instanceId, "export_nwc", new { fileName, viewId, exportLinks, coordinates, divideFileIntoLevels }, ct);
+
     [McpServerTool(Name = "revit_export_schedule", ReadOnly = false, Destructive = false, Idempotent = false, OpenWorld = false)]
     [Description("Writes a whole schedule, as displayed in Revit (title, column headings, then every data row; the blank row " +
                  "under the headings is left out), to a CSV or XLSX file in the export folder. Does not change the model.")]

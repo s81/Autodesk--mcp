@@ -20,7 +20,7 @@ Claude works on the file open in Revit or AutoCAD 2022–2027 on the same PC. No
 | --- | --- | --- |
 | Read | Project info, levels, views, elements and their parameters, the current selection, schedule data; since version 0.5.0 also families (with an audit), linked models and quantity take-offs; since version 0.7.0 also the model's warnings, counts and statistics, a health check and a check for empty parameters | Drawing info, layers, entities and their properties, blocks |
 | Change | Set parameters, create walls, delete elements, change the selection; since version 0.5.0 also create views and sheets, place views on sheets, tag elements, load families, reload linked models and create schedules; since version 0.7.0 also create levels, grids, rooms, doors, windows and furniture (from loaded families), floors, roofs, beams and dimensions | Create layers, draw lines, polylines, arcs, circles and text, move or modify entities, insert blocks, run commands; since version 0.5.0 also dimensions, multileaders, tables, attribute editing and block explode |
-| Export (since version 0.5.0) | PDF and DWG from views and sheets, IFC, schedules as CSV or Excel (XLSX) | PDF from layouts, a DWG copy (optionally an older format) |
+| Export (since version 0.5.0) | PDF and DWG from views and sheets, IFC, Navisworks (NWC, since 0.8.0), schedules as CSV or Excel (XLSX) | PDF from layouts, a DWG copy (optionally an older format) |
 | Advanced | Run a short C# script for anything else | Run a short C# script for anything else |
 
 Exported files go to **Documents\AutodeskMcp Exports** (IT can choose another folder). Nothing there is overwritten: a taken name gets " (2)".
@@ -263,7 +263,7 @@ Source code, issues and releases: [github.com/s81/Autodesk--mcp](https://github.
 | --- | --- | --- |
 | القراءة | بيانات المشروع، المستويات (Levels)، المناظر (Views)، العناصر ومعاملاتها (Parameters)، التحديد الحالي، بيانات الجداول (Schedules)؛ ومنذ الإصدار 0.5.0 أيضًا العائلات (Families) مع تدقيقها، والنماذج المرتبطة (Links) وحصر الكميات؛ ومنذ الإصدار 0.7.0 أيضًا تحذيرات النموذج (Warnings) وإحصاءاته، وفحص سلامة النموذج، وفحص المعاملات الفارغة | بيانات الرسم، الطبقات (Layers)، الكائنات وخصائصها، البلوكات (Blocks) |
 | التعديل | تعبئة المعاملات، إنشاء الجدران، حذف العناصر، تغيير التحديد؛ ومنذ الإصدار 0.5.0 أيضًا إنشاء المناظر واللوحات، ووضع المناظر على اللوحات، ووضع الوسوم (Tags) على العناصر، وتحميل العائلات، وإعادة تحميل النماذج المرتبطة، وإنشاء الجداول؛ ومنذ الإصدار 0.7.0 أيضًا إنشاء المستويات والمحاور (Grids) والغرف والأبواب والنوافذ والأثاث (من العائلات المحمّلة) والأرضيات والأسقف والجسور (Beams) والأبعاد (Dimensions) | إنشاء الطبقات، رسم الخطوط والخطوط المتعددة والأقواس والدوائر والنصوص، نقل الكائنات أو تعديلها، إدراج البلوكات، تنفيذ الأوامر؛ ومنذ الإصدار 0.5.0 أيضًا الأبعاد (Dimensions) وأسهم الملاحظات (Multileaders) والجداول وتعديل سمات البلوكات (Attributes) وتفكيك البلوكات (Explode) |
-| التصدير (منذ الإصدار 0.5.0) | PDF وDWG من المناظر واللوحات (Sheets)، وIFC، والجداول بصيغة CSV أو Excel (XLSX) | PDF من الـ Layouts، ونسخة DWG (بصيغة أقدم اختياريًا) |
+| التصدير (منذ الإصدار 0.5.0) | PDF وDWG من المناظر واللوحات (Sheets)، وIFC، وNavisworks (NWC، منذ 0.8.0)، والجداول بصيغة CSV أو Excel (XLSX) | PDF من الـ Layouts، ونسخة DWG (بصيغة أقدم اختياريًا) |
 | متقدم | تشغيل سكربت C# قصير لأي مهمة أخرى | تشغيل سكربت C# قصير لأي مهمة أخرى |
 
 تُحفظ الملفات المصدَّرة في **Documents\AutodeskMcp Exports** (يمكن لفريق تقنية المعلومات اختيار مجلد آخر). لا يُستبدَل أي ملف موجود: الاسم المستخدَم يُضاف إليه " (2)".

@@ -71,6 +71,43 @@ internal static class RevitExports
             }));
     }
 
+    /// <summary>
+    /// Navisworks cache (.nwc). Needs Autodesk's "Navisworks NWC Export Utility" for this Revit year, which is a
+    /// separate download; without it Revit refuses, and the message says so.
+    /// </summary>
+    public static JsonNode Nwc(Document doc, BridgeConfig config, JsonObject p)
+    {
+        if (doc.IsFamilyDocument) throw new BridgeException("NWC export needs a project document.");
+        RequireNoTransaction(doc);
+        string name = ExportFiles.BaseName(p.Str("fileName"), doc.Title, "nwc");
+
+        var options = new NavisworksExportOptions { ExportScope = NavisworksExportScope.Model };
+        if (p.Long("viewId") is long viewId)
+        {
+            var view = FindView(doc, viewId);
+            if (view is not View3D) throw new BridgeException($"'{view.Name}' is not a 3D view; NWC export of a view needs a 3D view.");
+            options.ExportScope = NavisworksExportScope.View;
+            options.ViewId = view.Id;
+        }
+        options.ExportLinks = p.Bool("exportLinks", false);
+        if (p.Str("coordinates") is { Length: > 0 } c)
+            options.Coordinates = ParseEnum<NavisworksCoordinates>(c, "coordinates (Shared or Internal)");
+        if (p.Bool("divideFileIntoLevels", false)) options.DivideFileIntoLevels = true;
+
+        return ExportFiles.Write(config, name, folder =>
+        {
+            try
+            {
+                doc.Export(folder, name + ".nwc", options);
+            }
+            catch (Exception ex) when (ex is not BridgeException)
+            {
+                throw new BridgeException("Revit could not export the NWC file. Navisworks export needs Autodesk's \"Navisworks NWC Export Utility\" for this Revit year " +
+                                          "(a separate download from Autodesk), and the model must have a 3D view that is not empty. Revit said: " + ex.Message);
+            }
+        });
+    }
+
     public static JsonNode Schedule(Document doc, BridgeConfig config, JsonObject p)
     {
         var schedule = RevitCommands.FindSchedule(doc, p);

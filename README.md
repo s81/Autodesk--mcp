@@ -81,6 +81,7 @@ Every tool with its parameters and access level: [tool catalog](docs/tools.md). 
 | `revit_get_schedule_data` | Schedule header and body cells, as displayed |
 | `revit_export_pdf` / `revit_export_dwg` | Views and sheets to PDF (combined or one per view) or DWG (optional saved export setup and format) |
 | `revit_export_ifc` | The project (or one view's content) to IFC; the model is left unchanged |
+| `revit_export_nwc` | The project (or one 3D view) to a Navisworks `.nwc` file; needs Autodesk's free "Navisworks NWC Export Utility" for your Revit year |
 | `revit_export_schedule` | A whole schedule to CSV or XLSX |
 | `revit_set_parameters` | Batch parameter edits in one transaction; all apply or none do |
 | `revit_create_levels` / `revit_create_grids` | Levels at given elevations (optionally with floor plans); straight grid lines. Unique names checked first; all or none |
@@ -170,17 +171,17 @@ the README did not mention it, not that it is missing.
 | Install | `.mcpb`, zips, PowerShell script | zip per Revit year, then edit Claude config | MSI (Intune/SCCM guides), ZIP, MCPB |
 | Create elements | Revit: levels, grids, rooms, walls, floors, roofs, beams, doors, windows, furniture and columns (from loaded families), views, sheets, dimensions. AutoCAD: layers, entities, blocks, dimensions, tables. Straight edges only | doors/windows/furniture, walls/beams/pipes, floors/ceilings/roofs, grids, levels, rooms, dimensions, structural framing systems | not found |
 | Read and audit | elements, schedules, families (with audit), links, quantity take-off, warnings, model statistics, model health, empty-parameter check | views, selection, quantities, model statistics | model health, warnings, family and model audit, parameter-fill check, ISO 19650 issue register |
-| Exports | PDF, DWG, IFC, CSV/XLSX (own folder, never overwrites) | room data | PDF/image, Navisworks (NWC) |
+| Exports | PDF, DWG, IFC, Navisworks (NWC), CSV/XLSX (own folder, never overwrites) | room data | PDF/image, Navisworks (NWC) |
 | Run your own code | `*_execute_csharp`, compiled in the server | `send_code_to_revit` (transaction mode) | saved tool packs of reviewed C# |
 | Edit safety | one Undo step per tool, all-or-none batches, dry run for Revit edits (live-tested on Revit 2026 only), read-only switch, code-off switch | per-command enable list in Revit | one named Undo per edit, read-only lock, dry run, confirmation for save/sync |
 | Guided skills | 12 Claude skills | none found | skills (for example ISO 19650) |
 | Live-tested | Revit 2024 and AutoCAD 2024 (tools up to 0.6); Revit 2026 only for the 12 Revit tools added in 0.7 (see [status](#status-what-has-and-hasnt-been-verified)) | integration tests against live Revit 2025/2026 | not found |
 
 **What the others have that this project does not:** confirmation
-prompts for save and sync (revit-model-mcp), Navisworks (NWC) export, saved and shareable tool packs, an MSI installer
+prompts for save and sync (revit-model-mcp), saved and shareable tool packs, an MSI installer
 with Intune and SCCM guides (revit-model-mcp), a ribbon tab inside Revit, and pipe, room-data and structural
 framing-system creation (mcp-servers-for-revit). **What this project has that they do not mention:** AutoCAD support
-in the same server, quantity take-off, schedule creation and export, family loading, link reloading, IFC and DWG
+in the same server, quantity take-off, schedule creation and export, family loading, link reloading, IFC, NWC and DWG
 export into a folder that never overwrites, and a set of Claude skills that ask before they change anything.
 
 ## Build

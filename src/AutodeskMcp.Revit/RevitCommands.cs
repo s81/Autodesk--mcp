@@ -45,6 +45,7 @@ internal static class RevitCommands
         new BridgeCommand("export_pdf", p => RevitExports.Pdf(Doc, config, p)),
         new BridgeCommand("export_dwg", p => RevitExports.Dwg(Doc, config, p)),
         new BridgeCommand("export_ifc", p => RevitExports.Ifc(Doc, config, p)),
+        new BridgeCommand("export_nwc", p => RevitExports.Nwc(Doc, config, p)),
         new BridgeCommand("export_schedule", p => RevitExports.Schedule(Doc, config, p)),
         new BridgeCommand("get_sheet", p => RevitDocumentation.GetSheet(Doc, p)),
         new BridgeCommand("open_view", p => RevitDocumentation.OpenView(UiDoc, p)),

@@ -56,6 +56,7 @@
     { "name": "revit_export_pdf", "description": "Export Revit views or sheets to PDF" },
     { "name": "revit_export_dwg", "description": "Export Revit views or sheets to DWG" },
     { "name": "revit_export_ifc", "description": "Export the Revit project to IFC" },
+    { "name": "revit_export_nwc", "description": "Export the Revit project or a 3D view to a Navisworks .nwc file" },
     { "name": "revit_export_schedule", "description": "Export a Revit schedule to CSV or XLSX" },
     { "name": "revit_list_families", "description": "List loaded Revit families and their types" },
     { "name": "revit_audit_families", "description": "Audit Revit families: no instances, in-place, likely copies" },
