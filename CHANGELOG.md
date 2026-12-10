@@ -2,9 +2,10 @@
 
 ## Unreleased
 
-Seven new Revit tools: four read-only checks and three that create levels, grids and rooms. Built and covered by automated tests; not yet run in Revit.
+Eight new Revit tools: four read-only checks and four that create levels, grids, rooms and family instances. Built and covered by automated tests; not yet run in Revit.
 
 ### Tools
+- `revit_create_family_instances`: places loaded family types on a level in one undoable step. Furniture, columns and equipment go at a point (optional rotation and height); doors and windows go into the nearest wall on the level, or a given `hostId`, snapped onto its location line. Families placed on faces, work planes, curves or between levels are refused with a clear message.
 - `revit_create_levels`: levels at given elevations in one undoable step, optionally with a floor plan view each. Names are checked first, so a duplicate fails before anything is created.
 - `revit_create_grids`: straight grid lines with optional names, all or none.
 - `revit_create_rooms`: rooms at points inside closed boundaries, and/or a room in every enclosed region of a level that has none. A point that is not enclosed fails the whole call.

@@ -67,6 +67,22 @@ public sealed class RoomSpec
     public string? Number { get; set; }
 }
 
+public sealed class InstanceSpec
+{
+    [Description("Family type id (the id of a type from revit_list_families, not of the family).")]
+    public long FamilyTypeId { get; set; }
+
+    [Description("Point [x, y] in the tool's 'units'. An optional third number is the height above the level. " +
+                 "For a door or window the point is snapped onto the wall's location line.")]
+    public double[] Point { get; set; } = Array.Empty<double>();
+
+    [Description("Rotation in degrees, counterclockwise, for furniture and other free-standing families. Not for doors or windows.")]
+    public double? Rotation { get; set; }
+
+    [Description("Wall id to put a door or window in. Omit to use the nearest wall on the level.")]
+    public long? HostId { get; set; }
+}
+
 public sealed class ViewSpec
 {
     [Description("'floorPlan', 'ceilingPlan', 'structuralPlan', '3d' (isometric), 'drafting' or 'duplicate'.")]
@@ -569,6 +585,20 @@ public sealed class RevitTools(HostGateway gateway, ScriptCompiler compiler)
         [Description(InstanceDesc)] string? instanceId = null,
         CancellationToken ct = default)
         => Call(instanceId, "create_rooms", new { levelId, rooms, units, fillLevel }, ct);
+
+    [McpServerTool(Name = "revit_create_family_instances", ReadOnly = false, Destructive = false, Idempotent = false, OpenWorld = false)]
+    [Description("Places loaded family types on a level in one undoable transaction; all are placed or none. Covers furniture, " +
+                 "columns, equipment and other families placed by a point, and doors and windows, which go into a wall. " +
+                 "Families placed on faces, work planes, along curves (beams) or between levels are refused (use " +
+                 "revit_execute_csharp). Load missing families first with revit_load_families.")]
+    public Task<string> CreateFamilyInstances(
+        [Description("Level id (see revit_list_levels). Walls hosting doors and windows are looked for on this level.")] long levelId,
+        [Description("Length unit of all coordinates: 'mm', 'cm', 'm', 'ft' or 'in'.")] string units,
+        [Description("Instances to place.")] List<InstanceSpec> instances,
+        [Description("How far a door or window point may be from its wall, in 'units' (default 0.5 m).")] double? maxHostDistance = null,
+        [Description(InstanceDesc)] string? instanceId = null,
+        CancellationToken ct = default)
+        => Call(instanceId, "create_family_instances", new { levelId, units, instances, maxHostDistance }, ct);
 
     [McpServerTool(Name = "revit_delete_elements", ReadOnly = false, Destructive = true, Idempotent = true, OpenWorld = false)]
     [Description("Deletes elements in one undoable transaction. Revit also deletes dependents (e.g. hosted doors); " +
