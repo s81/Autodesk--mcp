@@ -40,7 +40,7 @@ public sealed class ToolCatalogTests
     /// <summary>Tools added after 0.7.1; they are marked new in 0.8.0.</summary>
     private static readonly HashSet<string> InV080 = new(StringComparer.Ordinal)
     {
-        "revit_save_document", "revit_sync_with_central",
+        "revit_save_document", "revit_sync_with_central", "revit_export_nwc",
     };
 
     private sealed record Command(bool Modifies, bool ExecutesCode);

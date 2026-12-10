@@ -188,6 +188,17 @@ Revit 2026 (build 26.5.10.38, .NET 10), the released 0.7.0 add-in and server, ru
 | `revit_create_dimensions` | Bug | Grid to grid 6.000 m; chain grid, door centre, grid gave 3 and 3 m; wall faces 4.61 m (0.61 m wall, faces Revit calls interior). Roof reference and a sheet were refused. A grid and a wall face that are not square to each other were accepted and gave a meaningless −0.3048 m |
 | `revit_delete_elements` | P | Deleting a level removed 68 dependents (walls, floor, roofs, doors, rooms, dimensions, the plan view) and listed them |
 
+### Navisworks export on Revit 2026 (2026-12-11)
+
+| Case | Result | Notes |
+| --- | --- | --- |
+| `revit_export_nwc`, whole model, no exporter installed | P (refusal only) | Refused with the utility message; Revit said "A Navisworks Exporter is not available in the installed Revit." No file written |
+| `revit_export_nwc` with a 3D view, no exporter installed | P (refusal only) | Same refusal |
+| A sheet given as the view | P | "'Cover Sheet' is not a 3D view" |
+| `coordinates: "Sideways"` | P | Refused; valid values named |
+
+**A real `.nwc` file has never been produced.** Autodesk's Navisworks NWC Export Utility for Revit 2026 was not installed, so the export itself, its options (linked models, coordinates, levels) and the file are untested.
+
 ### Save and synchronise on Revit 2026 (2026-12-11)
 
 Run on a copy of the Snowdon Towers Structural sample (not the original in Program Files), with the person at the computer answering the Revit dialog.
