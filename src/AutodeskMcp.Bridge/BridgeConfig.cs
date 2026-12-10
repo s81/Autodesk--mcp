@@ -18,6 +18,12 @@ public sealed class BridgeConfig
     /// <summary>When false the execute_csharp tools and autocad_send_command are rejected.</summary>
     public bool AllowCodeExecution { get; set; } = true;
 
+    /// <summary>
+    /// When true (the default) Revit shows a Yes/No dialog before revit_save_document and revit_sync_with_central
+    /// act, and only a person at the machine can answer it.
+    /// </summary>
+    public bool ConfirmSaveAndSync { get; set; } = true;
+
     /// <summary>How long a request may wait for the host's main thread before it is cancelled (it then never runs).</summary>
     public int MainThreadTimeoutSeconds { get; set; } = 120;
 

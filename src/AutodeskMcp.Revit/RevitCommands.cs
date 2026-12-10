@@ -74,6 +74,8 @@ internal static class RevitCommands
         new BridgeCommand("create_roofs", p => RevitShapes.CreateRoofs(Doc, p)) { Modifies = true },
         new BridgeCommand("create_beams", p => RevitShapes.CreateBeams(Doc, p)) { Modifies = true },
         new BridgeCommand("create_dimensions", p => RevitDimensions.Create(Doc, p)) { Modifies = true },
+        new BridgeCommand("save_document", p => RevitSave.Save(Doc, config, p)) { Modifies = true },
+        new BridgeCommand("sync_with_central", p => RevitSave.Sync(Doc, config, p)) { Modifies = true },
         new BridgeCommand("set_parameters", SetParameters) { Modifies = true },
         new BridgeCommand("create_walls", CreateWalls) { Modifies = true },
         new BridgeCommand("delete_elements", DeleteElements) { Modifies = true },

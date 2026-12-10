@@ -200,7 +200,8 @@ With the Claude Desktop extension, change `allowModifications`, `allowCodeExecut
   "allowCodeExecution": true,
   "mainThreadTimeoutSeconds": 120,
   "exportFolder": "",
-  "familyFolders": ""
+  "familyFolders": "",
+  "confirmSaveAndSync": true
 }
 ```
 
@@ -208,6 +209,7 @@ With the Claude Desktop extension, change `allowModifications`, `allowCodeExecut
 | --- | --- | --- |
 | `familyFolders` (since 0.5.0) | empty: `Documents\AutodeskMcp Families` and Revit's library paths | Full paths separated by `;`: the only folders families can be loaded from |
 | `exportFolder` (since 0.5.0) | empty: `Documents\AutodeskMcp Exports` | A full path (local or network share): the only folder exports write to. Exports also work when changes are disabled |
+| `confirmSaveAndSync` (since 0.8.0) | true | true: Revit shows a Yes/No dialog before `revit_save_document` and `revit_sync_with_central` act, and only you can answer it. false: they act without asking (they still need `allowModifications`) |
 | `enabled` | true | false: the add-in does not accept connections at all |
 | `allowModifications` | true | false: read-only; every tool that changes a model or drawing is refused |
 | `allowCodeExecution` | true | false: C# scripts are refused, and (since 0.5.0) so is `autocad_send_command`, which can run AutoLISP |
@@ -441,7 +443,8 @@ powershell -ExecutionPolicy Bypass -File scripts\install.ps1 -Uninstall
   "allowCodeExecution": true,
   "mainThreadTimeoutSeconds": 120,
   "exportFolder": "",
-  "familyFolders": ""
+  "familyFolders": "",
+  "confirmSaveAndSync": true
 }
 ```
 
@@ -449,6 +452,7 @@ powershell -ExecutionPolicy Bypass -File scripts\install.ps1 -Uninstall
 | --- | --- | --- |
 | `familyFolders` (منذ 0.5.0) | فارغ: `Documents\AutodeskMcp Families` ومجلدات مكتبة Revit | مسارات كاملة مفصولة بـ `;`: المجلدات الوحيدة التي يمكن تحميل العائلات منها |
 | `exportFolder` (منذ 0.5.0) | فارغ: `Documents\AutodeskMcp Exports` | مسار كامل (محلي أو مجلد شبكة): المجلد الوحيد الذي تكتب فيه أدوات التصدير. يعمل التصدير أيضًا عند إيقاف التعديلات |
+| `confirmSaveAndSync` (منذ 0.8.0) | true | true: يعرض Revit نافذة نعم/لا قبل أن تعمل `revit_save_document` و`revit_sync_with_central`، ولا يستطيع الإجابة عنها إلا أنت. false: تعملان دون سؤال (وتحتاجان إلى `allowModifications`) |
 | `enabled` | true | false: لا تقبل الإضافة أي اتصال |
 | `allowModifications` | true | false: قراءة فقط؛ تُرفض كل أداة تغيّر النموذج أو الرسم |
 | `allowCodeExecution` | true | false: تُرفض سكربتات C#، وكذلك (منذ 0.5.0) الأداة `autocad_send_command` لأنها تستطيع تشغيل AutoLISP |

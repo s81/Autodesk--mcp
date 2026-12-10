@@ -68,6 +68,8 @@
     { "name": "revit_list_links", "description": "List linked Revit models, their status and placement" },
     { "name": "revit_list_linked_elements", "description": "Read elements of a linked Revit model in host coordinates" },
     { "name": "revit_reload_links", "description": "Reload linked Revit models (not undoable)" },
+    { "name": "revit_save_document", "description": "Save the active Revit document in place after the person confirms in Revit (not undoable)" },
+    { "name": "revit_sync_with_central", "description": "Synchronise a workshared Revit model with its central model after the person confirms in Revit (not undoable)" },
     { "name": "revit_quantity_takeoff", "description": "Count and measure Revit elements by type, level or material" },
     { "name": "revit_create_schedule", "description": "Create a Revit schedule or material take-off (one undoable step)" },
     { "name": "revit_set_parameters", "description": "Set Revit element parameters (one undoable step)" },
