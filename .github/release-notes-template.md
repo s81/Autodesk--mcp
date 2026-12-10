@@ -1,15 +1,18 @@
 Autodesk MCP Bridge: an MCP server plus add-ins that let MCP clients (Claude Desktop, Claude Code, …) read and edit live **Revit** and **AutoCAD** 2022–2027 sessions on the same Windows PC.
 
-## What's new in 0.7.1
-Fixes to the twelve Revit tools added in 0.7.0 (65 tools in all), found when they were first run in Revit 2026.
-- Beams are now placed (every framing family was refused) and structural columns are placed (they were refused).
-- `revit_create_rooms` with `fillLevel` no longer leaves empty "Redundant Rooms" where a room already exists.
-- `revit_create_dimensions` refuses references that are not square to the dimension line, instead of creating a meaningless value.
-- `revit_create_floors` reports the real area; `revit_model_statistics` no longer counts sketches, materials, sheets, views and legend contents as model elements.
+## What's new in 0.8.0
+Three additions for Revit (68 tools in all). Everything here was run by direct calls on Revit 2026 only, and the Navisworks export has not yet produced a real file.
+- **Dry run.** Eighteen Revit editing tools take `dryRun: true`: the edit runs inside a transaction group, so Revit applies its own checks and refusals, the reply says what would happen, and everything is then undone. On a live model, every dry run left the model identical.
+- **Save and synchronise.** `revit_save_document` saves the open file in place, and `revit_sync_with_central` synchronises a workshared model with its central model. Before either acts, Revit shows a Yes/No dialog that only the person at the computer can answer. `confirmSaveAndSync: false` in `config.json` turns it off. Neither can be undone. Saving was run live; synchronising was only checked on a model that is not workshared (refused).
+- **Navisworks export.** `revit_export_nwc` writes the project, or one 3D view, to a `.nwc` file in the export folder. It needs Autodesk's "Navisworks NWC Export Utility" for your Revit year (a separate download). Without it the call fails and says so, which is all that has been run so far.
+
+If you list toolsets by hand (`AUTODESK_MCP_TOOLSETS`), add `revit-save`; the default, `all`, already has it.
+
+0.7.1 fixed bugs in the twelve Revit tools added in 0.7.0: beams and structural columns are placed, `fillLevel` leaves no redundant rooms, crooked dimensions are refused, floor areas are reported, and model statistics no longer count sketches, materials, sheets and views.
 
 If you came from 0.6.3, 0.7.0 added: the read-only checks `revit_list_warnings`, `revit_model_statistics`, `revit_parameter_fill_check` and `revit_model_health`, and tools to create levels, grids, rooms, family instances, floors, roofs, beams and dimensions. Each call is one undo step and is all or none. Straight edges only; mixed roof slopes, curved or sloped floors, openings and families placed on faces still need a script.
 
-Replace your installed skill folders with the ones from this release. Nothing breaks when upgrading from 0.6.3 or 0.7.0.
+Replace your installed skill folders with the ones from this release. Nothing breaks when upgrading from 0.6.3, 0.7.0 or 0.7.1.
 
 **Upgrading from 0.6.2:** fix or delete a broken `config.json`, or Revit and AutoCAD refuse changes and scripts. The server no longer reads `AUTODESK_MCP_TIMEOUT_SECONDS` as its own time limit.
 
@@ -19,7 +22,7 @@ Replace your installed skill folders with the ones from this release. Nothing br
 
 **Upgrading from 0.4.0:** 0.5.0 had breaking changes (paged lists, lower default limits, `allowCodeExecution: false` also refuses `autocad_send_command`). See the [changelog](https://github.com/s81/Autodesk--mcp/blob/v{{VERSION}}/CHANGELOG.md).
 
-**Live testing:** tools were run by direct calls on Revit 2024 and AutoCAD 2024 only, and not every case ([results](https://github.com/s81/Autodesk--mcp/blob/v{{VERSION}}/docs/TEST-results-live-0.5.0.md)). Other years are built, not run. The skills and their write steps were last tried in Claude Code on 0.6.2. The 12 new Revit tools were run by direct calls on Revit 2026 only (the last statistics filter only as a script), with the 0.7.1 fixes re-run there; the other Revit years, the Undo step of each call and Claude Desktop have not been tried. The 0.6.3 changes are covered by builds and automated tests but have not been run in Revit, AutoCAD or Claude. Try it on copies of your files.
+**Live testing:** tools were run by direct calls on Revit 2024 and AutoCAD 2024 only, and not every case ([results](https://github.com/s81/Autodesk--mcp/blob/v{{VERSION}}/docs/TEST-results-live-0.5.0.md)). Other years are built, not run. The skills and their write steps were last tried in Claude Code on 0.6.2. The tools added in 0.7 and 0.8 were run by direct calls on Revit 2026 only; the other Revit years, the Undo step of each call, synchronising a real central model, a real Navisworks export and Claude Desktop have not been tried. The 0.6.3 changes are covered by builds and automated tests but have not been run in Revit, AutoCAD or Claude. Try it on copies of your files.
 
 ## Downloads
 
