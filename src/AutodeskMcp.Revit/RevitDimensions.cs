@@ -80,7 +80,12 @@ internal static class RevitDimensions
             {
                 var references = new ReferenceArray();
                 for (int r = 0; r < item.Refs.Count; r++)
-                    references.Append(ResolveReference(doc, item.Refs[r].Id, item.Refs[r].Side, item.Line.Direction, $"{item.At}.references[{r}]"));
+                {
+                    string where = $"{item.At}.references[{r}]";
+                    var (reference, measures) = ResolveReference(doc, item.Refs[r].Id, item.Refs[r].Side, item.Line.Direction, where);
+                    CheckSquare(measures, item.Line.Direction, where);
+                    references.Append(reference);
+                }
 
                 Dimension dimension;
                 try
@@ -122,7 +127,24 @@ internal static class RevitDimensions
         return o;
     }
 
-    private static Reference ResolveReference(Document doc, long id, string? side, XYZ direction, string at)
+    /// <summary>Revit accepts references that are not square to the line and then reports a meaningless value, so refuse them here.</summary>
+    private static void CheckSquare(XYZ measures, XYZ lineDirection, string at)
+    {
+        var a = new XYZ(measures.X, measures.Y, 0);
+        var b = new XYZ(lineDirection.X, lineDirection.Y, 0);
+        if (a.GetLength() < 1e-9 || b.GetLength() < 1e-9) throw new BridgeException($"{at}: the reference or the line has no direction in plan.");
+        a = a.Normalize();
+        b = b.Normalize();
+        if (Math.Abs(a.DotProduct(b)) >= Math.Cos(2 * Math.PI / 180)) return;
+
+        string Degrees(XYZ v) => Math.Round((Math.Atan2(v.Y, v.X) * 180 / Math.PI + 360) % 180, 1).ToString(System.Globalization.CultureInfo.InvariantCulture);
+        throw new BridgeException($"{at}: this reference is not square to the dimension line. It measures along {Degrees(a)}° (from the X axis) " +
+                                  $"but the line runs along {Degrees(b)}°. Draw the line along {Degrees(a)}° (or the opposite way), " +
+                                  "or choose references that are parallel to each other.");
+    }
+
+    /// <summary>Returns the reference and the plan direction along which a distance to it is measured.</summary>
+    private static (Reference Reference, XYZ Measures) ResolveReference(Document doc, long id, string? side, XYZ direction, string at)
     {
         var element = doc.GetElement(RevitCompat.ToElementId(id)) ?? throw new BridgeException($"{at}: element {id} not found.");
         string kind = (side ?? "").Trim().ToLowerInvariant();
@@ -131,7 +153,8 @@ internal static class RevitDimensions
         {
             case Grid grid:
                 if (kind.Length > 0) throw new BridgeException($"{at}: a grid takes no 'side'.");
-                return new Reference(grid);
+                if (grid.Curve is not Line gridLine) throw new BridgeException($"{at}: curved grids are not covered.");
+                return (new Reference(grid), new XYZ(-gridLine.Direction.Y, gridLine.Direction.X, 0));
 
             case Wall wall:
                 var layer = kind switch
@@ -143,7 +166,8 @@ internal static class RevitDimensions
                 try
                 {
                     var faces = HostObjectUtils.GetSideFaces(wall, layer);
-                    if (faces.Count > 0) return faces[0];
+                    if (faces.Count > 0 && wall.GetGeometryObjectFromReference(faces[0]) is PlanarFace planar)
+                        return (faces[0], planar.FaceNormal);
                 }
                 catch (Autodesk.Revit.Exceptions.ApplicationException)
                 {
@@ -163,7 +187,9 @@ internal static class RevitDimensions
                 var found = instance.GetReferences(referenceType);
                 if (found.Count == 0)
                     throw new BridgeException($"{at}: '{instance.Symbol.Family.Name}' has no {referenceType} reference to dimension to.");
-                return found[0];
+                var frame = instance.GetTransform();
+                bool acrossWidth = referenceType is FamilyInstanceReferenceType.CenterLeftRight or FamilyInstanceReferenceType.Left or FamilyInstanceReferenceType.Right;
+                return (found[0], acrossWidth ? frame.BasisX : frame.BasisY);
 
             default:
                 throw new BridgeException($"{at}: dimensions to {element.GetType().Name} elements are not covered. " +

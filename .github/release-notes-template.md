@@ -1,15 +1,15 @@
 Autodesk MCP Bridge: an MCP server plus add-ins that let MCP clients (Claude Desktop, Claude Code, …) read and edit live **Revit** and **AutoCAD** 2022–2027 sessions on the same Windows PC.
 
-## What's new in 0.7.0
-Twelve new Revit tools (65 in all).
-- **Checks (read-only):** `revit_list_warnings`, `revit_model_statistics`, `revit_parameter_fill_check` and `revit_model_health`.
-- **Create:** levels, grids and rooms; doors, windows, furniture and columns from loaded families; floors, roofs and beams; and dimensions in plan views. Each call is one undo step and is all or none.
-- Straight edges only. Mixed roof slopes, curved or sloped floors, openings and families placed on faces still need a script.
-- `autodesk-safe-edit` and `revit-model-audit` skills know the new tools.
+## What's new in 0.7.1
+Fixes to the twelve Revit tools added in 0.7.0 (65 tools in all), found when they were first run in Revit 2026.
+- Beams are now placed (every framing family was refused) and structural columns are placed (they were refused).
+- `revit_create_rooms` with `fillLevel` no longer leaves empty "Redundant Rooms" where a room already exists.
+- `revit_create_dimensions` refuses references that are not square to the dimension line, instead of creating a meaningless value.
+- `revit_create_floors` reports the real area; `revit_model_statistics` no longer counts sketches, materials, sheets, views and legend contents as model elements.
 
-Replace your installed skill folders with the ones from this release.
+If you came from 0.6.3, 0.7.0 added: the read-only checks `revit_list_warnings`, `revit_model_statistics`, `revit_parameter_fill_check` and `revit_model_health`, and tools to create levels, grids, rooms, family instances, floors, roofs, beams and dimensions. Each call is one undo step and is all or none. Straight edges only; mixed roof slopes, curved or sloped floors, openings and families placed on faces still need a script.
 
-**Upgrading from 0.6.3:** nothing breaks. If you set `AUTODESK_MCP_TOOLSETS`, a set you already list includes its new tools.
+Replace your installed skill folders with the ones from this release. Nothing breaks when upgrading from 0.6.3 or 0.7.0.
 
 **Upgrading from 0.6.2:** fix or delete a broken `config.json`, or Revit and AutoCAD refuse changes and scripts. The server no longer reads `AUTODESK_MCP_TIMEOUT_SECONDS` as its own time limit.
 
@@ -19,7 +19,7 @@ Replace your installed skill folders with the ones from this release.
 
 **Upgrading from 0.4.0:** 0.5.0 had breaking changes (paged lists, lower default limits, `allowCodeExecution: false` also refuses `autocad_send_command`). See the [changelog](https://github.com/s81/Autodesk--mcp/blob/v{{VERSION}}/CHANGELOG.md).
 
-**Live testing:** tools were run by direct calls on Revit 2024 and AutoCAD 2024 only, and not every case ([results](https://github.com/s81/Autodesk--mcp/blob/v{{VERSION}}/docs/TEST-results-live-0.5.0.md)). Other years are built, not run. The skills and their write steps were last tried in Claude Code on 0.6.2. The 0.6.3 changes and the 12 new 0.7.0 tools are covered by builds and automated tests but have not been run in Revit, AutoCAD or Claude, and Claude Desktop has not been tried. Try it on copies of your files.
+**Live testing:** tools were run by direct calls on Revit 2024 and AutoCAD 2024 only, and not every case ([results](https://github.com/s81/Autodesk--mcp/blob/v{{VERSION}}/docs/TEST-results-live-0.5.0.md)). Other years are built, not run. The skills and their write steps were last tried in Claude Code on 0.6.2. The 12 new Revit tools were run by direct calls on Revit 2026 only, with the 0.7.1 fixes re-run there; the other Revit years, the Undo step of each call and Claude Desktop have not been tried. The 0.6.3 changes are covered by builds and automated tests but have not been run in Revit, AutoCAD or Claude. Try it on copies of your files.
 
 ## Downloads
 

@@ -152,9 +152,23 @@ internal static class RevitDatums
         {
             var created = new JsonArray();
 
+            int skipped = 0;
             if (fillLevel)
-                foreach (var id in doc.Create.NewRooms2(level))
-                    created.Add(Describe(doc.GetElement(id) as Autodesk.Revit.DB.Architecture.Room, "fillLevel"));
+            {
+                var made = doc.Create.NewRooms2(level).ToList();
+                doc.Regenerate();
+                foreach (var id in made)
+                {
+                    // Revit also makes a room for a region that already has one; it has no area ("Redundant Room"). Drop those.
+                    if (doc.GetElement(id) is Autodesk.Revit.DB.Architecture.Room { Area: > 0 } room)
+                        created.Add(Describe(room, "fillLevel"));
+                    else
+                    {
+                        doc.Delete(id);
+                        skipped++;
+                    }
+                }
+            }
 
             for (int i = 0; i < specs.Count; i++)
             {
@@ -169,12 +183,16 @@ internal static class RevitDatums
                 created.Add(Describe(room, at));
             }
 
-            return new JsonObject
+            var result = new JsonObject
             {
                 ["created"] = created,
                 ["createdIds"] = new JsonArray(created.Select(c => (JsonNode?)c!["id"]!.GetValue<long>()).ToArray()),
                 ["note"] = "Rooms are created in the phase of the active view.",
             };
+            if (fillLevel) result["fillLevelSkipped"] = skipped;
+            if (skipped > 0)
+                result["fillLevelNote"] = $"{skipped} region(s) were skipped because they already have a room or are not closed; Revit's empty rooms for them were removed.";
+            return result;
         });
     }
 

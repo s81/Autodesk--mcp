@@ -77,6 +77,11 @@ internal static class RevitHealth
         {
             var category = e.Category;
             if (category is null) continue;
+            // Not model content: sketch lines, materials and their assets, sun settings, views and sheets, project settings
+            // and points, and anything that belongs to one view (legend components, detail lines).
+            if (category.Name.StartsWith("<", StringComparison.Ordinal) || e.ViewSpecific || e.OwnerViewId != ElementId.InvalidElementId ||
+                e is View || e is Material || e is AppearanceAssetElement || e is PropertySetElement || e is SunAndShadowSettings ||
+                e is ProjectInfo || e is BasePoint || e is InternalOrigin) continue;
             bool wanted = category.CategoryType == CategoryType.Model ||
                           (includeAnnotations && category.CategoryType == CategoryType.Annotation);
             if (!wanted) continue;

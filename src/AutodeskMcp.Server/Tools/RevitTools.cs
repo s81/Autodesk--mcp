@@ -123,7 +123,8 @@ public sealed class DimensionReference
     [Description("Element id of a grid, a wall, or a family instance (column, door, window, furniture).")]
     public long ElementId { get; set; }
 
-    [Description("Which part to measure to. Wall: 'exterior' (default) or 'interior' face. Family instance: 'center' (default, the " +
+    [Description("Which part to measure to. Wall: 'exterior' (default) or 'interior' face; these are Revit's two sides of the wall, set by the " +
+                 "direction it was drawn, not necessarily the inside and outside of a room. Family instance: 'center' (default, the " +
                  "centre plane facing the dimension line), 'left', 'right', 'front' or 'back'. Not used for grids.")]
     public string? Side { get; set; }
 }
@@ -638,7 +639,7 @@ public sealed class RevitTools(HostGateway gateway, ScriptCompiler compiler)
         [Description("Level id (see revit_list_levels).")] long levelId,
         [Description("Rooms to create at points. Needs 'units'.")] List<RoomSpec>? rooms = null,
         [Description("Length unit of the points: 'mm', 'cm', 'm', 'ft' or 'in'. Required with 'rooms'.")] string? units = null,
-        [Description("Also create a room in every enclosed region on the level that has none (default false).")] bool fillLevel = false,
+        [Description("Also create a room in every enclosed region on the level that has none (default false). Regions that already have a room are skipped and counted.")] bool fillLevel = false,
         [Description(InstanceDesc)] string? instanceId = null,
         CancellationToken ct = default)
         => Call(instanceId, "create_rooms", new { levelId, rooms, units, fillLevel }, ct);
@@ -698,7 +699,7 @@ public sealed class RevitTools(HostGateway gateway, ScriptCompiler compiler)
     [McpServerTool(Name = "revit_create_dimensions", ReadOnly = false, Destructive = false, Idempotent = false, OpenWorld = false)]
     [Description("Creates linear dimensions in a plan view in one undoable transaction; all are created or none. Each dimension " +
                  "measures between grids, wall faces and family instances (column, door and window centres or edges) along a " +
-                 "line you give, which must run square to them. Returns the measured values in 'units'. Section, elevation and " +
+                 "line you give, which must run square to them (references that are not are refused). Returns the measured values in 'units'. Section, elevation and " +
                  "3D views, and other element kinds, are not covered (use revit_execute_csharp).")]
     public Task<string> CreateDimensions(
         [Description("Plan view id (revit_list_views). The elements must be visible in it.")] long viewId,
