@@ -82,6 +82,9 @@ internal static class RevitHealth
             if (category.Name.StartsWith("<", StringComparison.Ordinal) || e.ViewSpecific || e.OwnerViewId != ElementId.InvalidElementId ||
                 e is View || e is Material || e is AppearanceAssetElement || e is PropertySetElement || e is SunAndShadowSettings ||
                 e is ProjectInfo || e is BasePoint || e is InternalOrigin) continue;
+            // Camera markers and legend components are plain elements in these internal categories.
+            string builtIn = RevitCompat.BuiltInCategoryName(category);
+            if (builtIn == "OST_Cameras" || builtIn == "OST_PreviewLegendComponents" || builtIn == "OST_LegendComponents") continue;
             bool wanted = category.CategoryType == CategoryType.Model ||
                           (includeAnnotations && category.CategoryType == CategoryType.Annotation);
             if (!wanted) continue;

@@ -10,7 +10,7 @@ Fixes to the new Revit tools, found when they were first run in Revit 2026 ([res
 - `revit_create_rooms` with `fillLevel` added an empty "Redundant Room" in regions that already had a room and reported success. Those are now removed, and the reply counts the regions it skipped.
 - `revit_create_dimensions` accepted references that are not square to the dimension line, such as a grid and a wall face, and Revit gave a meaningless value. It now refuses them and says which direction the line should run.
 - `revit_create_floors` reported an area of 0 in its reply; the area is now read after Revit recalculates.
-- `revit_model_statistics` no longer counts sketch lines, materials and their assets, sun settings, views and sheets, project information, base points or anything that belongs to one view (legend contents) as model elements.
+- `revit_model_statistics` no longer counts sketch lines, materials and their assets, sun settings, views and sheets, camera markers, project information, base points or legend contents as model elements.
 - The `revit_create_dimensions` description now says that a wall's "exterior" and "interior" faces follow the direction the wall was drawn, not the room.
 
 ## 0.7.0 (2026-12-11)

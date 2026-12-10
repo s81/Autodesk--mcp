@@ -188,6 +188,22 @@ Revit 2026 (build 26.5.10.38, .NET 10), the released 0.7.0 add-in and server, ru
 | `revit_create_dimensions` | Bug | Grid to grid 6.000 m; chain grid, door centre, grid gave 3 and 3 m; wall faces 4.61 m (0.61 m wall, faces Revit calls interior). Roof reference and a sheet were refused. A grid and a wall face that are not square to each other were accepted and gave a meaningless −0.3048 m |
 | `revit_delete_elements` | P | Deleting a level removed 68 dependents (walls, floor, roofs, doors, rooms, dimensions, the plan view) and listed them |
 
+### Re-run on 0.7.1 (2026-12-11)
+
+The fixes were installed over the 0.7.0 add-in and the failed cases re-run on Revit 2026, on the Snowdon Towers Architectural sample (rooms, floors, dimensions) and the Structural sample (beams, columns). Each run used a throwaway level, was deleted afterwards, and the model returned to its starting counts.
+
+| Case | Result | Notes |
+| --- | --- | --- |
+| Floor area in the reply | P | 258.33 SF for a 24 m² floor |
+| `revit_create_rooms` `fillLevel` | P | Skipped the region that already had a room (1), created one room for a second enclosure, created nothing on a repeat run; warnings stayed at the baseline 49 and no redundant rooms |
+| Dimension, grid to wall face | P | Refused: "this reference is not square to the dimension line. It measures along 90° … the line runs along 0°". A line tilted 7.1° off the grids was refused too |
+| Dimensions that are square | P | Grid to grid 6.000 m; grid, door centre, grid [3, 3] m; wall faces 4.156 and 4.000 m, consistent with a 0.156 m wall |
+| `revit_create_beams` | P | Two beams, 6 m long, start and end 3.0 m above the level, 6 m apart. A column type, and a zero-length beam, were refused |
+| Structural columns | P | Two columns, the first rotated 30°; base on the level, default 9 ft height (no higher level to attach to). A beam type in `revit_create_family_instances` is refused |
+| `revit_model_statistics` | Partial | Dropped from 2,991 to 1,559 elements on the Structural sample. Camera markers (13) and legend components (76) still counted; a later change excludes them, and the same filter run as a script on the live model gave 1,470. That last change has built for 2022–2027 but not run as the add-in |
+
+Deleting a level removes its columns but not beams that use it as a reference level; delete the beams yourself.
+
 Not checked: that each call is a single Undo step in Revit's Undo list; Revit 2022–2025 and 2027; floors, roofs and beams on a model with real structure; doors and windows in curved walls.
 
 ## Results by row

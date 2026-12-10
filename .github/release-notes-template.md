@@ -19,7 +19,7 @@ Replace your installed skill folders with the ones from this release. Nothing br
 
 **Upgrading from 0.4.0:** 0.5.0 had breaking changes (paged lists, lower default limits, `allowCodeExecution: false` also refuses `autocad_send_command`). See the [changelog](https://github.com/s81/Autodesk--mcp/blob/v{{VERSION}}/CHANGELOG.md).
 
-**Live testing:** tools were run by direct calls on Revit 2024 and AutoCAD 2024 only, and not every case ([results](https://github.com/s81/Autodesk--mcp/blob/v{{VERSION}}/docs/TEST-results-live-0.5.0.md)). Other years are built, not run. The skills and their write steps were last tried in Claude Code on 0.6.2. The 12 new Revit tools were run by direct calls on Revit 2026 only, with the 0.7.1 fixes re-run there; the other Revit years, the Undo step of each call and Claude Desktop have not been tried. The 0.6.3 changes are covered by builds and automated tests but have not been run in Revit, AutoCAD or Claude. Try it on copies of your files.
+**Live testing:** tools were run by direct calls on Revit 2024 and AutoCAD 2024 only, and not every case ([results](https://github.com/s81/Autodesk--mcp/blob/v{{VERSION}}/docs/TEST-results-live-0.5.0.md)). Other years are built, not run. The skills and their write steps were last tried in Claude Code on 0.6.2. The 12 new Revit tools were run by direct calls on Revit 2026 only (the last statistics filter only as a script), with the 0.7.1 fixes re-run there; the other Revit years, the Undo step of each call and Claude Desktop have not been tried. The 0.6.3 changes are covered by builds and automated tests but have not been run in Revit, AutoCAD or Claude. Try it on copies of your files.
 
 ## Downloads
 
