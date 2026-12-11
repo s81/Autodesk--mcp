@@ -20,5 +20,5 @@ Status and history: [production readiness](PRODUCTION_READINESS.md), [test resul
 - One of five "unplaced rooms" runs ended on an interim "I'm checking…" with no answer.
 
 ## Other
-- [ ] Record the demo GIF (`docs/demo.gif`).
-- [ ] Decide whether the `.mcpb` and add-ins need code signing. Unsigned add-ins stop new Revit and AutoCAD sessions at a security prompt.
+- [ ] Record the demo GIF (`docs/demo.gif`). The script is in [DEMO_SCRIPT.md](DEMO_SCRIPT.md); the recording itself needs a person at the screen.
+- [x] Code signing: **decided not to sign yet** (2026-12-11). Revit asks once per user about an unsigned add-in and stops asking after **Always Load**; signing would not remove that first prompt, and it mainly helps with Windows SmartScreen warnings on the downloaded files. Every release has `SHA256SUMS.txt`. Revisit if people besides you install it, or if a company needs signed builds. Not checked: how AutoCAD treats unsigned bundles in `ApplicationPlugins`. Option to look at then: Microsoft's Azure Artifact Signing (public trust for individuals in the USA and Canada, and for organisations in the USA, Canada, the EU and the UK, as of December 2026; price not checked).
