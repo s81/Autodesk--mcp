@@ -34,6 +34,113 @@ public sealed class WallSpec
     public double[] End { get; set; } = Array.Empty<double>();
 }
 
+public sealed class LevelSpec
+{
+    [Description("Elevation in the tool's 'units', measured from the project's internal origin (the same zero as revit_list_levels).")]
+    public double Elevation { get; set; }
+
+    [Description("Level name. Must not be used by another level. Revit numbers it itself when omitted.")]
+    public string? Name { get; set; }
+}
+
+public sealed class GridSpec
+{
+    [Description("Start point [x, y] in the tool's 'units'.")]
+    public double[] Start { get; set; } = Array.Empty<double>();
+
+    [Description("End point [x, y] in the tool's 'units'.")]
+    public double[] End { get; set; } = Array.Empty<double>();
+
+    [Description("Grid name or number. Must not be used by another grid. Revit numbers it itself when omitted.")]
+    public string? Name { get; set; }
+}
+
+public sealed class RoomSpec
+{
+    [Description("A point [x, y] in the tool's 'units', inside a closed boundary on the level.")]
+    public double[] Point { get; set; } = Array.Empty<double>();
+
+    [Description("Room name.")]
+    public string? Name { get; set; }
+
+    [Description("Room number.")]
+    public string? Number { get; set; }
+}
+
+public sealed class InstanceSpec
+{
+    [Description("Family type id (the id of a type from revit_list_families, not of the family).")]
+    public long FamilyTypeId { get; set; }
+
+    [Description("Point [x, y] in the tool's 'units'. An optional third number is the height above the level. " +
+                 "For a door or window the point is snapped onto the wall's location line.")]
+    public double[] Point { get; set; } = Array.Empty<double>();
+
+    [Description("Rotation in degrees, counterclockwise, for furniture and other free-standing families. Not for doors or windows.")]
+    public double? Rotation { get; set; }
+
+    [Description("Wall id to put a door or window in. Omit to use the nearest wall on the level.")]
+    public long? HostId { get; set; }
+}
+
+public sealed class FloorSpec
+{
+    [Description("Corners [[x, y], ...] of a closed outline, in the tool's 'units', in order around the edge. At least 3, straight edges, " +
+                 "not crossing itself. Do not repeat the first corner at the end.")]
+    public List<double[]> Boundary { get; set; } = new();
+
+    [Description("Floor type id (revit_list_elements category 'OST_Floors' typesOnly=true). Defaults to the document's default floor type.")]
+    public long? FloorTypeId { get; set; }
+}
+
+public sealed class RoofSpec
+{
+    [Description("Corners [[x, y], ...] of a closed outline, in the tool's 'units', in order around the edge. At least 3, straight edges, " +
+                 "not crossing itself. Do not repeat the first corner at the end.")]
+    public List<double[]> Boundary { get; set; } = new();
+
+    [Description("Roof type id (revit_list_elements category 'OST_Roofs' typesOnly=true). Defaults to the document's default roof type.")]
+    public long? RoofTypeId { get; set; }
+
+    [Description("Slope of every edge in degrees, 0 up to 90 (not including 90). Overrides the call's 'slope' for this roof.")]
+    public double? Slope { get; set; }
+}
+
+public sealed class BeamSpec
+{
+    [Description("Type id of a structural framing family, from revit_list_families.")]
+    public long FamilyTypeId { get; set; }
+
+    [Description("Start point [x, y] in the tool's 'units'. An optional third number is the height above the level.")]
+    public double[] Start { get; set; } = Array.Empty<double>();
+
+    [Description("End point [x, y] in the tool's 'units'. An optional third number is the height above the level.")]
+    public double[] End { get; set; } = Array.Empty<double>();
+}
+
+public sealed class DimensionReference
+{
+    [Description("Element id of a grid, a wall, or a family instance (column, door, window, furniture).")]
+    public long ElementId { get; set; }
+
+    [Description("Which part to measure to. Wall: 'exterior' (default) or 'interior' face; these are Revit's two sides of the wall, set by the " +
+                 "direction it was drawn, not necessarily the inside and outside of a room. Family instance: 'center' (default, the " +
+                 "centre plane facing the dimension line), 'left', 'right', 'front' or 'back'. Not used for grids.")]
+    public string? Side { get; set; }
+}
+
+public sealed class RevitDimensionSpec
+{
+    [Description("Elements to measure between, in order along the line; at least 2. More than 2 makes a chain of segments.")]
+    public List<DimensionReference> References { get; set; } = new();
+
+    [Description("Start of the dimension line [x, y] in the tool's 'units'. The line should run across the elements, square to them.")]
+    public double[] Start { get; set; } = Array.Empty<double>();
+
+    [Description("End of the dimension line [x, y] in the tool's 'units'.")]
+    public double[] End { get; set; } = Array.Empty<double>();
+}
+
 public sealed class ViewSpec
 {
     [Description("'floorPlan', 'ceilingPlan', 'structuralPlan', '3d' (isometric), 'drafting' or 'duplicate'.")]
@@ -106,6 +213,7 @@ public sealed class FamilyLoadSpec
 [McpServerToolType]
 public sealed class RevitTools(HostGateway gateway, ScriptCompiler compiler)
 {
+    private const string DryRunDesc = "Preview only: run the whole edit, report what it would do (and any Revit refusal), then undo it. Nothing is changed or added to the Undo list. Default false.";
     private const string InstanceDesc = "Optional Revit instanceId from list_autodesk_instances; needed only when several Revit sessions are running.";
 
     private Task<string> Call(string? instanceId, string method, object? p, CancellationToken ct) =>
@@ -219,18 +327,20 @@ public sealed class RevitTools(HostGateway gateway, ScriptCompiler compiler)
                  "controls is refused.")]
     public Task<string> CreateViews(
         [Description("Views to create.")] List<ViewSpec> views,
+        [Description(DryRunDesc)] bool dryRun = false,
         [Description(InstanceDesc)] string? instanceId = null,
         CancellationToken ct = default)
-        => Batch(instanceId, "create_views", new { views }, ct);
+        => Batch(instanceId, "create_views", new { views, dryRun }, ct);
 
     [McpServerTool(Name = "revit_create_sheets", ReadOnly = false, Destructive = false, Idempotent = false, OpenWorld = false)]
     [Description("Creates sheets with number, name and title block in one undoable transaction; all are created or none. " +
                  "Renumber or rename later with revit_set_parameters.")]
     public Task<string> CreateSheets(
         [Description("Sheets to create.")] List<SheetSpec> sheets,
+        [Description(DryRunDesc)] bool dryRun = false,
         [Description(InstanceDesc)] string? instanceId = null,
         CancellationToken ct = default)
-        => Batch(instanceId, "create_sheets", new { sheets }, ct);
+        => Batch(instanceId, "create_sheets", new { sheets, dryRun }, ct);
 
     [McpServerTool(Name = "revit_place_views", ReadOnly = false, Destructive = false, Idempotent = false, OpenWorld = false)]
     [Description("Places views, legends and schedules on a sheet in one undoable transaction and returns the new viewports with " +
@@ -240,18 +350,20 @@ public sealed class RevitTools(HostGateway gateway, ScriptCompiler compiler)
         [Description("Sheet id.")] long sheetId,
         [Description("Length unit of positions on the paper: 'mm', 'cm', 'm', 'ft' or 'in'.")] string units,
         [Description("What to place and where. Without a center, items land on top of each other in the middle.")] List<PlacementSpec> placements,
+        [Description(DryRunDesc)] bool dryRun = false,
         [Description(InstanceDesc)] string? instanceId = null,
         CancellationToken ct = default)
-        => Batch(instanceId, "place_views", new { sheetId, units, placements }, ct);
+        => Batch(instanceId, "place_views", new { sheetId, units, placements, dryRun }, ct);
 
     [McpServerTool(Name = "revit_move_viewports", ReadOnly = false, Destructive = false, Idempotent = true, OpenWorld = false)]
     [Description("Moves viewports on their sheets in one undoable transaction. Returns the new outlines.")]
     public Task<string> MoveViewports(
         [Description("Length unit of the centers: 'mm', 'cm', 'm', 'ft' or 'in'.")] string units,
         [Description("Viewports to move.")] List<ViewportMove> moves,
+        [Description(DryRunDesc)] bool dryRun = false,
         [Description(InstanceDesc)] string? instanceId = null,
         CancellationToken ct = default)
-        => Batch(instanceId, "move_viewports", new { units, moves }, ct);
+        => Batch(instanceId, "move_viewports", new { units, moves, dryRun }, ct);
 
     [McpServerTool(Name = "revit_tag_elements", ReadOnly = false, Destructive = false, Idempotent = false, OpenWorld = false)]
     [Description("Tags elements, rooms, spaces or areas in a view, in one undoable transaction. Pass elementIds, or a category " +
@@ -266,9 +378,10 @@ public sealed class RevitTools(HostGateway gateway, ScriptCompiler compiler)
         [Description("'horizontal' (default) or 'vertical'. Ignored for room, space and area tags.")] string? orientation = null,
         [Description("Shift [x, y] of each tag from the element, in model distances given in 'units'. With a leader it positions the tag head.")] double[]? offset = null,
         [Description("Unit of offset: 'mm', 'cm', 'm', 'ft' or 'in'.")] string? units = null,
+        [Description(DryRunDesc)] bool dryRun = false,
         [Description(InstanceDesc)] string? instanceId = null,
         CancellationToken ct = default)
-        => Batch(instanceId, "tag_elements", new { viewId, elementIds, category, tagTypeId, leader, orientation, offset, units }, ct);
+        => Batch(instanceId, "tag_elements", new { viewId, elementIds, category, tagTypeId, leader, orientation, offset, units, dryRun }, ct);
 
     [McpServerTool(Name = "revit_list_families", ReadOnly = true, Idempotent = true, OpenWorld = false)]
     [Description("Loaded families (doors, furniture, tags, ...) with category, types and instance counts; paged. System families " +
@@ -309,9 +422,10 @@ public sealed class RevitTools(HostGateway gateway, ScriptCompiler compiler)
         [Description("Families to load.")] List<FamilyLoadSpec> families,
         [Description("Replace families that are already loaded with the file's version (default false).")] bool overwrite = false,
         [Description("With overwrite: also replace parameter values of existing types (default false).")] bool overwriteParameterValues = false,
+        [Description(DryRunDesc)] bool dryRun = false,
         [Description(InstanceDesc)] string? instanceId = null,
         CancellationToken ct = default)
-        => Batch(instanceId, "load_families", new { families, overwrite, overwriteParameterValues }, ct);
+        => Batch(instanceId, "load_families", new { families, overwrite, overwriteParameterValues, dryRun }, ct);
 
     [McpServerTool(Name = "revit_list_links", ReadOnly = true, Idempotent = true, OpenWorld = false)]
     [Description("Linked Revit models: load status, path, attachment, nesting, and each placed instance's origin, rotation and " +
@@ -348,6 +462,75 @@ public sealed class RevitTools(HostGateway gateway, ScriptCompiler compiler)
         CancellationToken ct = default)
         => Batch(instanceId, "reload_links", new { linkTypeIds }, ct);
 
+    [McpServerTool(Name = "revit_save_document", ReadOnly = false, Destructive = true, Idempotent = true, OpenWorld = false)]
+    [Description("Saves the active Revit document in place (it never saves under another name). Revit first shows a Yes/No dialog " +
+                 "that only the person at the computer can answer; if they decline, nothing happens. This overwrites the file on disk " +
+                 "and CANNOT be undone. For a workshared model it saves the local file only; use revit_sync_with_central to send " +
+                 "changes to the central model. Wait for the person to answer before asking again.")]
+    public Task<string> SaveDocument(
+        [Description(InstanceDesc)] string? instanceId = null,
+        CancellationToken ct = default)
+        => Batch(instanceId, "save_document", new { }, ct);
+
+    [McpServerTool(Name = "revit_sync_with_central", ReadOnly = false, Destructive = true, Idempotent = false, OpenWorld = false)]
+    [Description("Synchronises the active workshared Revit document with its central model (it then saves the local file). Revit " +
+                 "first shows a Yes/No dialog that only the person at the computer can answer; if they decline, nothing happens. " +
+                 "Other users see the changes and this CANNOT be undone. Wait for the person to answer before asking again.")]
+    public Task<string> SyncWithCentral(
+        [Description("Comment stored with the synchronisation (shown in the central model's history).")] string? comment = null,
+        [Description("Relinquish everything you borrowed or own after the sync (default false).")] bool relinquishAll = false,
+        [Description("Compact the central file, which is slower (default false).")] bool compact = false,
+        [Description(InstanceDesc)] string? instanceId = null,
+        CancellationToken ct = default)
+        => Batch(instanceId, "sync_with_central", new { comment, relinquishAll, compact }, ct);
+
+    [McpServerTool(Name = "revit_list_warnings", ReadOnly = true, Idempotent = true, OpenWorld = false)]
+    [Description("Lists the model's Revit warnings (the ones in Manage > Inspect > Review Warnings) with the elements involved, plus the " +
+                 "most common descriptions with counts. Changes nothing. Paged.")]
+    public Task<string> ListWarnings(
+        [Description("Only warnings whose description contains this text (any case).")] string? descriptionContains = null,
+        [Description("Maximum warnings returned (default 100).")] int limit = 100,
+        [Description("Warnings to skip.")] int offset = 0,
+        [Description(InstanceDesc)] string? instanceId = null,
+        CancellationToken ct = default)
+        => Batch(instanceId, "list_warnings", new { descriptionContains, limit, offset }, ct);
+
+    [McpServerTool(Name = "revit_model_statistics", ReadOnly = true, Idempotent = true, OpenWorld = false)]
+    [Description("Size and content of the active model: element counts by category, types, levels, grids, views, sheets, schedules, " +
+                 "rooms (placed, not placed, not enclosed), links, CAD imports, in-place families, worksets, warnings and file size. " +
+                 "Changes nothing.")]
+    public Task<string> ModelStatistics(
+        [Description("Also count annotation elements (tags, dimensions, text). Default false: model elements only.")] bool includeAnnotations = false,
+        [Description("Maximum categories listed (default 50, largest first).")] int limit = 50,
+        [Description(InstanceDesc)] string? instanceId = null,
+        CancellationToken ct = default)
+        => Batch(instanceId, "model_statistics", new { includeAnnotations, limit }, ct);
+
+    [McpServerTool(Name = "revit_parameter_fill_check", ReadOnly = true, Idempotent = true, OpenWorld = false)]
+    [Description("For each category and parameter name, counts the elements where the parameter is filled, empty (no value or blank " +
+                 "text) or missing (the element has no such parameter), and lists the element ids of the empty and missing ones. " +
+                 "Type parameters count when the element itself has none. A number of 0 counts as filled. Changes nothing.")]
+    public Task<string> ParameterFillCheck(
+        [Description("Categories, e.g. ['OST_Doors','OST_Rooms'] or UI names (at most 20).")] string[] categories,
+        [Description("Parameter names to check, as shown in Revit, or BuiltInParameter names (at most 20).")] string[] parameterNames,
+        [Description("Also look at type parameters when the element has no such parameter (default true).")] bool includeTypeParameters = true,
+        [Description("Only elements visible in this view id.")] long? viewId = null,
+        [Description("Maximum ids listed per finding (default 100); counts are always complete.")] int limit = 100,
+        [Description(InstanceDesc)] string? instanceId = null,
+        CancellationToken ct = default)
+        => Batch(instanceId, "parameter_fill_check", new { categories, parameterNames, includeTypeParameters, viewId, limit }, ct);
+
+    [McpServerTool(Name = "revit_model_health", ReadOnly = true, Idempotent = true, OpenWorld = false)]
+    [Description("A quick health check of the active model: warnings, rooms not placed or not enclosed, in-place families, imported CAD, " +
+                 "links that are not loaded, and views not on any sheet. Each check says ok or attention, with a count and some " +
+                 "element ids. Changes nothing. For unused families use revit_audit_families; for empty parameters use " +
+                 "revit_parameter_fill_check.")]
+    public Task<string> ModelHealth(
+        [Description("Maximum ids listed per check (default 50).")] int limit = 50,
+        [Description(InstanceDesc)] string? instanceId = null,
+        CancellationToken ct = default)
+        => Batch(instanceId, "model_health", new { limit }, ct);
+
     [McpServerTool(Name = "revit_quantity_takeoff", ReadOnly = true, Idempotent = true, OpenWorld = false)]
     [Description("Counts and sums length, area and volume for categories, grouped by type, level and/or material, in the " +
                  "units you ask for. Excludes non-primary design options, nested sub-components, demolished elements and " +
@@ -379,9 +562,10 @@ public sealed class RevitTools(HostGateway gateway, ScriptCompiler compiler)
         [Description("Fields (also in 'fields') to total.")] string[]? totals = null,
         [Description("One row per element (default true). False collapses rows that sort together.")] bool itemize = true,
         [Description("Show a grand total row.")] bool grandTotal = false,
+        [Description(DryRunDesc)] bool dryRun = false,
         [Description(InstanceDesc)] string? instanceId = null,
         CancellationToken ct = default)
-        => Batch(instanceId, "create_schedule", new { category, name, fields, kind, sortBy, totals, itemize, grandTotal }, ct);
+        => Batch(instanceId, "create_schedule", new { category, name, fields, kind, sortBy, totals, itemize, grandTotal, dryRun }, ct);
 
     private const string FileNameDesc = "Optional file name without folder; the extension is added. Existing files are never overwritten.";
 
@@ -422,6 +606,20 @@ public sealed class RevitTools(HostGateway gateway, ScriptCompiler compiler)
         CancellationToken ct = default)
         => Export(instanceId, "export_ifc", new { fileName, version, viewId, baseQuantities }, ct);
 
+    [McpServerTool(Name = "revit_export_nwc", ReadOnly = false, Destructive = false, Idempotent = false, OpenWorld = false)]
+    [Description("Exports the active project to a Navisworks cache file (.nwc) in the export folder. The model is left unchanged. " +
+                 "Needs Autodesk's \"Navisworks NWC Export Utility\" for this Revit year installed in Revit (a separate download); " +
+                 "without it the call fails and says so. Large models take several minutes.")]
+    public Task<string> ExportNwc(
+        [Description(FileNameDesc)] string? fileName = null,
+        [Description("Only export what this 3D view shows. Omit for the whole model.")] long? viewId = null,
+        [Description("Include linked Revit models (default false).")] bool exportLinks = false,
+        [Description("'Shared' or 'Internal' coordinates. Omit for Revit's default.")] string? coordinates = null,
+        [Description("Divide the file into one part per level (default false).")] bool divideFileIntoLevels = false,
+        [Description(InstanceDesc)] string? instanceId = null,
+        CancellationToken ct = default)
+        => Export(instanceId, "export_nwc", new { fileName, viewId, exportLinks, coordinates, divideFileIntoLevels }, ct);
+
     [McpServerTool(Name = "revit_export_schedule", ReadOnly = false, Destructive = false, Idempotent = false, OpenWorld = false)]
     [Description("Writes a whole schedule, as displayed in Revit (title, column headings, then every data row; the blank row " +
                  "under the headings is left out), to a CSV or XLSX file in the export folder. Does not change the model.")]
@@ -438,9 +636,10 @@ public sealed class RevitTools(HostGateway gateway, ScriptCompiler compiler)
     [Description("Sets parameter values on elements in one undoable transaction. All updates succeed or none are applied.")]
     public Task<string> SetParameters(
         [Description("Updates to apply.")] List<ParameterUpdate> updates,
+        [Description(DryRunDesc)] bool dryRun = false,
         [Description(InstanceDesc)] string? instanceId = null,
         CancellationToken ct = default)
-        => Call(instanceId, "set_parameters", new { updates }, ct);
+        => Call(instanceId, "set_parameters", new { updates, dryRun }, ct);
 
     [McpServerTool(Name = "revit_create_walls", ReadOnly = false, Destructive = false, Idempotent = false, OpenWorld = false)]
     [Description("Creates straight walls on a level in one undoable transaction. Returns the new element ids.")]
@@ -451,18 +650,129 @@ public sealed class RevitTools(HostGateway gateway, ScriptCompiler compiler)
         [Description("Unconnected wall height in 'units'.")] double height,
         [Description("Wall type id (see revit_list_elements category 'OST_Walls' typesOnly=true). Defaults to the document's default wall type.")] long? wallTypeId = null,
         [Description("Create as structural walls (default false).")] bool structural = false,
+        [Description(DryRunDesc)] bool dryRun = false,
         [Description(InstanceDesc)] string? instanceId = null,
         CancellationToken ct = default)
-        => Call(instanceId, "create_walls", new { walls, units, levelId, height, wallTypeId, structural }, ct);
+        => Call(instanceId, "create_walls", new { walls, units, levelId, height, wallTypeId, structural, dryRun }, ct);
+
+    [McpServerTool(Name = "revit_create_levels", ReadOnly = false, Destructive = false, Idempotent = false, OpenWorld = false)]
+    [Description("Creates levels at given elevations in one undoable transaction; all are created or none. Optionally creates a floor " +
+                 "plan view for each. Rename or move levels later with revit_set_parameters.")]
+    public Task<string> CreateLevels(
+        [Description("Levels to create.")] List<LevelSpec> levels,
+        [Description("Length unit of the elevations: 'mm', 'cm', 'm', 'ft' or 'in'.")] string units,
+        [Description("Also create a floor plan view for each new level (default false).")] bool createFloorPlans = false,
+        [Description(DryRunDesc)] bool dryRun = false,
+        [Description(InstanceDesc)] string? instanceId = null,
+        CancellationToken ct = default)
+        => Call(instanceId, "create_levels", new { levels, units, createFloorPlans, dryRun }, ct);
+
+    [McpServerTool(Name = "revit_create_grids", ReadOnly = false, Destructive = false, Idempotent = false, OpenWorld = false)]
+    [Description("Creates straight grid lines in one undoable transaction; all are created or none. Arcs and multi-segment grids " +
+                 "are not covered (use revit_execute_csharp).")]
+    public Task<string> CreateGrids(
+        [Description("Grids to create.")] List<GridSpec> grids,
+        [Description("Length unit of all coordinates: 'mm', 'cm', 'm', 'ft' or 'in'.")] string units,
+        [Description(DryRunDesc)] bool dryRun = false,
+        [Description(InstanceDesc)] string? instanceId = null,
+        CancellationToken ct = default)
+        => Call(instanceId, "create_grids", new { grids, units, dryRun }, ct);
+
+    [McpServerTool(Name = "revit_create_rooms", ReadOnly = false, Destructive = false, Idempotent = false, OpenWorld = false)]
+    [Description("Creates rooms on a level in one undoable transaction; all are created or none. Give points inside closed " +
+                 "boundaries (walls, room-separation lines), and/or fillLevel to place a room in every closed boundary on the " +
+                 "level that has none. A point that is not enclosed makes the whole call fail with its index. Rooms use the " +
+                 "active view's phase.")]
+    public Task<string> CreateRooms(
+        [Description("Level id (see revit_list_levels).")] long levelId,
+        [Description("Rooms to create at points. Needs 'units'.")] List<RoomSpec>? rooms = null,
+        [Description("Length unit of the points: 'mm', 'cm', 'm', 'ft' or 'in'. Required with 'rooms'.")] string? units = null,
+        [Description("Also create a room in every enclosed region on the level that has none (default false). Regions that already have a room are skipped and counted.")] bool fillLevel = false,
+        [Description(DryRunDesc)] bool dryRun = false,
+        [Description(InstanceDesc)] string? instanceId = null,
+        CancellationToken ct = default)
+        => Call(instanceId, "create_rooms", new { levelId, rooms, units, fillLevel, dryRun }, ct);
+
+    [McpServerTool(Name = "revit_create_family_instances", ReadOnly = false, Destructive = false, Idempotent = false, OpenWorld = false)]
+    [Description("Places loaded family types on a level in one undoable transaction; all are placed or none. Covers furniture, " +
+                 "columns, equipment and other families placed by a point, and doors and windows, which go into a wall. " +
+                 "Families placed on faces, work planes, along curves (beams) or between levels are refused (use " +
+                 "revit_execute_csharp). Load missing families first with revit_load_families.")]
+    public Task<string> CreateFamilyInstances(
+        [Description("Level id (see revit_list_levels). Walls hosting doors and windows are looked for on this level.")] long levelId,
+        [Description("Length unit of all coordinates: 'mm', 'cm', 'm', 'ft' or 'in'.")] string units,
+        [Description("Instances to place.")] List<InstanceSpec> instances,
+        [Description("How far a door or window point may be from its wall, in 'units' (default 0.5 m).")] double? maxHostDistance = null,
+        [Description(DryRunDesc)] bool dryRun = false,
+        [Description(InstanceDesc)] string? instanceId = null,
+        CancellationToken ct = default)
+        => Call(instanceId, "create_family_instances", new { levelId, units, instances, maxHostDistance, dryRun }, ct);
+
+    [McpServerTool(Name = "revit_create_floors", ReadOnly = false, Destructive = false, Idempotent = false, OpenWorld = false)]
+    [Description("Creates flat floors from closed outlines on a level in one undoable transaction; all are created or none. " +
+                 "Straight edges only; sloped floors, openings and curved edges are not covered (use revit_execute_csharp).")]
+    public Task<string> CreateFloors(
+        [Description("Level id (see revit_list_levels).")] long levelId,
+        [Description("Length unit of all coordinates: 'mm', 'cm', 'm', 'ft' or 'in'.")] string units,
+        [Description("Floors to create.")] List<FloorSpec> floors,
+        [Description("Height of the floor above the level, in 'units' (default 0).")] double? heightOffset = null,
+        [Description("Create as structural floors (default false).")] bool structural = false,
+        [Description(DryRunDesc)] bool dryRun = false,
+        [Description(InstanceDesc)] string? instanceId = null,
+        CancellationToken ct = default)
+        => Call(instanceId, "create_floors", new { levelId, units, floors, heightOffset, structural, dryRun }, ct);
+
+    [McpServerTool(Name = "revit_create_roofs", ReadOnly = false, Destructive = false, Idempotent = false, OpenWorld = false)]
+    [Description("Creates roofs by footprint from closed outlines on a level in one undoable transaction; all are created or none. " +
+                 "Every edge slopes by the same angle (0 gives a flat roof). Mixed slopes, gables, extrusion roofs and openings " +
+                 "are not covered (use revit_execute_csharp).")]
+    public Task<string> CreateRoofs(
+        [Description("Level id of the roof's base (see revit_list_levels).")] long levelId,
+        [Description("Length unit of all coordinates: 'mm', 'cm', 'm', 'ft' or 'in'.")] string units,
+        [Description("Roofs to create.")] List<RoofSpec> roofs,
+        [Description("Slope of every edge in degrees (default 0, flat), 0 up to 90 (not including 90).")] double? slope = null,
+        [Description("Height of the roof base above the level, in 'units' (default 0).")] double? heightOffset = null,
+        [Description(DryRunDesc)] bool dryRun = false,
+        [Description(InstanceDesc)] string? instanceId = null,
+        CancellationToken ct = default)
+        => Call(instanceId, "create_roofs", new { levelId, units, roofs, slope, heightOffset, dryRun }, ct);
+
+    [McpServerTool(Name = "revit_create_beams", ReadOnly = false, Destructive = false, Idempotent = false, OpenWorld = false)]
+    [Description("Places straight structural framing (beams) between two points in one undoable transaction; all are placed or none. " +
+                 "The family must be loaded (revit_load_families, revit_list_families).")]
+    public Task<string> CreateBeams(
+        [Description("Level id the beams belong to (see revit_list_levels).")] long levelId,
+        [Description("Length unit of all coordinates: 'mm', 'cm', 'm', 'ft' or 'in'.")] string units,
+        [Description("Beams to place.")] List<BeamSpec> beams,
+        [Description(DryRunDesc)] bool dryRun = false,
+        [Description(InstanceDesc)] string? instanceId = null,
+        CancellationToken ct = default)
+        => Call(instanceId, "create_beams", new { levelId, units, beams, dryRun }, ct);
+
+    [McpServerTool(Name = "revit_create_dimensions", ReadOnly = false, Destructive = false, Idempotent = false, OpenWorld = false)]
+    [Description("Creates linear dimensions in a plan view in one undoable transaction; all are created or none. Each dimension " +
+                 "measures between grids, wall faces and family instances (column, door and window centres or edges) along a " +
+                 "line you give, which must run square to them (references that are not are refused). Returns the measured values in 'units'. Section, elevation and " +
+                 "3D views, and other element kinds, are not covered (use revit_execute_csharp).")]
+    public Task<string> CreateDimensions(
+        [Description("Plan view id (revit_list_views). The elements must be visible in it.")] long viewId,
+        [Description("Length unit of the line points and returned values: 'mm', 'cm', 'm', 'ft' or 'in'.")] string units,
+        [Description("Dimensions to create.")] List<RevitDimensionSpec> dimensions,
+        [Description("Dimension type id. Defaults to the project's default linear dimension type.")] long? dimensionTypeId = null,
+        [Description(DryRunDesc)] bool dryRun = false,
+        [Description(InstanceDesc)] string? instanceId = null,
+        CancellationToken ct = default)
+        => Call(instanceId, "create_dimensions", new { viewId, units, dimensions, dimensionTypeId, dryRun }, ct);
 
     [McpServerTool(Name = "revit_delete_elements", ReadOnly = false, Destructive = true, Idempotent = true, OpenWorld = false)]
     [Description("Deletes elements in one undoable transaction. Revit also deletes dependents (e.g. hosted doors); " +
                  "all deleted ids are returned.")]
     public Task<string> DeleteElements(
         [Description("Element ids to delete.")] long[] elementIds,
+        [Description(DryRunDesc)] bool dryRun = false,
         [Description(InstanceDesc)] string? instanceId = null,
         CancellationToken ct = default)
-        => Call(instanceId, "delete_elements", new { elementIds }, ct);
+        => Call(instanceId, "delete_elements", new { elementIds, dryRun }, ct);
 
     [McpServerTool(Name = "revit_execute_csharp", ReadOnly = false, Destructive = true, Idempotent = false, OpenWorld = false)]
     [Description(
@@ -473,7 +783,9 @@ public sealed class RevitTools(HostGateway gateway, ScriptCompiler compiler)
         "Use 'return <value>;' to return data (primitives, collections, anonymous objects, Elements, XYZ...). " +
         "If transactionName is given the code runs inside that transaction (committed on success, rolled back on " +
         "exception) and must not start its own Transaction. Omit it for read-only code or when managing transactions yourself. " +
-        "Revit internal units are feet and radians; convert with UnitUtils.")]
+        "Revit internal units are feet and radians; convert with UnitUtils. " +
+        "Code without a transactionName is read-only: you may run it straight away, but then put the code in your answer so the user sees what ran. " +
+        "Show code that changes the model (a transactionName) first and wait for a yes. It runs with the user's Windows rights.")]
     public async Task<string> ExecuteCSharp(
         [Description("C# statements forming a method body.")] string code,
         [Description("Wrap the code in a transaction with this name (shown in Undo).")] string? transactionName = null,

@@ -6,9 +6,9 @@
 
 # Autodesk MCP User Manual
 
-Last updated: 2026-12-04 (version 0.6.3)
+Last updated: 2026-12-11 (version 0.8.3)
 
-Autodesk MCP lets Claude read and edit the Revit or AutoCAD model you have open, on your own Windows PC, from plain-language requests. This manual covers version 0.6.3: Part 1 is for everyday users, Part 2 for IT staff who install it. An Arabic version follows [below](#arabic).
+Autodesk MCP lets Claude read and edit the Revit or AutoCAD model you have open, on your own Windows PC, from plain-language requests. This manual covers version 0.7.0: Part 1 is for everyday users, Part 2 for IT staff who install it. An Arabic version follows [below](#arabic).
 
 ## Part 1 — For everyday users
 
@@ -18,9 +18,9 @@ Claude works on the file open in Revit or AutoCAD 2022–2027 on the same PC. No
 
 | Area | Revit | AutoCAD |
 | --- | --- | --- |
-| Read | Project info, levels, views, elements and their parameters, the current selection, schedule data; since version 0.5.0 also families (with an audit), linked models and quantity take-offs | Drawing info, layers, entities and their properties, blocks |
-| Change | Set parameters, create walls, delete elements, change the selection; since version 0.5.0 also create views and sheets, place views on sheets, tag elements, load families, reload linked models and create schedules | Create layers, draw lines, polylines, arcs, circles and text, move or modify entities, insert blocks, run commands; since version 0.5.0 also dimensions, multileaders, tables, attribute editing and block explode |
-| Export (since version 0.5.0) | PDF and DWG from views and sheets, IFC, schedules as CSV or Excel (XLSX) | PDF from layouts, a DWG copy (optionally an older format) |
+| Read | Project info, levels, views, elements and their parameters, the current selection, schedule data; since version 0.5.0 also families (with an audit), linked models and quantity take-offs; since version 0.7.0 also the model's warnings, counts and statistics, a health check and a check for empty parameters | Drawing info, layers, entities and their properties, blocks |
+| Change | Set parameters, create walls, delete elements, change the selection; since version 0.5.0 also create views and sheets, place views on sheets, tag elements, load families, reload linked models and create schedules; since version 0.7.0 also create levels, grids, rooms, doors, windows and furniture (from loaded families), floors, roofs, beams and dimensions | Create layers, draw lines, polylines, arcs, circles and text, move or modify entities, insert blocks, run commands; since version 0.5.0 also dimensions, multileaders, tables, attribute editing and block explode |
+| Export (since version 0.5.0) | PDF and DWG from views and sheets, IFC, Navisworks (NWC, since 0.8.0), schedules as CSV or Excel (XLSX) | PDF from layouts, a DWG copy (optionally an older format) |
 | Advanced | Run a short C# script for anything else | Run a short C# script for anything else |
 
 Exported files go to **Documents\AutodeskMcp Exports** (IT can choose another folder). Nothing there is overwritten: a taken name gets " (2)".
@@ -52,6 +52,9 @@ Write what you want in plain words, in English or Arabic. Name the program when 
 | Schedules | "Show the data of the Door Schedule." |
 | Export | "Export sheets A101 and A102 to one PDF." / "Save the Door Schedule as Excel." |
 | Model | "Create a wall on Level 1 from 0,0 to 6000,0 mm, 3000 mm high." |
+| Model health | "Run a health check on the model." / "List the model's warnings." / "Which doors have an empty Fire Rating?" |
+| Create elements | "Add Level 3 at 9 m." / "Put a single door in the wall nearest 2000,0 on Level 1." / "Create a 6 m × 4 m floor on Level 1." |
+| Dimensions | "Dimension between grids A and B in the Level 1 plan." |
 | Views and sheets | "Create sheet A101 'Ground Floor' and put the Level 1 floor plan in the middle of it." |
 | Families | "Audit the families in this project." / "Load the single door from the family folder." |
 | Linked models | "Which links are not loaded?" / "List the levels in the structural link." |
@@ -197,7 +200,8 @@ With the Claude Desktop extension, change `allowModifications`, `allowCodeExecut
   "allowCodeExecution": true,
   "mainThreadTimeoutSeconds": 120,
   "exportFolder": "",
-  "familyFolders": ""
+  "familyFolders": "",
+  "confirmSaveAndSync": true
 }
 ```
 
@@ -205,6 +209,7 @@ With the Claude Desktop extension, change `allowModifications`, `allowCodeExecut
 | --- | --- | --- |
 | `familyFolders` (since 0.5.0) | empty: `Documents\AutodeskMcp Families` and Revit's library paths | Full paths separated by `;`: the only folders families can be loaded from |
 | `exportFolder` (since 0.5.0) | empty: `Documents\AutodeskMcp Exports` | A full path (local or network share): the only folder exports write to. Exports also work when changes are disabled |
+| `confirmSaveAndSync` (since 0.8.0) | true | true: Revit shows a Yes/No dialog before `revit_save_document` and `revit_sync_with_central` act, and only you can answer it. false: they act without asking (they still need `allowModifications`) |
 | `enabled` | true | false: the add-in does not accept connections at all |
 | `allowModifications` | true | false: read-only; every tool that changes a model or drawing is refused |
 | `allowCodeExecution` | true | false: C# scripts are refused, and (since 0.5.0) so is `autocad_send_command`, which can run AutoLISP |
@@ -244,9 +249,9 @@ Source code, issues and releases: [github.com/s81/Autodesk--mcp](https://github.
 
 # دليل استخدام Autodesk MCP
 
-آخر تحديث: 2026-12-04 (الإصدار 0.6.3)
+آخر تحديث: 2026-12-11 (الإصدار 0.8.3)
 
-يتيح Autodesk MCP لـ Claude أن يقرأ ويعدّل نموذج Revit أو رسم AutoCAD المفتوح على جهازك، بطلبات بلغة عادية. يغطي هذا الدليل الإصدار 0.6.3: الجزء الأول للمستخدمين يوميًا، والجزء الثاني لفريق تقنية المعلومات الذي يقوم بالتثبيت. أسماء القوائم والأوامر مكتوبة بالإنجليزية كما تظهر في البرامج.
+يتيح Autodesk MCP لـ Claude أن يقرأ ويعدّل نموذج Revit أو رسم AutoCAD المفتوح على جهازك، بطلبات بلغة عادية. يغطي هذا الدليل الإصدار 0.7.0: الجزء الأول للمستخدمين يوميًا، والجزء الثاني لفريق تقنية المعلومات الذي يقوم بالتثبيت. أسماء القوائم والأوامر مكتوبة بالإنجليزية كما تظهر في البرامج.
 
 ## الجزء الأول — للمستخدمين
 
@@ -256,9 +261,9 @@ Source code, issues and releases: [github.com/s81/Autodesk--mcp](https://github.
 
 | المجال | Revit | AutoCAD |
 | --- | --- | --- |
-| القراءة | بيانات المشروع، المستويات (Levels)، المناظر (Views)، العناصر ومعاملاتها (Parameters)، التحديد الحالي، بيانات الجداول (Schedules)؛ ومنذ الإصدار 0.5.0 أيضًا العائلات (Families) مع تدقيقها، والنماذج المرتبطة (Links) وحصر الكميات | بيانات الرسم، الطبقات (Layers)، الكائنات وخصائصها، البلوكات (Blocks) |
-| التعديل | تعبئة المعاملات، إنشاء الجدران، حذف العناصر، تغيير التحديد؛ ومنذ الإصدار 0.5.0 أيضًا إنشاء المناظر واللوحات، ووضع المناظر على اللوحات، ووضع الوسوم (Tags) على العناصر، وتحميل العائلات، وإعادة تحميل النماذج المرتبطة، وإنشاء الجداول | إنشاء الطبقات، رسم الخطوط والخطوط المتعددة والأقواس والدوائر والنصوص، نقل الكائنات أو تعديلها، إدراج البلوكات، تنفيذ الأوامر؛ ومنذ الإصدار 0.5.0 أيضًا الأبعاد (Dimensions) وأسهم الملاحظات (Multileaders) والجداول وتعديل سمات البلوكات (Attributes) وتفكيك البلوكات (Explode) |
-| التصدير (منذ الإصدار 0.5.0) | PDF وDWG من المناظر واللوحات (Sheets)، وIFC، والجداول بصيغة CSV أو Excel (XLSX) | PDF من الـ Layouts، ونسخة DWG (بصيغة أقدم اختياريًا) |
+| القراءة | بيانات المشروع، المستويات (Levels)، المناظر (Views)، العناصر ومعاملاتها (Parameters)، التحديد الحالي، بيانات الجداول (Schedules)؛ ومنذ الإصدار 0.5.0 أيضًا العائلات (Families) مع تدقيقها، والنماذج المرتبطة (Links) وحصر الكميات؛ ومنذ الإصدار 0.7.0 أيضًا تحذيرات النموذج (Warnings) وإحصاءاته، وفحص سلامة النموذج، وفحص المعاملات الفارغة | بيانات الرسم، الطبقات (Layers)، الكائنات وخصائصها، البلوكات (Blocks) |
+| التعديل | تعبئة المعاملات، إنشاء الجدران، حذف العناصر، تغيير التحديد؛ ومنذ الإصدار 0.5.0 أيضًا إنشاء المناظر واللوحات، ووضع المناظر على اللوحات، ووضع الوسوم (Tags) على العناصر، وتحميل العائلات، وإعادة تحميل النماذج المرتبطة، وإنشاء الجداول؛ ومنذ الإصدار 0.7.0 أيضًا إنشاء المستويات والمحاور (Grids) والغرف والأبواب والنوافذ والأثاث (من العائلات المحمّلة) والأرضيات والأسقف والجسور (Beams) والأبعاد (Dimensions) | إنشاء الطبقات، رسم الخطوط والخطوط المتعددة والأقواس والدوائر والنصوص، نقل الكائنات أو تعديلها، إدراج البلوكات، تنفيذ الأوامر؛ ومنذ الإصدار 0.5.0 أيضًا الأبعاد (Dimensions) وأسهم الملاحظات (Multileaders) والجداول وتعديل سمات البلوكات (Attributes) وتفكيك البلوكات (Explode) |
+| التصدير (منذ الإصدار 0.5.0) | PDF وDWG من المناظر واللوحات (Sheets)، وIFC، وNavisworks (NWC، منذ 0.8.0)، والجداول بصيغة CSV أو Excel (XLSX) | PDF من الـ Layouts، ونسخة DWG (بصيغة أقدم اختياريًا) |
 | متقدم | تشغيل سكربت C# قصير لأي مهمة أخرى | تشغيل سكربت C# قصير لأي مهمة أخرى |
 
 تُحفظ الملفات المصدَّرة في **Documents\AutodeskMcp Exports** (يمكن لفريق تقنية المعلومات اختيار مجلد آخر). لا يُستبدَل أي ملف موجود: الاسم المستخدَم يُضاف إليه " (2)".
@@ -290,6 +295,9 @@ Source code, issues and releases: [github.com/s81/Autodesk--mcp](https://github.
 | الجداول | "اعرض بيانات Door Schedule." |
 | التصدير | "صدّر اللوحتين A101 وA102 في ملف PDF واحد." / "احفظ Door Schedule كملف Excel." |
 | النمذجة | "أنشئ جدارًا في Level 1 من 0,0 إلى 6000,0 ملم بارتفاع 3000 ملم." |
+| سلامة النموذج | "افحص سلامة النموذج." / "اسرد تحذيرات النموذج." / "ما الأبواب التي معامل Fire Rating فيها فارغ؟" |
+| إنشاء العناصر | "أضف Level 3 على ارتفاع 9 م." / "ضع بابًا مفردًا في أقرب جدار إلى النقطة 2000,0 في Level 1." / "أنشئ أرضية 6 م × 4 م في Level 1." |
+| الأبعاد | "ضع بُعدًا بين المحورين A وB في مسقط Level 1." |
 | المناظر واللوحات | "أنشئ اللوحة A101 باسم 'Ground Floor' وضع مسقط Level 1 في وسطها." |
 | العائلات | "دقّق العائلات في هذا المشروع." / "حمّل عائلة الباب المفرد من مجلد العائلات." |
 | النماذج المرتبطة | "ما الروابط غير المحمّلة؟" / "اسرد المستويات في الرابط الإنشائي." |
@@ -435,7 +443,8 @@ powershell -ExecutionPolicy Bypass -File scripts\install.ps1 -Uninstall
   "allowCodeExecution": true,
   "mainThreadTimeoutSeconds": 120,
   "exportFolder": "",
-  "familyFolders": ""
+  "familyFolders": "",
+  "confirmSaveAndSync": true
 }
 ```
 
@@ -443,6 +452,7 @@ powershell -ExecutionPolicy Bypass -File scripts\install.ps1 -Uninstall
 | --- | --- | --- |
 | `familyFolders` (منذ 0.5.0) | فارغ: `Documents\AutodeskMcp Families` ومجلدات مكتبة Revit | مسارات كاملة مفصولة بـ `;`: المجلدات الوحيدة التي يمكن تحميل العائلات منها |
 | `exportFolder` (منذ 0.5.0) | فارغ: `Documents\AutodeskMcp Exports` | مسار كامل (محلي أو مجلد شبكة): المجلد الوحيد الذي تكتب فيه أدوات التصدير. يعمل التصدير أيضًا عند إيقاف التعديلات |
+| `confirmSaveAndSync` (منذ 0.8.0) | true | true: يعرض Revit نافذة نعم/لا قبل أن تعمل `revit_save_document` و`revit_sync_with_central`، ولا يستطيع الإجابة عنها إلا أنت. false: تعملان دون سؤال (وتحتاجان إلى `allowModifications`) |
 | `enabled` | true | false: لا تقبل الإضافة أي اتصال |
 | `allowModifications` | true | false: قراءة فقط؛ تُرفض كل أداة تغيّر النموذج أو الرسم |
 | `allowCodeExecution` | true | false: تُرفض سكربتات C#، وكذلك (منذ 0.5.0) الأداة `autocad_send_command` لأنها تستطيع تشغيل AutoLISP |

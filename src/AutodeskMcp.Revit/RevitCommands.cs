@@ -17,7 +17,21 @@ namespace AutodeskMcp.Revit;
 /// <summary>Bridge methods implemented against the Revit API. Every handler runs on Revit's API thread.</summary>
 internal static class RevitCommands
 {
-    public static IEnumerable<BridgeCommand> Create(RevitDispatcher dispatcher, BridgeConfig config) => new[]
+    /// <summary>Tools that accept <c>dryRun</c>: all that change the model through one RevitTransactions.Run.</summary>
+    private static readonly HashSet<string> DryRunCommands = new(StringComparer.Ordinal)
+    {
+        "create_views", "create_sheets", "place_views", "move_viewports", "tag_elements", "load_families", "create_schedule",
+        "create_levels", "create_grids", "create_rooms", "create_family_instances", "create_floors", "create_roofs",
+        "create_beams", "create_dimensions", "set_parameters", "create_walls", "delete_elements",
+    };
+
+    public static IEnumerable<BridgeCommand> Create(RevitDispatcher dispatcher, BridgeConfig config) => CreateAll(dispatcher, config)
+        .Select(c => DryRunCommands.Contains(c.Name)
+            ? new BridgeCommand(c.Name, p => RevitTransactions.WithDryRun(p, c.Handler)) { Modifies = c.Modifies, ExecutesCode = c.ExecutesCode, RequiresMainThread = c.RequiresMainThread }
+            : c)
+        .ToList();
+
+    private static IEnumerable<BridgeCommand> CreateAll(RevitDispatcher dispatcher, BridgeConfig config) => new[]
     {
         new BridgeCommand("session_info", _ => SessionInfo()),
         new BridgeCommand("list_elements", ListElements),
@@ -31,6 +45,7 @@ internal static class RevitCommands
         new BridgeCommand("export_pdf", p => RevitExports.Pdf(Doc, config, p)),
         new BridgeCommand("export_dwg", p => RevitExports.Dwg(Doc, config, p)),
         new BridgeCommand("export_ifc", p => RevitExports.Ifc(Doc, config, p)),
+        new BridgeCommand("export_nwc", p => RevitExports.Nwc(Doc, config, p)),
         new BridgeCommand("export_schedule", p => RevitExports.Schedule(Doc, config, p)),
         new BridgeCommand("get_sheet", p => RevitDocumentation.GetSheet(Doc, p)),
         new BridgeCommand("open_view", p => RevitDocumentation.OpenView(UiDoc, p)),
@@ -46,8 +61,22 @@ internal static class RevitCommands
         new BridgeCommand("list_links", p => RevitLinks.List(Doc, p)),
         new BridgeCommand("list_linked_elements", p => RevitLinks.Elements(Doc, p)),
         new BridgeCommand("reload_links", p => RevitLinks.Reload(Doc, p)) { Modifies = true },
+        new BridgeCommand("list_warnings", p => RevitHealth.Warnings(Doc, p)),
+        new BridgeCommand("model_statistics", p => RevitHealth.Statistics(Doc, p)),
+        new BridgeCommand("parameter_fill_check", p => RevitHealth.ParameterFill(Doc, p)),
+        new BridgeCommand("model_health", p => RevitHealth.Health(Doc, p)),
         new BridgeCommand("quantity_takeoff", p => RevitQuantities.Takeoff(Doc, p)),
         new BridgeCommand("create_schedule", p => RevitQuantities.CreateSchedule(Doc, p)) { Modifies = true },
+        new BridgeCommand("create_levels", p => RevitDatums.CreateLevels(Doc, p)) { Modifies = true },
+        new BridgeCommand("create_grids", p => RevitDatums.CreateGrids(Doc, p)) { Modifies = true },
+        new BridgeCommand("create_rooms", p => RevitDatums.CreateRooms(Doc, p)) { Modifies = true },
+        new BridgeCommand("create_family_instances", p => RevitInstances.Create(Doc, p)) { Modifies = true },
+        new BridgeCommand("create_floors", p => RevitShapes.CreateFloors(Doc, p)) { Modifies = true },
+        new BridgeCommand("create_roofs", p => RevitShapes.CreateRoofs(Doc, p)) { Modifies = true },
+        new BridgeCommand("create_beams", p => RevitShapes.CreateBeams(Doc, p)) { Modifies = true },
+        new BridgeCommand("create_dimensions", p => RevitDimensions.Create(Doc, p)) { Modifies = true },
+        new BridgeCommand("save_document", p => RevitSave.Save(Doc, config, p)) { Modifies = true },
+        new BridgeCommand("sync_with_central", p => RevitSave.Sync(Doc, config, p)) { Modifies = true },
         new BridgeCommand("set_parameters", SetParameters) { Modifies = true },
         new BridgeCommand("create_walls", CreateWalls) { Modifies = true },
         new BridgeCommand("delete_elements", DeleteElements) { Modifies = true },

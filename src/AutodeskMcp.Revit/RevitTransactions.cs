@@ -68,14 +68,53 @@ internal static class RevitTransactions
         }
     }
 
+    [ThreadStatic] private static bool _dryRun;
+
+    /// <summary>
+    /// Runs <paramref name="handler"/> for one request. When the request has <c>dryRun: true</c>, every
+    /// <see cref="Run"/> inside it is undone afterwards, so the model is left exactly as it was.
+    /// </summary>
+    public static JsonNode? WithDryRun(JsonObject p, Func<JsonObject, JsonNode?> handler)
+    {
+        bool dry = p.Bool("dryRun", false);
+        _dryRun = dry;
+        try { return handler(p); }
+        finally { _dryRun = false; }
+    }
+
     /// <summary>
     /// Runs <paramref name="body"/> in a named transaction (one Undo step). Any exception rolls back.
-    /// The returned object has "result" and, if any, "warnings".
+    /// The returned object has "result" and, if any, "warnings". In a dry run the transaction is committed
+    /// inside a transaction group, so Revit applies its own checks and failures, and the group is then rolled
+    /// back: the reply says what would happen and nothing stays in the model or in the Undo list.
     /// </summary>
     public static JsonObject Run(Document doc, string name, Func<JsonNode?> body)
     {
         if (doc.IsReadOnly) throw new BridgeException("The active document is read-only.");
         if (doc.IsModifiable) throw new BridgeException("The document already has an open transaction; finish the active edit in Revit first.");
+
+        if (!_dryRun) return RunTransaction(doc, name, body);
+
+        using var group = new TransactionGroup(doc, "MCP dry run: " + name);
+        group.Start();
+        JsonObject response;
+        try
+        {
+            response = RunTransaction(doc, name, body);
+        }
+        catch
+        {
+            if (group.HasStarted() && !group.HasEnded()) group.RollBack();
+            throw;
+        }
+        if (group.HasStarted() && !group.HasEnded()) group.RollBack();
+        response["dryRun"] = true;
+        response["dryRunNote"] = "Dry run: nothing was changed. Ids of elements this edit would have created do not exist; run again without dryRun to make the change.";
+        return response;
+    }
+
+    private static JsonObject RunTransaction(Document doc, string name, Func<JsonNode?> body)
+    {
 
         var failures = new FailureCollector();
         using var transaction = new Transaction(doc, name);

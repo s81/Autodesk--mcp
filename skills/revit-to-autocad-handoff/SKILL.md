@@ -15,4 +15,4 @@ This writes to AutoCAD and only reads Revit. Follow `autodesk-safe-edit` for the
 6. **Write** (only after that yes). `autocad_create_layer` first (the layer must exist), then `autocad_create_entities` in batches (one undo step each). Draw schedule or room data as a table with `autocad_create_table`, and use `autocad_create_mleaders` for callouts.
 7. **Verify** with `autocad_list_entities` by layer and compare counts to the plan.
 
-Do not change Revit in this flow. Revit and AutoCAD each undo separately.
+Do not change Revit in this flow. Revit and AutoCAD each undo separately. In AutoCAD the handoff takes **two undo steps** (one for the layer, one for the entities, or more if you wrote in batches); say so in your final message, so the user presses Ctrl+Z the right number of times.

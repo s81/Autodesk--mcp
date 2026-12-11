@@ -69,17 +69,27 @@ Every tool with its parameters and access level: [tool catalog](docs/tools.md). 
 | `revit_create_sheets` | Batch of sheets with number, name and title block |
 | `revit_place_views` / `revit_move_viewports` | Views, legends and schedules onto a sheet; move viewports (**explicit `units`**) |
 | `revit_tag_elements` | Tag elements, rooms, spaces and areas in a view, by id or category; skips what is already tagged |
+| `revit_list_warnings` / `revit_model_statistics` | The model's warnings with the elements involved; element, view, room and link counts |
+| `revit_model_health` / `revit_parameter_fill_check` | A quick health check (warnings, rooms not placed or enclosed, in-place families, imported CAD, unloaded links, views not on sheets); elements with empty or missing parameters |
 | `revit_list_families` / `revit_audit_families` | Loaded families and types with instance counts; audit of types without instances, in-place families and likely copies (Revit's purge verdict on 2024+) |
 | `revit_list_family_files` / `revit_load_families` | Browse and load `.rfa` files from the allowed family folders; loaded families are kept unless `overwrite` |
 | `revit_list_links` / `revit_list_linked_elements` | Linked Revit models with status, path and placement; their elements in host coordinates |
 | `revit_reload_links` | Reload linked models (**cannot be undone**) |
+| `revit_save_document` / `revit_sync_with_central` | Save the open document in place, or synchronise a workshared model with its central model. Revit asks you first with a Yes/No dialog that the model cannot answer; both **cannot be undone** |
 | `revit_quantity_takeoff` | Count, length, area and volume by type, level and/or material, in the units you ask for |
 | `revit_create_schedule` | Schedules and material take-off schedules, with sorting and totals |
 | `revit_get_schedule_data` | Schedule header and body cells, as displayed |
 | `revit_export_pdf` / `revit_export_dwg` | Views and sheets to PDF (combined or one per view) or DWG (optional saved export setup and format) |
 | `revit_export_ifc` | The project (or one view's content) to IFC; the model is left unchanged |
+| `revit_export_nwc` | The project (or one 3D view) to a Navisworks `.nwc` file; needs Autodesk's "Navisworks NWC Export Utility" for your Revit year. Run on Revit 2026: files are written, but not yet opened in Navisworks |
 | `revit_export_schedule` | A whole schedule to CSV or XLSX |
 | `revit_set_parameters` | Batch parameter edits in one transaction; all apply or none do |
+| `revit_create_levels` / `revit_create_grids` | Levels at given elevations (optionally with floor plans); straight grid lines. Unique names checked first; all or none |
+| `revit_create_rooms` | Rooms at points inside closed boundaries, or one in every enclosed region of a level that has none |
+| `revit_create_family_instances` | Place loaded family types on a level: furniture, columns and equipment by point; doors and windows into a wall (nearest wall, or `hostId`). Other placement kinds are refused |
+| `revit_create_floors` / `revit_create_roofs` | Flat floors and footprint roofs from closed outlines of straight edges (roof edges share one slope angle); outlines are checked first; all or none |
+| `revit_create_beams` | Straight structural framing between two points from a loaded framing family |
+| `revit_create_dimensions` | Linear dimensions in a plan view between grids, wall faces and family instances along a line you give; chains supported; returns the measured values |
 | `revit_create_walls` | Straight walls; **explicit `units` required** (mm/cm/m/ft/in) |
 | `revit_delete_elements` | Delete (reports dependents that Revit also deleted) |
 | `revit_execute_csharp` | Run a C# method body with `uiapp`, `app`, `uidoc`, `doc`, `output`; optional auto-transaction |
@@ -97,7 +107,7 @@ Every tool with its parameters and access level: [tool catalog](docs/tools.md). 
 | `autocad_send_command` | Queue a command-line string (runs asynchronously) |
 | `autocad_execute_csharp` | Run a C# method body with `doc`, `db`, `ed`, `tr`, `output`; commit or abort |
 
-Each dedicated editing tool is a single Undo step. This is not guaranteed for `autocad_send_command` or
+Each dedicated editing tool is a single Undo step. Most Revit editing tools also take `dryRun: true`, which runs the edit, reports what it would do, and undoes it (not `revit_reload_links` or `revit_execute_csharp`). This is not guaranteed for `autocad_send_command` or
 C# scripts: they may take several Undo steps, and some effects, such as writing a file, can't be undone
 that way. Revit warnings are collected and returned instead of opening dialogs that would block Revit.
 Revit errors roll the transaction back with a readable message. AutoCAD writes are refused while a user
@@ -130,11 +140,11 @@ Every tool description Claude is offered uses context. Set `AUTODESK_MCP_TOOLSET
 
 | Toolset | Tools |
 |---|---|
-| `revit-core` | Session info, list/get/select elements, views, levels, set parameters, delete |
-| `revit-model` | Walls, quantity take-off, schedules |
-| `revit-docs` | Sheets, views, viewports, tags |
+| `revit-core` | Session info, list/get/select elements, views, levels, set parameters, delete, warnings, statistics, health and parameter-fill checks |
+| `revit-model` | Levels, grids, rooms, family instances, floors, roofs, beams, walls, quantity take-off, schedules |
+| `revit-docs` | Sheets, views, viewports, tags, dimensions |
 | `revit-families` | Families and linked models |
-| `revit-export` / `revit-script` | Exports / `revit_execute_csharp` |
+| `revit-save` / `revit-export` / `revit-script` | Save and synchronise (with a confirmation in Revit) / Exports / `revit_execute_csharp` |
 | `autocad-core` | Session info, layers, entities, blocks |
 | `autocad-annotation` | Dimensions, multileaders, tables, attributes, explode |
 | `autocad-export` / `autocad-script` | Exports / `autocad_execute_csharp` and `autocad_send_command` |
@@ -146,6 +156,33 @@ tools, 36,000 with `revit` and 9,000 with `revit-core`.
 `enable_toolsets` adds sets while the server runs and sends `tools/list_changed`; whether the new tools appear
 depends on the client. Toolsets save context; they are **not** a security control. Use `allowModifications` and
 `allowCodeExecution` for that.
+
+## How it compares
+
+Compared with two other open-source Revit MCP servers, from their public READMEs on 2026-12-11. I have not
+run them, and their features change, so check their repositories before relying on this table. "Not found" means
+the README did not mention it, not that it is missing.
+
+| | This project | [mcp-servers-for-revit](https://github.com/mcp-servers-for-revit/mcp-servers-for-revit) | [revit-model-mcp](https://github.com/sharafutdinovdi/revit-model-mcp) |
+|---|---|---|---|
+| Products | Revit and AutoCAD (+ verticals) | Revit | Revit |
+| Years | 2022–2027 | 2020–2026 | 2022–2027 |
+| Server | .NET, self-contained exe | TypeScript, needs Node.js 18+ | bundled with its MSI, no Python or .NET SDK needed |
+| Install | `.mcpb`, zips, PowerShell script | zip per Revit year, then edit Claude config | MSI (Intune/SCCM guides), ZIP, MCPB |
+| Create elements | Revit: levels, grids, rooms, walls, floors, roofs, beams, doors, windows, furniture and columns (from loaded families), views, sheets, dimensions. AutoCAD: layers, entities, blocks, dimensions, tables. Straight edges only | doors/windows/furniture, walls/beams/pipes, floors/ceilings/roofs, grids, levels, rooms, dimensions, structural framing systems | not found |
+| Read and audit | elements, schedules, families (with audit), links, quantity take-off, warnings, model statistics, model health, empty-parameter check | views, selection, quantities, model statistics | model health, warnings, family and model audit, parameter-fill check, ISO 19650 issue register |
+| Exports | PDF, DWG, IFC, Navisworks (NWC), CSV/XLSX (own folder, never overwrites) | room data | PDF/image, Navisworks (NWC) |
+| Run your own code | `*_execute_csharp`, compiled in the server | `send_code_to_revit` (transaction mode) | saved tool packs of reviewed C# |
+| Edit safety | one Undo step per tool, all-or-none batches, dry run for Revit edits (live-tested on Revit 2026 only), read-only switch, code-off switch | per-command enable list in Revit | one named Undo per edit, read-only lock, dry run, confirmation for save/sync |
+| Guided skills | 12 Claude skills | none found | skills (for example ISO 19650) |
+| Live-tested | Revit 2024 and AutoCAD 2024 (tools up to 0.6); Revit 2026 only for the 12 Revit tools added in 0.7 (see [status](#status-what-has-and-hasnt-been-verified)) | integration tests against live Revit 2025/2026 | not found |
+
+**What the others have that this project does not:** confirmation
+prompts for save and sync (revit-model-mcp), saved and shareable tool packs, an MSI installer
+with Intune and SCCM guides (revit-model-mcp), a ribbon tab inside Revit, and pipe, room-data and structural
+framing-system creation (mcp-servers-for-revit). **What this project has that they do not mention:** AutoCAD support
+in the same server, quantity take-off, schedule creation and export, family loading, link reloading, IFC, NWC and DWG
+export into a folder that never overwrites, and a set of Claude skills that ask before they change anything.
 
 ## Build
 
@@ -303,10 +340,11 @@ Where files go:
 * Policy lives in `%LOCALAPPDATA%\AutodeskMcp\config.json` (see `deploy/config.example.json`). The add-in
   enforces it, so an MCP client can't bypass it:
   ```json
-  { "enabled": true, "allowModifications": true, "allowCodeExecution": true, "mainThreadTimeoutSeconds": 120, "exportFolder": "" }
+  { "enabled": true, "allowModifications": true, "allowCodeExecution": true, "mainThreadTimeoutSeconds": 120, "exportFolder": "", "confirmSaveAndSync": true }
   ```
   Set `allowCodeExecution: false` to turn off the `*_execute_csharp` tools and `autocad_send_command` (which can run AutoLISP; v0.4.0 and earlier do not block it), and `allowModifications: false`
-  for read-only use (exports still write files into `exportFolder`). Restart the host app after changing the
+  for read-only use (exports still write files into `exportFolder`). `revit_save_document` and `revit_sync_with_central` ask
+  you in Revit first; `confirmSaveAndSync: false` turns that dialog off. Restart the host app after changing the
   file. If the file exists but cannot be read (a typing mistake, for example), changes and scripts are off.
 * **`*_execute_csharp` runs arbitrary code with your user rights inside Revit/AutoCAD.** Only connect
   MCP clients you trust, and review the code your client asks to run. Most clients show tool arguments
@@ -327,7 +365,8 @@ Verified automatically on every pull request (GitHub Actions, Linux and Windows)
 
 **Not verified automatically:** running inside actual Revit or AutoCAD (2022–2024 are new in 0.2.0). The host-specific handlers
 (`RevitCommands`, `AcadCommands`) compile against the real APIs; they have been run live by hand on Revit 2024 and
-AutoCAD 2024 only, not every case ([results](docs/TEST-results-live-0.5.0.md)). Before production use, test each year
+AutoCAD 2024 (tools up to 0.6) and, for the 12 Revit tools added in 0.7, on Revit 2026 only, not every case
+([results](docs/TEST-results-live-0.5.0.md)). Before production use, test each year
 you deploy, at minimum:
 1. The app starts and a file appears in `%LOCALAPPDATA%\AutodeskMcp\instances`.
 2. `list_autodesk_instances` shows the session as `reachable: true`.

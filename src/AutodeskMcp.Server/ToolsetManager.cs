@@ -24,19 +24,21 @@ public sealed class ToolsetManager
         {
             "revit_get_session_info", "revit_list_elements", "revit_get_elements", "revit_get_selection",
             "revit_set_selection", "revit_list_views", "revit_list_levels", "revit_set_parameters", "revit_delete_elements",
+            "revit_list_warnings", "revit_model_statistics", "revit_parameter_fill_check", "revit_model_health",
         },
-        ["revit-model"] = new[] { "revit_create_walls", "revit_quantity_takeoff", "revit_create_schedule", "revit_get_schedule_data" },
+        ["revit-model"] = new[] { "revit_create_walls", "revit_create_levels", "revit_create_grids", "revit_create_rooms", "revit_create_family_instances", "revit_create_floors", "revit_create_roofs", "revit_create_beams", "revit_quantity_takeoff", "revit_create_schedule", "revit_get_schedule_data" },
         ["revit-docs"] = new[]
         {
             "revit_get_sheet", "revit_open_view", "revit_create_views", "revit_create_sheets", "revit_place_views",
-            "revit_move_viewports", "revit_tag_elements",
+            "revit_move_viewports", "revit_tag_elements", "revit_create_dimensions",
         },
         ["revit-families"] = new[]
         {
             "revit_list_families", "revit_audit_families", "revit_list_family_files", "revit_load_families",
             "revit_list_links", "revit_list_linked_elements", "revit_reload_links",
         },
-        ["revit-export"] = new[] { "revit_export_pdf", "revit_export_dwg", "revit_export_ifc", "revit_export_schedule" },
+        ["revit-save"] = new[] { "revit_save_document", "revit_sync_with_central" },
+        ["revit-export"] = new[] { "revit_export_pdf", "revit_export_dwg", "revit_export_ifc", "revit_export_nwc", "revit_export_schedule" },
         ["revit-script"] = new[] { "revit_execute_csharp" },
         ["autocad-core"] = new[]
         {

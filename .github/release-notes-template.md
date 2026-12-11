@@ -1,17 +1,21 @@
 Autodesk MCP Bridge: an MCP server plus add-ins that let MCP clients (Claude Desktop, Claude Code, …) read and edit live **Revit** and **AutoCAD** 2022–2027 sessions on the same Windows PC.
 
-## What's new in 0.6.3
-Safety and reliability fixes.
-- A `config.json` that cannot be read now turns changes and scripts off. Before, everything was allowed.
-- A long call is no longer reported as unanswered just because it passed the busy timeout.
-- `autocad_send_command` is refused while AutoCAD is busy with a command.
-- `revit_set_parameters` refuses when several writable parameters share the name, and lists them.
-- `autocad_insert_block` now handles multi-line and justified attributes.
-- A file in use no longer stops the rest of an add-in update, and a program that cannot be checked is no longer removed from the instance list for good.
-- Skills wait for a yes before changing anything, unless you gave all the details and said "go ahead". Deletes, scripts and the Revit to AutoCAD handoff always ask.
-- The skills zip now has the skill folders at the top level.
+## What's new in 0.8.3
+Three skills changed; no tool changes (68 tools, the same behaviour). Replace your installed skill folders with the ones from this release.
+- **A request to change something is not a yes.** `autodesk-safe-edit`, `revit-parameter-bulk-edit` and `autocad-block-placement` now say to show the preview and ask, and end the reply there, even for a few elements and a value you named. Claude skips the question only when you also say so ("go ahead", "just do it", "no need to confirm"). Before, Claude set a parameter on three selected doors without asking in 4 of 4 runs on Revit 2026, and inserted blocks without asking in 2 of 4 runs on AutoCAD 2027. After: it asked in 5 of 5 runs for each, wrote after a "yes", and still wrote straight away when told "go ahead".
+- The runs were separate headless Claude Code sessions, not Claude Desktop ([results](https://github.com/s81/Autodesk--mcp/blob/v{{VERSION}}/docs/TEST-results-live-0.5.0.md)).
 
-Replace your installed skill folders with the ones from this release. If you have a `.claude\skills\skills\` folder from an earlier release, delete it.
+If you came from 0.8.1, 0.8.2 changed one rule in two skills and two tool descriptions: read-only scripts (Revit: no `transactionName`; AutoCAD: `commit: false`) may run straight away and Claude puts the code in its answer; code that changes the model or drawing is still shown first and needs your yes.
+
+If you came from 0.8.0, 0.8.1 added: a take-off skill that says what a count means (the window count on one level used to vary from 6 to 22; 3 of 3 re-runs now agree), audits that end with the answer in the same reply, and a note that the Revit-to-AutoCAD handoff takes two or more undo steps in AutoCAD (not re-run).
+
+If you came from 0.7.1, 0.8.0 also added: `dryRun: true` on eighteen Revit editing tools (the edit runs, the reply says what would happen, and everything is undone; a dry run left no Undo entry); `revit_save_document` and `revit_sync_with_central`, which ask for a Yes/No in Revit that only the person at the computer can answer (`confirmSaveAndSync: false` in `config.json` turns it off; neither can be undone; both were run on Revit 2026, synchronising against a real central model); and `revit_export_nwc`, which writes a Navisworks `.nwc` file and needs Autodesk's "Navisworks NWC Export Utility" for your Revit year (files were written on Revit 2026 but not opened in Navisworks). If you list toolsets by hand (`AUTODESK_MCP_TOOLSETS`), add `revit-save`; the default, `all`, already has it.
+
+0.7.1 fixed bugs in the twelve Revit tools added in 0.7.0: beams and structural columns are placed, `fillLevel` leaves no redundant rooms, crooked dimensions are refused, floor areas are reported, and model statistics no longer count sketches, materials, sheets and views.
+
+If you came from 0.6.3, 0.7.0 also added: the read-only checks `revit_list_warnings`, `revit_model_statistics`, `revit_parameter_fill_check` and `revit_model_health`, and tools to create levels, grids, rooms, family instances, floors, roofs, beams and dimensions. Each call is one undo step and is all or none. Straight edges only; mixed roof slopes, curved or sloped floors, openings and families placed on faces still need a script.
+
+Replace your installed skill folders with the ones from this release. Nothing breaks when upgrading from 0.6.3, 0.7.0, 0.7.1, 0.8.0, 0.8.1 or 0.8.2.
 
 **Upgrading from 0.6.2:** fix or delete a broken `config.json`, or Revit and AutoCAD refuse changes and scripts. The server no longer reads `AUTODESK_MCP_TIMEOUT_SECONDS` as its own time limit.
 
@@ -21,7 +25,7 @@ Replace your installed skill folders with the ones from this release. If you hav
 
 **Upgrading from 0.4.0:** 0.5.0 had breaking changes (paged lists, lower default limits, `allowCodeExecution: false` also refuses `autocad_send_command`). See the [changelog](https://github.com/s81/Autodesk--mcp/blob/v{{VERSION}}/CHANGELOG.md).
 
-**Live testing:** tools were run by direct calls on Revit 2024 and AutoCAD 2024 only, and not every case ([results](https://github.com/s81/Autodesk--mcp/blob/v{{VERSION}}/docs/TEST-results-live-0.5.0.md)). Other years are built, not run. The skills and their write steps were last tried in Claude Code on 0.6.2. The 0.6.3 changes are covered by builds and automated tests but have not been run in Revit, AutoCAD or Claude, and Claude Desktop has not been tried. Try it on copies of your files.
+**Live testing:** tools were run by direct calls on Revit 2024 and AutoCAD 2024 only, and not every case ([results](https://github.com/s81/Autodesk--mcp/blob/v{{VERSION}}/docs/TEST-results-live-0.5.0.md)). Other years are built, not run. The skills and their write steps were tried in headless Claude Code runs on Revit 2026 and AutoCAD 2027 (0.8.2 and 0.8.3). The tools added in 0.7 and 0.8 were run by direct calls on Revit 2026 only; the other Revit years, opening the Navisworks files in Navisworks, a central model used by other people, and Claude Desktop have not been tried. The 0.6.3 changes were run on Revit 2026 and AutoCAD 2027, except the instance list with an elevated program. Try it on copies of your files.
 
 ## Downloads
 

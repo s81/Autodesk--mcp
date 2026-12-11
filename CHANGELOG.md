@@ -6,6 +6,87 @@
 - The add-in no longer reads more than 32 MB from the pipe before the token is checked (was 256 MB).
 - Not built or run locally; CI is the check.
 
+## 0.8.3 (2026-12-11)
+
+Three skills changed; no tool changes: 68 tools, the same parameters and behaviour. Replace your installed skill folders with the ones from this release.
+
+### Changed
+- **A request to change something is not a yes.** `autodesk-safe-edit` and `revit-parameter-bulk-edit` now say to show the preview and ask, and end the reply there, even for a few elements and a value you named ("Set Comments to TEST on the selected elements"). Claude skips the question only when you also say so ("go ahead", "just do it", "no need to confirm"). On Revit 2026 the old wording let Claude write without asking in 4 of 4 runs; with the new wording it asked in 5 of 5, wrote after a "yes", and still wrote straight away when told "go ahead" (2 of 2).
+- **`autocad-block-placement` follows the same rule.** On AutoCAD 2027 it inserted a block at three points without asking in 2 of 4 runs; with the new wording it asked in 5 of 5 and inserted after a "yes". Editing attributes on placed blocks follows it too.
+
+## 0.8.2 (2026-12-11)
+
+One rule changed, in two skills and two tool descriptions. No tool changes: 68 tools, the same parameters and behaviour.
+
+### Changed
+- **Script rule.** The "show the code first, read-only code too" request of 0.8.1 did not work (5 of 6 re-runs ran read-only code unseen). The rule is now simpler: code without a `transactionName` (AutoCAD: `commit: false`) may run straight away, and Claude puts the code in its answer afterwards. Code that changes the model or drawing is still shown first and needs a yes. Changed in the `autodesk-safe-edit` and `revit-quantity-takeoff` skills and in both `*_execute_csharp` tool descriptions. 5 of 5 re-runs that used a script showed the code in the answer. Writing scripts were not re-run.
+
+## 0.8.1 (2026-12-11)
+
+Better skills and two tool-description sentences. No tool changes: 68 tools, the same parameters and behaviour.
+
+### Skills
+- `revit-quantity-takeoff`: says what a bare count means (placed instances in the active document, grouped by level, linked models stated separately), puts the answer first, and gives counts with and without non-physical families such as "Schematic Opening Cut". Before, "How many windows are on level 2?" gave answers from 6 to 22; 3 of 3 re-runs now agree (6 real windows, 15 with the opening cuts).
+- `revit-model-audit`: ends every audit with the answer in the same reply, and answers "are there unplaced rooms?" from `revit_model_health` in one call (3 of 3 re-runs).
+- `revit-to-autocad-handoff`: tells the user to expect two or more undo steps in AutoCAD. Not re-run (AutoCAD was not open).
+- `autodesk-safe-edit`: says read-only scripts must be shown before they run, too.
+
+### Tool descriptions
+- `revit_execute_csharp` and `autocad_execute_csharp` now ask Claude to show the code first, read-only code too. **This did not work reliably**: in 5 of 6 re-runs on questions with no dedicated tool, Claude ran read-only code without showing it. Use `allowCodeExecution: false` if you do not want scripts run at all.
+
+### Docs
+- The 0.8.0 entry no longer says no real `.nwc` file was produced. Added a demo recording script, the decision not to sign the releases yet, and the skill re-run results ([results](docs/TEST-results-live-0.5.0.md#skill-re-runs-after-the-skill-fixes-2026-12-11)).
+
+## 0.8.0 (2026-12-11)
+
+Three additions to the Revit tools (68 tools in all). Revit 2026 is the only year they were run in, and the Navisworks export has not yet produced a real file (see the notes under each).
+
+### Added
+- **`revit_export_nwc`** exports the project, or one 3D view, to a Navisworks `.nwc` file in the export folder (never overwrites; works with `allowModifications: false`). Options: linked models, shared or internal coordinates, one part per level. It needs Autodesk's "Navisworks NWC Export Utility" for your Revit year (a separate download); without it the call fails and says so. Run live on Revit 2026: the refusal without the utility, and (after the release) real files for the whole model, a 3D view, both coordinate settings and divide-by-level. The files were not opened in Navisworks.
+
+### Upgrading
+- If you list toolsets by hand (`AUTODESK_MCP_TOOLSETS`), add `revit-save` to get the new save and synchronise tools. The default, `all`, already includes it.
+- `confirmSaveAndSync` is a new setting in `config.json` (default true). Nothing changes if you leave it out.
+- **`revit_save_document` and `revit_sync_with_central`** (new toolset `revit-save`). Save the open document in place, or synchronise a workshared model with its central model (with a comment and optional relinquish and compact). Before either acts, Revit shows a Yes/No dialog that only the person at the computer can answer, so the AI cannot approve itself; declining stops it. `confirmSaveAndSync: false` in `config.json` turns the dialog off. Neither can be undone, and both are refused by `allowModifications: false`.
+- **Dry run for Revit edits.** The 18 Revit tools that change the model in one transaction take `dryRun: true`: `revit_create_views`, `_sheets`, `_levels`, `_grids`, `_rooms`, `_walls`, `_floors`, `_roofs`, `_beams`, `_dimensions`, `_family_instances`, `_schedule`, `revit_place_views`, `revit_move_viewports`, `revit_tag_elements`, `revit_load_families`, `revit_set_parameters` and `revit_delete_elements`. The edit runs for real inside a transaction group, so Revit applies its own checks and refusals, and the reply says what it would do and carries the same warnings. The group is then rolled back, so nothing stays in the model or the Undo list. Ids of elements the edit would have created do not exist afterwards. `revit_reload_links` and `revit_execute_csharp` do not offer it.
+
+## 0.7.1 (2026-12-11)
+
+Fixes to the new Revit tools, found when they were first run in Revit 2026 ([results](docs/TEST-results-live-0.5.0.md#new-tools-on-070-2026-12-11)). No new tools.
+
+### Fixes
+- `revit_create_beams` refused every framing family, because Revit reports them as curve-driven structural. It now places them.
+- `revit_create_family_instances` refused structural columns, because Revit reports them as placed between two levels. Columns now go at a point on the level you give.
+- `revit_create_rooms` with `fillLevel` added an empty "Redundant Room" in regions that already had a room and reported success. Those are now removed, and the reply counts the regions it skipped.
+- `revit_create_dimensions` accepted references that are not square to the dimension line, such as a grid and a wall face, and Revit gave a meaningless value. It now refuses them and says which direction the line should run.
+- `revit_create_floors` reported an area of 0 in its reply; the area is now read after Revit recalculates.
+- `revit_model_statistics` no longer counts sketch lines, materials and their assets, sun settings, views and sheets, camera markers, project information, base points or legend contents as model elements.
+- The `revit_create_dimensions` description now says that a wall's "exterior" and "interior" faces follow the direction the wall was drawn, not the room.
+
+## 0.7.0 (2026-12-11)
+
+Twelve new Revit tools: four read-only checks and eight that create levels, grids, rooms, family instances, floors, roofs, beams and dimensions. The server now has 65 tools. Built and covered by automated tests; not yet run in Revit, AutoCAD or Claude Desktop.
+
+**Upgrading from 0.6.3:** nothing breaks. The new tools appear in the toolsets `revit-core` (checks), `revit-model` (creation) and `revit-docs` (dimensions); if you set `AUTODESK_MCP_TOOLSETS`, a set you already list includes its new tools. Replace your installed skill folders with the ones from this release; `autodesk-safe-edit` and `revit-model-audit` know the new tools.
+
+### Skills
+- `autodesk-safe-edit` lists the new creation tools, so they follow the same preview-and-confirm steps as the others.
+- `revit-model-audit` starts from `revit_model_health` and `revit_model_statistics`, reads warnings with `revit_list_warnings` and finds empty parameters with `revit_parameter_fill_check`.
+
+### Tools
+- `revit_create_dimensions`: linear dimensions in a plan view between grids, wall faces (exterior or interior) and family instances (centre, left, right, front or back), along a line you give. More than two references make a chain. Returns the measured values in the units you ask for. Other views and element kinds are refused with a message.
+- `revit_create_floors`: flat floors from closed outlines of straight edges, with floor type, height above the level and structural flag. Outlines are checked first (at least 3 corners, no repeated or crossing edges).
+- `revit_create_roofs`: footprint roofs from the same kind of outline; every edge slopes by one angle in degrees (0 is flat). Mixed slopes, gables and extrusion roofs are refused or left to `revit_execute_csharp`.
+- `revit_create_beams`: straight beams between two points from a loaded structural framing family; other families are refused with a clear message.
+- `revit_create_family_instances`: places loaded family types on a level in one undoable step. Furniture, columns and equipment go at a point (optional rotation and height); doors and windows go into the nearest wall on the level, or a given `hostId`, snapped onto its location line. Families placed on faces, work planes, curves or between levels are refused with a clear message.
+- `revit_create_levels`: levels at given elevations in one undoable step, optionally with a floor plan view each. Names are checked first, so a duplicate fails before anything is created.
+- `revit_create_grids`: straight grid lines with optional names, all or none.
+- `revit_create_rooms`: rooms at points inside closed boundaries, and/or a room in every enclosed region of a level that has none. A point that is not enclosed fails the whole call.
+- `revit_list_warnings`: the model's warnings with the elements involved, and the most common descriptions with counts.
+- `revit_model_statistics`: element counts by category, and counts of types, levels, grids, views, sheets, schedules, rooms, links, CAD imports, in-place families and worksets, with file size.
+- `revit_parameter_fill_check`: for chosen categories and parameter names, how many elements are filled, empty or missing, with element ids.
+- `revit_model_health`: one-call check of warnings, rooms not placed or not enclosed, in-place families, imported CAD, links that are not loaded and views not on a sheet.
+
 ## 0.6.3 (2026-12-04)
 
 Fixes to the server, the add-ins and the skills. Built and covered by automated tests; not yet run in Revit, AutoCAD or Claude Desktop.
