@@ -1,4 +1,4 @@
-# Next steps (after 0.8.3, 2026-12-11)
+# Next steps (after 0.8.4, 2026-12-11)
 
 Status and history: [production readiness](PRODUCTION_READINESS.md), [test results](TEST-results-live-0.5.0.md).
 
@@ -6,7 +6,7 @@ Status and history: [production readiness](PRODUCTION_READINESS.md), [test resul
 - [x] Skill checklist rows 9–14: write, verify and undo, passed on 0.6.2 ([results](TEST-results-live-0.5.0.md#skill-write-steps-on-062-2026-12-04)).
 - [x] Two Revit sessions: Claude asked which one and passed `instanceId`.
 - [x] T2 in Claude Code: Claude called `enable_toolsets` and the sheet tool worked without a restart.
-- [ ] Claude Desktop: install the 0.8.3 `.mcpb`, add the skills in Settings → Skills, then repeat the trigger prompts and T1/T2.
+- [ ] Claude Desktop: install the 0.8.4 `.mcpb`, add the skills in Settings → Skills, then repeat the trigger prompts and T1/T2.
 - [ ] Other Revit and AutoCAD years: the smoke test in the README.
 - [x] `revit_export_nwc` wrote real files on Revit 2026 (whole model, a 3D view, coordinates, levels). [ ] Open them in Navisworks and check that links and levels come through.
 - [x] `revit_sync_with_central` against a real central model, and `confirmSaveAndSync: false`, passed on Revit 2026.

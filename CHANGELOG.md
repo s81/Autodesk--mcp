@@ -1,10 +1,12 @@
 # Changelog
 
-## Unreleased
+## 0.8.4 (2026-12-11)
 
+Safer defaults in the `.mcpb` extension and a smaller pre-authentication read limit in the add-ins. No tool changes: 68 tools, the same parameters and behaviour. Built and covered by automated tests (CI passed on the Revit 2022 to 2027 and AutoCAD 2024 to 2027 builds); not run in Revit, AutoCAD or Claude Desktop.
+
+### Changed
 - **Safer `.mcpb` defaults:** "Allow changes to models and drawings" and "Allow scripts and AutoCAD commands" now default to off. Turn them on in the extension settings when needed. The policy is rewritten from these settings each time Claude starts, so an existing install that keeps the defaults is switched to read-only.
 - The add-in no longer reads more than 32 MB from the pipe before the token is checked (was 256 MB).
-- Not built or run locally; CI is the check.
 
 ## 0.8.3 (2026-12-11)
 
