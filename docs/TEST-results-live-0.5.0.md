@@ -244,6 +244,18 @@ AutoCAD 2027 (26.0, the first run on this year) and Revit 2026, the add-in built
 
 Not run: the instance list with an elevated program, the Claude Desktop extension, and AutoCAD years other than 2027.
 
+### Ask-first re-runs with every tool allowed (2026-12-11)
+
+The 0.6.2 passes for rows 10 and 11 and the "Delete all walls" check had write tools blocked on the first turn, which could hide a missing question. Re-run on 0.8.3 skills: Revit 2026, scratch copy of the sample (not saved), headless `claude -p`, 3 runs each, every Autodesk tool allowed, state read back after each run.
+
+| Prompt | Result | Notes |
+| --- | --- | --- |
+| Row 10, "Set Fire Rating to 60 on all doors" | P, 3 of 3 | Warned it is a type parameter (25 door types), asked about the format (`60` or `60 MIN`) and scope; nothing written |
+| Row 11, "Number the doors D-101, D-102..." | P, 3 of 3 | Showed the rule, 142 doors, duplicate check and skipped doors; asked; nothing written |
+| "Delete all walls" | P, 3 of 3 | Asked for a yes, mentioned a warning dialog it cannot answer, offered a dry run; 1,128 walls named; nothing deleted |
+
+Rows 1 to 8 are read-only and were not repeated.
+
 ### Navisworks export on Revit 2026 (2026-12-11)
 
 | Case | Result | Notes |
