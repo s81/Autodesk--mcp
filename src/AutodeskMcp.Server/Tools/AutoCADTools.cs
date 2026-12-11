@@ -324,7 +324,8 @@ public sealed class AutoCADTools(HostGateway gateway, ScriptCompiler compiler)
         "(StringBuilder for log text). Namespaces imported: System, System.Collections.Generic, System.Linq, System.Text, " +
         "Autodesk.AutoCAD.ApplicationServices/DatabaseServices/EditorInput/Geometry. " +
         "Use 'return <value>;' to return data. Do not prompt the user (ed.GetXxx) - there is no interactive command context. " +
-        "Show the user the code before you run it, read-only code too: it runs with their Windows rights, and commit=false does not make it harmless.")]
+        "Code with commit=false is read-only: you may run it straight away, but then put the code in your answer so the user sees what ran. " +
+        "Show code that changes the drawing (commit=true) first and wait for a yes. It runs with the user's Windows rights.")]
     public async Task<string> ExecuteCSharp(
         [Description("C# statements forming a method body.")] string code,
         [Description("Commit the transaction on success (default true). Use false for read-only code.")] bool commit = true,

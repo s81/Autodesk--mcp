@@ -15,7 +15,7 @@ Status and history: [production readiness](PRODUCTION_READINESS.md), [test resul
 
 ## Fixes to consider
 - [x] Window counts ranged from 6 to 22; the quantity skill now says what to count. Re-run 3 of 3 consistent (6 real windows, 15 with opening cuts), see [results](TEST-results-live-0.5.0.md#skill-re-runs-after-the-skill-fixes-2026-12-11).
-- [ ] **Claude runs read-only `revit_execute_csharp` without showing the code first.** Not fixed by the skill rule and the tool-description sentence: 5 of 6 runs on questions with no dedicated tool ran the code unseen, and none showed it in the answer. Decide the rule: either keep "show first" (and find something stronger, such as a confirmation like the save dialog) or change it to "run read-only code, then show it in the answer". A headless run cannot answer a question, so check the behaviour in a real chat before choosing.
+- [x] Read-only `revit_execute_csharp` now runs straight away and Claude shows the code in its answer (rule changed after "show first" failed in 5 of 6 re-runs; the new rule held in 5 of 5). [ ] Re-run a **writing** script request (a curved wall, row 13) to confirm Claude still shows the code and waits for a yes, and check both rules in a real chat.
 - [ ] Row 14 takes two undos in AutoCAD; the handoff skill now says so. Not re-run (AutoCAD was not open).
 - [x] "I'm checking…" with no answer: the audit skill now ends with the answer. Re-run 3 of 3 answered in the same reply.
 

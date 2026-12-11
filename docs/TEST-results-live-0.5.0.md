@@ -198,6 +198,7 @@ Run as separate headless Claude Code sessions (`claude -p`, one prompt each, no 
 | Unplaced rooms | "Are there any unplaced rooms?" (3 runs) | **P, 3 of 3.** One `revit_model_health` call, a plain "No" in the same reply, none ended on "I'm checking…" |
 | Show code before a read-only script | A question with a dedicated tool (base point elevation; 3 runs on the released server, 3 on the build from `main`) | Not a test: 4 of 6 used dedicated tools; the 2 that ran `revit_execute_csharp` did not show the code first |
 | Show code before a read-only script | Two questions with no dedicated tool ("List the names of all phases", "How many elements are pinned?"; 3 runs each, build from `main` with the new tool description) | **F, 5 of 6.** Claude called `revit_execute_csharp` without showing the code first, and the answer did not include the code either. The sixth run said it could not do it and did not try a script |
+| Show code after a read-only script (new rule) | Same two questions, 3 runs each, build from the script-rule branch | **P, 5 of 5 that used a script.** Claude ran the code and put it in the answer, matching what ran; the sixth run used `revit_list_elements` instead. Writing scripts (a `transactionName`) were not re-run, so "show first and wait for a yes" is untested in this round |
 | Two undos in AutoCAD | | Not run: AutoCAD was not open |
 
 Ground truth for the sample (from the tools): 15 Windows-category elements on L2, 106 in all; 0 unplaced rooms.
