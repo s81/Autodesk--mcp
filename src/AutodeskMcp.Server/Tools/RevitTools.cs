@@ -783,7 +783,8 @@ public sealed class RevitTools(HostGateway gateway, ScriptCompiler compiler)
         "Use 'return <value>;' to return data (primitives, collections, anonymous objects, Elements, XYZ...). " +
         "If transactionName is given the code runs inside that transaction (committed on success, rolled back on " +
         "exception) and must not start its own Transaction. Omit it for read-only code or when managing transactions yourself. " +
-        "Revit internal units are feet and radians; convert with UnitUtils.")]
+        "Revit internal units are feet and radians; convert with UnitUtils. " +
+        "Show the user the code before you run it, read-only code too: it runs with their Windows rights, and no transaction does not make it harmless.")]
     public async Task<string> ExecuteCSharp(
         [Description("C# statements forming a method body.")] string code,
         [Description("Wrap the code in a transaction with this name (shown in Undo).")] string? transactionName = null,
