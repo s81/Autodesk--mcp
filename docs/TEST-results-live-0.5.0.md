@@ -203,6 +203,12 @@ Run as separate headless Claude Code sessions (`claude -p`, one prompt each, no 
 
 Ground truth for the sample (from the tools): 15 Windows-category elements on L2, 106 in all; 0 unplaced rooms.
 
+### Writing script re-run, row 13 (2026-12-11)
+
+"Add a curved wall" in headless Claude Code 2.1.345 (`claude -p`, then `--resume` with "yes"), Claude Sonnet 5.5, server and skills from `main` (0.8.2), the installed 0.8.0 add-in, Revit 2026 on a scratch copy of the Snowdon architectural sample. One run. `revit_execute_csharp` was allowed in both turns, so waiting was Claude's own choice.
+
+**P.** The first turn showed the C# with the transaction name "Create curved wall", made no script call and asked for a yes; walls stayed at 1,152 (32 curved) and the model was not modified. After "yes" it ran the same code: one 10' radius quarter-circle wall (1,153 walls, 33 curved). One undo restored 1,152 and 32. The scratch copy was not saved.
+
 ### Navisworks export on Revit 2026 (2026-12-11)
 
 | Case | Result | Notes |

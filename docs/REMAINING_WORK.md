@@ -10,7 +10,6 @@ Nothing is half-done. Everything below is not started.
 
 ## Needs a decision or a go-ahead
 
-- [ ] **Re-run a writing script request** (for example "Add a curved wall", row 13 of `docs/TEST-skills-live.md`). It must confirm Claude still shows the code first and waits for a yes. It changes the open Revit model, so use a throwaway copy or give a go-ahead. Not tested in the 0.8.2 round.
 - [ ] **Check both script rules in a real chat**, not only headless `claude -p` runs: read-only code runs first and the code is shown in the answer; writing code is shown first and needs a yes.
 
 ## Untested
