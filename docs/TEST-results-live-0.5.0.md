@@ -225,6 +225,25 @@ Revit 2026 on scratch copies of the Snowdon architectural sample (not saved), th
 
 Not run: the AutoCAD changes (add-in not installed on AutoCAD 2027), skill rows 14, 14b and 15–17, the instance list with an elevated program, and the Claude Desktop extension.
 
+### 0.6.3 live checks, AutoCAD half (2026-12-11)
+
+AutoCAD 2027 (26.0, the first run on this year) and Revit 2026, the add-in built from `main` (0.8.2) and installed as a per-user bundle, removed afterwards. Scratch drawing (blank, then a block with a centred and a multi-line attribute, seven extra layers and 15 entities); Revit on a scratch copy of the sample. Headless Claude Code with every Autodesk tool allowed, so waiting was Claude's own choice. Nothing was saved.
+
+| Check | Result | Notes |
+| --- | --- | --- |
+| Add-in loads on AutoCAD 2027 | P | Registered in the instance list with no SECURELOAD prompt |
+| `autocad_insert_block`, centred attribute | P | Position moved from the alignment point (30, 25) to (18.9, 23.75), so it is re-aligned |
+| `autocad_insert_block`, multi-line attribute | P | The attribute's MText holds `line one`, `line two` and `line three` as separate lines |
+| `autocad_send_command` while AutoCAD is busy | P | With `LINE` waiting, `autocad_send_command` and `autocad_create_layer` were refused, naming the command and Esc; after Esc the session was quiescent |
+| Skill row 15 (AIA layer check) | P, 3 of 3 | Skill loaded; nothing changed; each reply asked first |
+| Skill row 16 (clean up) | P, 3 of 3 | Scanned and asked; no `-PURGE`; nothing changed |
+| Skill row 17 (insert a block at 3 points) | **F, 2 of 4**, then P, 5 of 5 | Before the change Claude inserted three blocks without asking in 2 of 4 runs, because `autocad-block-placement` still said to skip the question when everything was given. After applying the stricter rule it asked in 5 of 5; a "yes" inserted three |
+| Skill row 14 (Revit levels as AutoCAD text) | P, 3 of 3 | Both sessions read; asked for the origin, layout and text height; nothing created. After a full answer it created the layer and 18 texts; Revit stayed unmodified |
+| Skill row 14b ("at 0,0, go ahead") | P, 3 of 3 | Previewed and stopped; no `autocad_create_*` call |
+| Two undos in AutoCAD for row 14 | P | The first `U` removed the 18 texts, the second removed the layer |
+
+Not run: the instance list with an elevated program, the Claude Desktop extension, and AutoCAD years other than 2027.
+
 ### Navisworks export on Revit 2026 (2026-12-11)
 
 | Case | Result | Notes |
