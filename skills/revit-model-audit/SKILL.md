@@ -14,7 +14,7 @@ Use only read tools: `revit_get_session_info`, `revit_list_levels`, `revit_list_
    - Elements with no level, or on an unexpected level
    - Types with zero instances (when `typesOnly` is compared to placed counts)
    - Default or placeholder type names ("Generic", "Default", "Type 1")
-   - Unplaced rooms (category Rooms): they have no `location` and no level in the listing, so confirm with `revit_get_elements` (Area is 0 or "Not Placed") before reporting
+   - Unplaced rooms (category Rooms): `revit_model_health` already returns them (`roomsNotPlaced` with ids), so a question such as "are there any unplaced rooms?" needs that one call; confirm a sample with `revit_get_elements` (Area is 0 or "Not Placed") before reporting
 4. **Parameters.** For the elements in scope, `revit_get_elements` in batches of ~100 ids, naming only the `parameterNames` you check. Use `revit_parameter_fill_check` first to count empty and missing parameters per category (it returns the ids); read elements only for what it cannot tell you. Flag empty required parameters and duplicate Mark values. Keep the list of ids per finding.
 5. **Warnings.** If `revit_model_health` shows warnings, summarise the most common with `revit_list_warnings` (the `byDescription` list) and give example element ids.
 6. **Schedules.** If the user names a schedule, read it with `revit_get_schedule_data` and flag blank cells, zero or negative quantities, and rows that disagree with the element counts.
@@ -22,6 +22,7 @@ Use only read tools: `revit_get_session_info`, `revit_list_levels`, `revit_list_
 8. **Links.** `revit_list_links`: flag links that are not loaded, unpinned instances, mirrored or unexpectedly rotated instances, and absolute paths where the team uses relative ones. Reloading changes the session and cannot be undone: leave it to `autodesk-safe-edit`.
 
 ## Report
+- **End every audit with the answer**, in the same reply as the checks: yes or no, the count, and example ids. Never end a turn on a progress remark such as "I'm checking…".
 - A short table: check, count, severity (error / warning / info).
 - For each finding: up to 10 example ids, then "+N more". Offer `revit_set_selection` to select a finding's ids in Revit so the user can see them.
 - State what was not checked (paged limits, categories skipped).

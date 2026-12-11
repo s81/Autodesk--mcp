@@ -22,7 +22,7 @@ Follow this order for every change. Reading is free; writing needs a plan.
 ## Script rules (`*_execute_csharp`, `autocad_send_command`)
 - Read-only work: Revit omit `transactionName`; AutoCAD pass `commit: false`.
 - Writing work: give a clear `transactionName` (shown in Undo).
-- Show the user the code or command before running it unless they asked you to just do it.
+- Show the user the code or command before running it, **read-only scripts too**, unless they asked you to just do it. "Read-only" only means no transaction: the code still runs with the user's Windows rights. Show it in your reply, then run it (a quick question such as "how many walls?" is better answered with a dedicated read tool, which needs no script).
 - Revit units are feet and radians internally; convert explicitly.
 
 ## Verified on live AutoCAD 2024

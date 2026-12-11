@@ -5,7 +5,7 @@
 Three additions to the Revit tools (68 tools in all). Revit 2026 is the only year they were run in, and the Navisworks export has not yet produced a real file (see the notes under each).
 
 ### Added
-- **`revit_export_nwc`** exports the project, or one 3D view, to a Navisworks `.nwc` file in the export folder (never overwrites; works with `allowModifications: false`). Options: linked models, shared or internal coordinates, one part per level. It needs Autodesk's "Navisworks NWC Export Utility" for your Revit year (a separate download); without it the call fails and says so. Only that refusal has been run live (Revit 2026); a real `.nwc` file has not been produced yet.
+- **`revit_export_nwc`** exports the project, or one 3D view, to a Navisworks `.nwc` file in the export folder (never overwrites; works with `allowModifications: false`). Options: linked models, shared or internal coordinates, one part per level. It needs Autodesk's "Navisworks NWC Export Utility" for your Revit year (a separate download); without it the call fails and says so. Run live on Revit 2026: the refusal without the utility, and (after the release) real files for the whole model, a 3D view, both coordinate settings and divide-by-level. The files were not opened in Navisworks.
 
 ### Upgrading
 - If you list toolsets by hand (`AUTODESK_MCP_TOOLSETS`), add `revit-save` to get the new save and synchronise tools. The default, `all`, already includes it.
