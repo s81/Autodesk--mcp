@@ -1,6 +1,9 @@
 Autodesk MCP Bridge: an MCP server plus add-ins that let MCP clients (Claude Desktop, Claude Code, …) read and edit live **Revit** and **AutoCAD** 2022–2027 sessions on the same Windows PC.
 
-## What's new in 0.8.4
+## What's new in 1.0.0
+A version-number change only: no code, tool, skill or setting changes since 0.8.4 (68 tools, the same behaviour). The number does not mean more testing; the untested items listed under **Live testing** below still apply.
+
+If you came from 0.8.3, 0.8.4 made the `.mcpb` defaults safer and lowered a read limit:
 No tool changes (68 tools, the same parameters and behaviour). Two security changes:
 - **Safer `.mcpb` defaults.** "Allow changes to models and drawings" and "Allow scripts and AutoCAD commands" now default to **off**. Turn them on in the extension settings when you need them, then restart Revit/AutoCAD. The policy is rewritten from these settings each time Claude starts, so an existing install that keeps the defaults is switched to read-only.
 - **Smaller pre-authentication read.** The add-in reads at most 32 MB from the pipe before the token is checked (was 256 MB).
@@ -20,7 +23,7 @@ If you came from 0.7.1, 0.8.0 also added: `dryRun: true` on eighteen Revit editi
 
 If you came from 0.6.3, 0.7.0 also added: the read-only checks `revit_list_warnings`, `revit_model_statistics`, `revit_parameter_fill_check` and `revit_model_health`, and tools to create levels, grids, rooms, family instances, floors, roofs, beams and dimensions. Each call is one undo step and is all or none. Straight edges only; mixed roof slopes, curved or sloped floors, openings and families placed on faces still need a script.
 
-Replace your installed skill folders with the ones from this release. Nothing breaks when upgrading from 0.6.3, 0.7.0, 0.7.1, 0.8.0, 0.8.1, 0.8.2 or 0.8.3, except that a `.mcpb` install that keeps the new defaults is read-only until you turn the two settings on.
+Replace your installed skill folders with the ones from this release. Nothing breaks when upgrading from 0.6.3, 0.7.0, 0.7.1, 0.8.0, 0.8.1, 0.8.2, 0.8.3 or 0.8.4, except that a `.mcpb` install that keeps the new defaults is read-only until you turn the two settings on.
 
 **Upgrading from 0.6.2:** fix or delete a broken `config.json`, or Revit and AutoCAD refuse changes and scripts. The server no longer reads `AUTODESK_MCP_TIMEOUT_SECONDS` as its own time limit.
 

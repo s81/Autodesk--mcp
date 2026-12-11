@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.0 (2026-12-11)
+
+A version-number change only. There are no code, tool, skill or setting changes since 0.8.4: 68 tools, the same parameters and behaviour. The version number does not mean more testing: the untested items in [remaining work](docs/REMAINING_WORK.md) (other Revit and AutoCAD years, Claude Desktop, opening the `.nwc` files in Navisworks) are still untested.
+
 ## 0.8.4 (2026-12-11)
 
 Safer defaults in the `.mcpb` extension and a smaller pre-authentication read limit in the add-ins. No tool changes: 68 tools, the same parameters and behaviour. Built and covered by automated tests (CI passed on the Revit 2022 to 2027 and AutoCAD 2024 to 2027 builds); not run in Revit, AutoCAD or Claude Desktop.
