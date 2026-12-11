@@ -197,7 +197,18 @@ Revit 2026 (build 26.5.10.38, .NET 10), the released 0.7.0 add-in and server, ru
 | A sheet given as the view | P | "'Cover Sheet' is not a 3D view" |
 | `coordinates: "Sideways"` | P | Refused; valid values named |
 
-**A real `.nwc` file has never been produced.** Autodesk's Navisworks NWC Export Utility for Revit 2026 was not installed, so the export itself, its options (linked models, coordinates, levels) and the file are untested.
+With the exporter available (same session as the 0.8.0 release add-in, Revit 2026.5, Structural sample, a later run):
+
+| Case | Result | Notes |
+| --- | --- | --- |
+| Whole model | P | `.nwc` written, 7.77 MB; the file starts with `#LcUStream-V1.1` |
+| One 3D view (`Structure Only`) | P | 7.14 MB, smaller than the whole model |
+| `coordinates: "Internal"` | P | 7.87 MB; `"Shared"` with `exportLinks: true` 7.77 MB |
+| `divideFileIntoLevels: true` | P (file only) | Written; 7.77 MB, 4 bytes different from the plain export |
+| Same file name again | P | Written as `mcp-nwc-test (2).nwc`; nothing overwritten |
+| Model after the exports | P | Element, level and grid counts unchanged |
+
+**Not checked:** that the files open in Navisworks and look right, and whether `exportLinks` and `divideFileIntoLevels` change the content (the sizes barely changed, and the sample's links may not be loaded). Only the refusal rows above were run before the exporter was available.
 
 ### Save and synchronise on Revit 2026 (2026-12-11)
 
@@ -208,12 +219,15 @@ Run on a copy of the Snowdon Towers Structural sample (not the original in Progr
 | `revit_sync_with_central` on a model that is not workshared | P | Refused with "The document is not workshared..."; no dialog |
 | `revit_save_document`, person clicks No | P | "You declined in Revit, so nothing was done."; the file's date and size did not change |
 | `revit_save_document`, person clicks Yes | P | Reply `saved: true` with title, path and size; the file was rewritten at the time of the click |
+| `revit_save_document` with `"confirmSaveAndSync": false` in `config.json`, after restarting Revit | P | Saved in 2 seconds with no dialog; the file was rewritten. `config.json` was deleted afterwards |
+| `revit_sync_with_central` against a real central model | P | Central model made from a copy of the sample (worksharing on, saved as central, then a local copy). The person clicked Yes; the reply said synchronised, with the comment; the central file was rewritten |
+| `revit_sync_with_central` with `relinquishAll` and `compact` | P | Same, reply shows both on; central file rewritten again. The central file's contents were not read back |
 
-Not checked: `revit_sync_with_central` against a real central model (none available), `confirmSaveAndSync: false`, other Revit years, and whether the dialog is hidden when Revit is not the foreground window (the first request waited about 10 minutes for an answer before the person saw it).
+Not checked: other Revit years, a central model with other users, and whether the dialog is hidden when Revit is not the foreground window (the first request waited about 10 minutes for an answer before the person saw it).
 
 ### Dry run on Revit 2026 (2026-12-11)
 
-Each Revit editing tool was run with `dryRun: true` on the Snowdon Towers Structural sample, and the model was fingerprinted before and after (all elements, types, levels, grids, highest element id, warnings). Every dry run left the fingerprint identical: walls, floors, roofs, rooms, structural columns, beams, grids, views, sheets, dimensions, a schedule, a family load, set parameters (a grid's name stayed `MCPT1`) and deleting a real element (the grid stayed). Revit's own checks apply: a duplicate level name and a placement the tool refuses were refused in a dry run, and the beam dry run returned Revit's warning "One element is completely inside another." A real edit followed the dry runs normally. Not checked: that Revit's Undo list shows no entry (the Undo list cannot be read through the tools), other Revit years, and levels created with a dry run in a workshared model.
+Each Revit editing tool was run with `dryRun: true` on the Snowdon Towers Structural sample, and the model was fingerprinted before and after (all elements, types, levels, grids, highest element id, warnings). Every dry run left the fingerprint identical: walls, floors, roofs, rooms, structural columns, beams, grids, views, sheets, dimensions, a schedule, a family load, set parameters (a grid's name stayed `MCPT1`) and deleting a real element (the grid stayed). Revit's own checks apply: a duplicate level name and a placement the tool refuses were refused in a dry run, and the beam dry run returned Revit's warning "One element is completely inside another." A real edit followed the dry runs normally. Undo list, checked by the person on 0.8.0: after a dry run the Undo dropdown had no "MCP dry run" entry; after a real `revit_create_levels` call, one Undo click removed the level, its floor plan and all 12 new elements together. The name of the entry was not reported back. Not checked: other Revit years, and dry runs in a workshared model.
 
 ### Re-run on 0.7.1 (2026-12-11)
 

@@ -81,7 +81,7 @@ Every tool with its parameters and access level: [tool catalog](docs/tools.md). 
 | `revit_get_schedule_data` | Schedule header and body cells, as displayed |
 | `revit_export_pdf` / `revit_export_dwg` | Views and sheets to PDF (combined or one per view) or DWG (optional saved export setup and format) |
 | `revit_export_ifc` | The project (or one view's content) to IFC; the model is left unchanged |
-| `revit_export_nwc` | The project (or one 3D view) to a Navisworks `.nwc` file; needs Autodesk's "Navisworks NWC Export Utility" for your Revit year. **Not yet run with the utility installed**: only its refusal without it was tested |
+| `revit_export_nwc` | The project (or one 3D view) to a Navisworks `.nwc` file; needs Autodesk's "Navisworks NWC Export Utility" for your Revit year. Run on Revit 2026: files are written, but not yet opened in Navisworks |
 | `revit_export_schedule` | A whole schedule to CSV or XLSX |
 | `revit_set_parameters` | Batch parameter edits in one transaction; all apply or none do |
 | `revit_create_levels` / `revit_create_grids` | Levels at given elevations (optionally with floor plans); straight grid lines. Unique names checked first; all or none |
