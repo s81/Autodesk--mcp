@@ -20,9 +20,8 @@ Follow this order for every change. Reading is free; writing needs a plan.
 8. **Tell the user how to undo.** Dedicated tools are one Ctrl+Z step, except `revit_reload_links`, which cannot be undone and may clear the Undo history, and `revit_save_document` and `revit_sync_with_central`, which write the file or the central model: say so and get a yes before calling any of them. Revit also asks the person in a dialog you cannot answer; wait for it and never ask again while it is open. `revit_load_families` with `overwrite` replaces families in the project; name them first. Scripts and `autocad_send_command` may take several steps, and effects such as writing files cannot be undone. Suggest saving first for those.
 
 ## Script rules (`*_execute_csharp`, `autocad_send_command`)
-- Read-only work: Revit omit `transactionName`; AutoCAD pass `commit: false`.
-- Writing work: give a clear `transactionName` (shown in Undo).
-- Show the user the code or command before running it, **read-only scripts too**, unless they asked you to just do it. "Read-only" only means no transaction: the code still runs with the user's Windows rights. Show it in your reply, then run it (a quick question such as "how many walls?" is better answered with a dedicated read tool, which needs no script).
+- **Read-only work** (Revit: no `transactionName`; AutoCAD: `commit: false`): you may run it straight away, but **put the code in your answer** afterwards, in a code block under the result, with one line saying what it does. The user must be able to see exactly what ran. "Read-only" only means no transaction: the code still runs with the user's Windows rights, so keep it to reading the model. A quick question is better answered with a dedicated read tool, which needs no script.
+- **Writing work** (a `transactionName`, `commit: true`, or any command that changes things): give a clear `transactionName` (shown in Undo), **show the code or command first and wait for a yes**, unless the user already asked you to just do it.
 - Revit units are feet and radians internally; convert explicitly.
 
 ## Verified on live AutoCAD 2024
