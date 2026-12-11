@@ -6,8 +6,6 @@ Nothing is half-done. Everything below is not started.
 ## Needs a person at the machine
 
 - [ ] **Record the demo GIF.** Follow `docs/DEMO_SCRIPT.md` (about 40 s, under 10 MB). Save it as `docs/demo.gif` and add the embed line to the README.
-- [ ] **Close the Architectural sample in Revit without saving.** It is open and unmodified (the original in Program Files). Do not save it.
-
 ## Needs a decision or a go-ahead
 
 - [ ] **Check both script rules in a real chat**, not only headless `claude -p` runs: read-only code runs first and the code is shown in the answer; writing code is shown first and needs a yes.
