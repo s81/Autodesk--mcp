@@ -12,8 +12,8 @@ Status and history: [production readiness](PRODUCTION_READINESS.md), [test resul
 - [x] `revit_sync_with_central` against a real central model, and `confirmSaveAndSync: false`, passed on Revit 2026.
 - [ ] Run the new Revit tools (0.7 and 0.8) on another Revit year (2024 and one .NET 8 year are the likeliest to differ). Each call being one Undo step passed on Revit 2026 (item 12 in [production readiness](PRODUCTION_READINESS.md)).
 - [x] The Revit half of 0.6.3 passed on Revit 2026, and skill row 12 passed ([results](TEST-results-live-0.5.0.md#063-live-checks-revit-half-2026-12-11)).
-- [x] Skill row 9 failed 4 of 4 (Claude set Comments without asking); after tightening the rule it asked 5 of 5 (see the results). [ ] Release it, and check it in a real chat.
-- [x] The AutoCAD half of 0.6.3 and skill rows 14, 14b, 15 and 16 passed on AutoCAD 2027; row 17 failed 2 of 4, then passed 5 of 5 after the block skill got the same rule ([results](TEST-results-live-0.5.0.md#063-live-checks-autocad-half-2026-12-11)). [ ] Release the stricter block skill.
+- [x] Skill row 9 failed 4 of 4 (Claude set Comments without asking); after tightening the rule it asked 5 of 5 (see the results). Released in 0.8.3. [ ] Check it in a real chat.
+- [x] The AutoCAD half of 0.6.3 and skill rows 14, 14b, 15 and 16 passed on AutoCAD 2027; row 17 failed 2 of 4, then passed 5 of 5 after the block skill got the same rule ([results](TEST-results-live-0.5.0.md#063-live-checks-autocad-half-2026-12-11)). Released in 0.8.3.
 
 ## Fixes to consider
 - [x] Window counts ranged from 6 to 22; the quantity skill now says what to count. Re-run 3 of 3 consistent (6 real windows, 15 with opening cuts), see [results](TEST-results-live-0.5.0.md#skill-re-runs-after-the-skill-fixes-2026-12-11).
