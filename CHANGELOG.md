@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.8.2 (2026-12-11)
+
+One rule changed, in two skills and two tool descriptions. No tool changes: 68 tools, the same parameters and behaviour.
 
 ### Changed
 - **Script rule.** The "show the code first, read-only code too" request of 0.8.1 did not work (5 of 6 re-runs ran read-only code unseen). The rule is now simpler: code without a `transactionName` (AutoCAD: `commit: false`) may run straight away, and Claude puts the code in its answer afterwards. Code that changes the model or drawing is still shown first and needs a yes. Changed in the `autodesk-safe-edit` and `revit-quantity-takeoff` skills and in both `*_execute_csharp` tool descriptions. 5 of 5 re-runs that used a script showed the code in the answer. Writing scripts were not re-run.
