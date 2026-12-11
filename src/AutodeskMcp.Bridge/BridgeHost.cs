@@ -191,7 +191,7 @@ public sealed class BridgeHost : IDisposable
             string requestId = "";
             try
             {
-                string? json = await Framing.ReadAsync(pipe, ct).ConfigureAwait(false);
+                string? json = await Framing.ReadAsync(pipe, ct, Framing.MaxRequestBytes).ConfigureAwait(false);
                 if (json is null) return;
                 var request = BridgeJson.Deserialize<BridgeRequest>(json)
                               ?? throw new BridgeException("Empty request.");

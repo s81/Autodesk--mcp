@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- **Safer `.mcpb` defaults:** "Allow changes to models and drawings" and "Allow scripts and AutoCAD commands" now default to off. Turn them on in the extension settings when needed. The policy is rewritten from these settings each time Claude starts, so an existing install that keeps the defaults is switched to read-only.
+- The add-in no longer reads more than 32 MB from the pipe before the token is checked (was 256 MB).
+- Not built or run locally; CI is the check.
+
 ## 0.8.3 (2026-12-11)
 
 Three skills changed; no tool changes: 68 tools, the same parameters and behaviour. Replace your installed skill folders with the ones from this release.
