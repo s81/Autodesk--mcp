@@ -1,6 +1,6 @@
 # Autodesk MCP skills glossary
 
-Last updated: 2026-12-11 (version 0.7.0)
+Last updated: 2026-12-11 (version 0.8.3)
 
 Skills are short instruction files that teach Claude how to do common Revit and AutoCAD jobs safely with the Autodesk MCP tools. You do not call a skill by name: ask for the job in plain words and Claude picks the skill. Install them first (see the README "Skills" section or the user manual).
 
