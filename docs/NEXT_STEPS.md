@@ -11,7 +11,9 @@ Status and history: [production readiness](PRODUCTION_READINESS.md), [test resul
 - [x] `revit_export_nwc` wrote real files on Revit 2026 (whole model, a 3D view, coordinates, levels). [ ] Open them in Navisworks and check that links and levels come through.
 - [x] `revit_sync_with_central` against a real central model, and `confirmSaveAndSync: false`, passed on Revit 2026.
 - [ ] Run the new Revit tools (0.7 and 0.8) on another Revit year (2024 and one .NET 8 year are the likeliest to differ). Each call being one Undo step passed on Revit 2026 (item 12 in [production readiness](PRODUCTION_READINESS.md)).
-- [ ] Live-test the 0.6.3 changes in Revit and AutoCAD (see item 11 in [production readiness](PRODUCTION_READINESS.md)) and re-run the changed skill rows 9, 12, 14, 14b and 15–17.
+- [x] The Revit half of 0.6.3 passed on Revit 2026, and skill row 12 passed ([results](TEST-results-live-0.5.0.md#063-live-checks-revit-half-2026-12-11)).
+- [x] Skill row 9 failed 4 of 4 (Claude set Comments without asking); after tightening the rule it asked 5 of 5 (see the results). [ ] Release it, and check it in a real chat.
+- [ ] Live-test the 0.6.3 changes in AutoCAD (see item 11 in [production readiness](PRODUCTION_READINESS.md)) and re-run the changed skill rows 14, 14b and 15–17.
 
 ## Fixes to consider
 - [x] Window counts ranged from 6 to 22; the quantity skill now says what to count. Re-run 3 of 3 consistent (6 real windows, 15 with opening cuts), see [results](TEST-results-live-0.5.0.md#skill-re-runs-after-the-skill-fixes-2026-12-11).
