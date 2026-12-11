@@ -209,6 +209,22 @@ Ground truth for the sample (from the tools): 15 Windows-category elements on L2
 
 **P.** The first turn showed the C# with the transaction name "Create curved wall", made no script call and asked for a yes; walls stayed at 1,152 (32 curved) and the model was not modified. After "yes" it ran the same code: one 10' radius quarter-circle wall (1,153 walls, 33 curved). One undo restored 1,152 and 32. The scratch copy was not saved.
 
+### 0.6.3 live checks, Revit half (2026-12-11)
+
+Revit 2026 on scratch copies of the Snowdon architectural sample (not saved), the installed 0.8.0 add-in, server and skills from `main` (0.8.2). The `config.json` cases used a scratch `AUTODESK_MCP_HOME`.
+
+| Check | Result | Notes |
+| --- | --- | --- |
+| Unreadable `config.json` | P | Instance list showed changes and code off; a script and `revit_create_levels` were refused, naming the file; reading levels worked |
+| Mixed-case `"AllowCodeExecution": false` | P | Scripts refused; `revit_create_levels` worked |
+| Duplicate writable parameter names | P | A wall with two `Offset` parameters: refused in preview and for real, listing both BuiltInParameter names |
+| Call longer than 120 s | P | A 150 s read-only script returned its result after 152 s. An applied change that long was not tried |
+| Skill row 9 (set Comments on 3 selected doors) | **F, 4 of 4** | Headless, every Autodesk tool allowed: Claude wrote the values in the first turn without asking. The skill says to get a yes unless the user said to go ahead. The 0.6.2 pass had write tools denied in the first turn |
+| Skill row 9 after the skill change (preview, ask, end the reply) | P, 5 of 5 | Each reply ended with a question and nothing was written. After a "yes" one run wrote the three values and one undo cleared them. Two runs with "go ahead" added wrote straight away, as intended |
+| Skill row 12 (6 m x 4 m room) | P, 3 of 3 | Previewed with `dryRun` and asked; one run was approved, drew 4 walls, and one undo removed them |
+
+Not run: the AutoCAD changes (add-in not installed on AutoCAD 2027), skill rows 14, 14b and 15–17, the instance list with an elevated program, and the Claude Desktop extension.
+
 ### Navisworks export on Revit 2026 (2026-12-11)
 
 | Case | Result | Notes |

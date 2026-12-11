@@ -8,6 +8,7 @@ Nothing is half-done. Everything below is not started.
 - [ ] **Record the demo GIF.** Follow `docs/DEMO_SCRIPT.md` (about 40 s, under 10 MB). Save it as `docs/demo.gif` and add the embed line to the README.
 ## Needs a decision or a go-ahead
 
+- [ ] **Release the row 9 skill change** (the stricter "a request is not a yes" rule is on `main` once merged, not yet in a release). Row 9 passed 5 of 5 headless; check it in a real chat too.
 - [ ] **Check both script rules in a real chat**, not only headless `claude -p` runs: read-only code runs first and the code is shown in the answer; writing code is shown first and needs a yes.
 
 ## Untested
@@ -16,7 +17,7 @@ Nothing is half-done. Everything below is not started.
 - [ ] Claude Desktop.
 - [ ] The two-undos note for the Revit-to-AutoCAD handoff (AutoCAD was not open).
 - [ ] The `.nwc` files opened in Navisworks, and the effect of `exportLinks` and `divideFileIntoLevels`.
-- [ ] The 0.6.3 AutoCAD and Revit live checks.
+- [ ] The 0.6.3 AutoCAD live checks and skill rows 14, 14b and 15–17 (the AutoCAD add-in is not installed).
 - [ ] A central model used by other people (sync was tested on one user's central copy).
 
 ## Decided, revisit later
