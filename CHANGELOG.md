@@ -6,6 +6,7 @@ Skill change only; the tools are unchanged.
 
 ### Changed
 - **A request to change something is not a yes.** `autodesk-safe-edit` and `revit-parameter-bulk-edit` now say to show the preview and ask, and end the reply there, even for a few elements and a value you named ("Set Comments to TEST on the selected elements"). Claude skips the question only when you also say so ("go ahead", "just do it", "no need to confirm"). On Revit 2026 the old wording let Claude write without asking in 4 of 4 runs; with the new wording it asked in 5 of 5, wrote after a "yes", and still wrote straight away when told "go ahead" (2 of 2).
+- **`autocad-block-placement` follows the same rule.** On AutoCAD 2027 it inserted a block at three points without asking in 2 of 4 runs; with the new wording it asked in 5 of 5 and inserted after a "yes". Editing attributes on placed blocks follows it too.
 
 ## 0.8.2 (2026-12-11)
 
