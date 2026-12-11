@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.8.1 (2026-12-11)
+
+Better skills and two tool-description sentences. No tool changes: 68 tools, the same parameters and behaviour.
+
+### Skills
+- `revit-quantity-takeoff`: says what a bare count means (placed instances in the active document, grouped by level, linked models stated separately), puts the answer first, and gives counts with and without non-physical families such as "Schematic Opening Cut". Before, "How many windows are on level 2?" gave answers from 6 to 22; 3 of 3 re-runs now agree (6 real windows, 15 with the opening cuts).
+- `revit-model-audit`: ends every audit with the answer in the same reply, and answers "are there unplaced rooms?" from `revit_model_health` in one call (3 of 3 re-runs).
+- `revit-to-autocad-handoff`: tells the user to expect two or more undo steps in AutoCAD. Not re-run (AutoCAD was not open).
+- `autodesk-safe-edit`: says read-only scripts must be shown before they run, too.
+
+### Tool descriptions
+- `revit_execute_csharp` and `autocad_execute_csharp` now ask Claude to show the code first, read-only code too. **This did not work reliably**: in 5 of 6 re-runs on questions with no dedicated tool, Claude ran read-only code without showing it. Use `allowCodeExecution: false` if you do not want scripts run at all.
+
+### Docs
+- The 0.8.0 entry no longer says no real `.nwc` file was produced. Added a demo recording script, the decision not to sign the releases yet, and the skill re-run results ([results](docs/TEST-results-live-0.5.0.md#skill-re-runs-after-the-skill-fixes-2026-12-11)).
+
 ## 0.8.0 (2026-12-11)
 
 Three additions to the Revit tools (68 tools in all). Revit 2026 is the only year they were run in, and the Navisworks export has not yet produced a real file (see the notes under each).
