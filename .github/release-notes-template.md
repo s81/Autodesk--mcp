@@ -1,20 +1,19 @@
 Autodesk MCP Bridge: an MCP server plus add-ins that let MCP clients (Claude Desktop, Claude Code, …) read and edit live **Revit** and **AutoCAD** 2022–2027 sessions on the same Windows PC.
 
-## What's new in 0.8.1
-Better skills and two tool-description sentences; no tool changes (68 tools, the same behaviour). Replace your installed skill folders with the ones from this release.
-- **Window counts** ("how many windows are on level 2?") used to vary from 6 to 22. The take-off skill now says what it counts, leads with the answer, and gives the count with and without non-physical families such as "Schematic Opening Cut". 3 of 3 re-runs agreed.
-- **Audits** end with the answer in the same reply, and "are there unplaced rooms?" is one `revit_model_health` call. 3 of 3 re-runs.
-- The Revit-to-AutoCAD handoff tells you to expect two or more undo steps in AutoCAD (not re-run).
-- **Read-only scripts:** the safe-edit skill and both `*_execute_csharp` descriptions now ask Claude to show the code first. **This is not reliable**: 5 of 6 re-runs ran read-only code without showing it. Set `allowCodeExecution: false` if you want no scripts at all.
+## What's new in 0.8.2
+One rule changed, in two skills and two tool descriptions; no tool changes (68 tools, the same behaviour). Replace your installed skill folders with the ones from this release.
+- **Scripts.** 0.8.1 asked Claude to show read-only code before running it, and that did not work (5 of 6 re-runs ran it unseen). Now read-only code (Revit: no `transactionName`; AutoCAD: `commit: false`) may run straight away, and Claude puts the code in its answer. Code that changes the model or drawing is still shown first and needs your yes. 5 of 5 re-runs that used a script showed the code; scripts that write were not re-run. `allowCodeExecution: false` still turns scripts off.
 - The re-runs were separate headless Claude Code sessions on Revit 2026, not Claude Desktop ([results](https://github.com/s81/Autodesk--mcp/blob/v{{VERSION}}/docs/TEST-results-live-0.5.0.md)).
 
-If you came from 0.7.1, 0.8.0 added: `dryRun: true` on eighteen Revit editing tools (the edit runs, the reply says what would happen, and everything is undone; a dry run left no Undo entry); `revit_save_document` and `revit_sync_with_central`, which ask for a Yes/No in Revit that only the person at the computer can answer (`confirmSaveAndSync: false` in `config.json` turns it off; neither can be undone; both were run on Revit 2026, synchronising against a real central model); and `revit_export_nwc`, which writes a Navisworks `.nwc` file and needs Autodesk's "Navisworks NWC Export Utility" for your Revit year (files were written on Revit 2026 but not opened in Navisworks). If you list toolsets by hand (`AUTODESK_MCP_TOOLSETS`), add `revit-save`; the default, `all`, already has it.
+If you came from 0.8.0, 0.8.1 added: a take-off skill that says what a count means (the window count on one level used to vary from 6 to 22; 3 of 3 re-runs now agree), audits that end with the answer in the same reply, and a note that the Revit-to-AutoCAD handoff takes two or more undo steps in AutoCAD (not re-run).
+
+If you came from 0.7.1, 0.8.0 also added: `dryRun: true` on eighteen Revit editing tools (the edit runs, the reply says what would happen, and everything is undone; a dry run left no Undo entry); `revit_save_document` and `revit_sync_with_central`, which ask for a Yes/No in Revit that only the person at the computer can answer (`confirmSaveAndSync: false` in `config.json` turns it off; neither can be undone; both were run on Revit 2026, synchronising against a real central model); and `revit_export_nwc`, which writes a Navisworks `.nwc` file and needs Autodesk's "Navisworks NWC Export Utility" for your Revit year (files were written on Revit 2026 but not opened in Navisworks). If you list toolsets by hand (`AUTODESK_MCP_TOOLSETS`), add `revit-save`; the default, `all`, already has it.
 
 0.7.1 fixed bugs in the twelve Revit tools added in 0.7.0: beams and structural columns are placed, `fillLevel` leaves no redundant rooms, crooked dimensions are refused, floor areas are reported, and model statistics no longer count sketches, materials, sheets and views.
 
 If you came from 0.6.3, 0.7.0 also added: the read-only checks `revit_list_warnings`, `revit_model_statistics`, `revit_parameter_fill_check` and `revit_model_health`, and tools to create levels, grids, rooms, family instances, floors, roofs, beams and dimensions. Each call is one undo step and is all or none. Straight edges only; mixed roof slopes, curved or sloped floors, openings and families placed on faces still need a script.
 
-Replace your installed skill folders with the ones from this release. Nothing breaks when upgrading from 0.6.3, 0.7.0, 0.7.1 or 0.8.0.
+Replace your installed skill folders with the ones from this release. Nothing breaks when upgrading from 0.6.3, 0.7.0, 0.7.1, 0.8.0 or 0.8.1.
 
 **Upgrading from 0.6.2:** fix or delete a broken `config.json`, or Revit and AutoCAD refuse changes and scripts. The server no longer reads `AUTODESK_MCP_TIMEOUT_SECONDS` as its own time limit.
 
