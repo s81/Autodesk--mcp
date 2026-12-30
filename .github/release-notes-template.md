@@ -1,7 +1,13 @@
 Autodesk MCP Bridge: an MCP server plus add-ins that let MCP clients (Claude Desktop, Claude Code, …) read and edit live **Revit** and **AutoCAD** 2022–2027 sessions on the same Windows PC.
 
-## What's new in 1.1.1
-Fixes for the prefab tools of 1.1.0; no new tools (75 in all) and no skill changes. Update the add-in: the first fix is in it.
+## What's new in 1.1.2
+**C# scripts now run without asking.** No new tools (75 in all) and no add-in changes; the server and four skills changed.
+- Claude runs `revit_execute_csharp` and `autocad_execute_csharp` straight away, also when they change the model or drawing, and reports the result. It no longer shows the code first, waits for a yes, or pastes the code into its answer. Ask for the code if you want to see it.
+- It is still told to ask before a script that deletes or overwrites something, and before `autocad_send_command`.
+- **This is an instruction to Claude, not an enforced check**, and scripts run with your Windows rights. To block them, set `allowCodeExecution: false` (in the `.mcpb`, leave "Allow scripts and AutoCAD commands" off, the default). Your Claude app's own permission prompt is separate and may still appear.
+- Covered by automated tests; the new behaviour was not run live in Revit or AutoCAD.
+
+If you came from 1.1.0, 1.1.1 fixed the prefab tools. Update the add-in: the first fix is in it.
 - **Missing panels are noticed at the ends of a wall.** `autocad_prefab_validate` reports `missing-panel` when the first or last panel of a wall is gone; before, the cut list could be short without a warning. For panels registered with 1.1.0 only a missing first panel is found: set the unit out again to get both checks (not possible once a panel is issued). A wall with no panels left is still not noticed.
 - **The example rules file is in every AutoCAD download**, inside `AutodeskMcp.bundle`, and the error for a missing rules file says where it is.
 - **Run live on AutoCAD 2026**: the previews and prefab tools passed the [live test](https://github.com/s81/Autodesk--mcp/blob/{{TAG}}/docs/TEST-prefab-live.md) on a small sample drawing. A preview changes nothing, but AutoCAD may still ask to save the drawing afterwards.
@@ -26,7 +32,7 @@ If you came from 0.8.2, 0.8.3 changed three skills (no tool changes). Replace yo
 - **A request to change something is not a yes.** `autodesk-safe-edit`, `revit-parameter-bulk-edit` and `autocad-block-placement` now say to show the preview and ask, and end the reply there, even for a few elements and a value you named. Claude skips the question only when you also say so ("go ahead", "just do it", "no need to confirm"). Before, Claude set a parameter on three selected doors without asking in 4 of 4 runs on Revit 2026, and inserted blocks without asking in 2 of 4 runs on AutoCAD 2027. After: it asked in 5 of 5 runs for each, wrote after a "yes", and still wrote straight away when told "go ahead".
 - The runs were separate headless Claude Code sessions, not Claude Desktop ([results](https://github.com/s81/Autodesk--mcp/blob/{{TAG}}/docs/TEST-results-live-0.5.0.md)).
 
-If you came from 0.8.1, 0.8.2 changed one rule in two skills and two tool descriptions: read-only scripts (Revit: no `transactionName`; AutoCAD: `commit: false`) may run straight away and Claude puts the code in its answer; code that changes the model or drawing is still shown first and needs your yes.
+If you came from 0.8.1, 0.8.2 changed one rule in two skills and two tool descriptions: read-only scripts (Revit: no `transactionName`; AutoCAD: `commit: false`) may run straight away and Claude puts the code in its answer; code that changes the model or drawing is still shown first and needs your yes (1.1.2 replaces this rule).
 
 If you came from 0.8.0, 0.8.1 added: a take-off skill that says what a count means (the window count on one level used to vary from 6 to 22; 3 of 3 re-runs now agree), audits that end with the answer in the same reply, and a note that the Revit-to-AutoCAD handoff takes two or more undo steps in AutoCAD (not re-run).
 
@@ -36,7 +42,7 @@ If you came from 0.7.1, 0.8.0 also added: `dryRun: true` on eighteen Revit editi
 
 If you came from 0.6.3, 0.7.0 also added: the read-only checks `revit_list_warnings`, `revit_model_statistics`, `revit_parameter_fill_check` and `revit_model_health`, and tools to create levels, grids, rooms, family instances, floors, roofs, beams and dimensions. Each call is one undo step and is all or none. Straight edges only; mixed roof slopes, curved or sloped floors, openings and families placed on faces still need a script.
 
-Replace your installed skill folders with the ones from this release. Nothing breaks when upgrading from 0.6.3, 0.7.0, 0.7.1, 0.8.0, 0.8.1, 0.8.2, 0.8.3, 0.8.4, 1.0.0 or 1.1.0, except that a `.mcpb` install that keeps the new defaults is read-only until you turn the two settings on.
+Replace your installed skill folders with the ones from this release. Nothing breaks when upgrading from 0.6.3, 0.7.0, 0.7.1, 0.8.0, 0.8.1, 0.8.2, 0.8.3, 0.8.4, 1.0.0, 1.1.0 or 1.1.1, except that Claude runs scripts without asking (see above) and that a `.mcpb` install that keeps the new defaults is read-only until you turn the two settings on.
 
 **Upgrading from 0.6.2:** fix or delete a broken `config.json`, or Revit and AutoCAD refuse changes and scripts. The server no longer reads `AUTODESK_MCP_TIMEOUT_SECONDS` as its own time limit.
 
