@@ -174,7 +174,7 @@ the README did not mention it, not that it is missing.
 | Read and audit | elements, schedules, families (with audit), links, quantity take-off, warnings, model statistics, model health, empty-parameter check | views, selection, quantities, model statistics | model health, warnings, family and model audit, parameter-fill check, ISO 19650 issue register |
 | Exports | PDF, DWG, IFC, Navisworks (NWC), CSV/XLSX (own folder, never overwrites) | room data | PDF/image, Navisworks (NWC) |
 | Run your own code | `*_execute_csharp`, compiled in the server | `send_code_to_revit` (transaction mode) | saved tool packs of reviewed C# |
-| Edit safety | one Undo step per tool, all-or-none batches, dry run for Revit edits (live-tested on Revit 2026 only), read-only switch, code-off switch | per-command enable list in Revit | one named Undo per edit, read-only lock, dry run, confirmation for save/sync |
+| Edit safety | one Undo step per tool, all-or-none batches, dry run for Revit edits (live-tested on Revit 2026 only) and AutoCAD edits (not yet run in AutoCAD), read-only switch, code-off switch | per-command enable list in Revit | one named Undo per edit, read-only lock, dry run, confirmation for save/sync |
 | Guided skills | 13 Claude skills | none found | skills (for example ISO 19650) |
 | Live-tested | Revit 2024 and AutoCAD 2024 (tools up to 0.6); Revit 2026 only for the 12 Revit tools added in 0.7 (see [status](#status-what-has-and-hasnt-been-verified)) | integration tests against live Revit 2025/2026 | not found |
 
@@ -263,7 +263,7 @@ Removing the extension in Claude does not remove the add-ins; run `install.ps1 -
 
 ### Skills
 
-The release includes 12 ready-made Claude skills (safe editing, session check, model audit, parameter
+The release includes 13 ready-made Claude skills (safe editing, session check, model audit, parameter
 bulk edit, schedule export, layer standards, drawing cleanup and more) in `AutodeskMcp-Skills-v<version>.zip`.
 The same files are inside the `.mcpb` under `skills/`, but Claude Desktop does not load skills from an
 extension, so install them separately:

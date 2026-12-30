@@ -57,7 +57,7 @@ public sealed class PrefabRules
         try { json = File.ReadAllText(path); }
         catch (Exception ex) when (ex is FileNotFoundException or DirectoryNotFoundException)
         {
-            throw new BridgeException($"There is no factory rules file. Copy prefab-rules.example.json to {path} and have a factory engineer fill it in.");
+            throw new BridgeException($"There is no factory rules file. Copy prefab-rules.example.json (in %APPDATA%\\Autodesk\\ApplicationPlugins\\AutodeskMcp.bundle) to {path} and have a factory engineer fill it in.");
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {

@@ -1,11 +1,11 @@
 Autodesk MCP Bridge: an MCP server plus add-ins that let MCP clients (Claude Desktop, Claude Code, …) read and edit live **Revit** and **AutoCAD** 2022–2027 sessions on the same Windows PC.
 
 ## What's new in 1.1.0
-AutoCAD previews and seven tools for prefabricated buildings (75 tools in all). Built for every AutoCAD year and covered by automated tests with a fake drawing, but **not yet run in AutoCAD**: try them on a copy of a drawing ([live test](https://github.com/s81/Autodesk--mcp/blob/v{{VERSION}}/docs/TEST-prefab-live.md)).
+AutoCAD previews and seven tools for prefabricated buildings (75 tools in all). Built for every AutoCAD year and covered by automated tests with a fake drawing, but **not yet run in AutoCAD**: try them on a copy of a drawing ([live test](https://github.com/s81/Autodesk--mcp/blob/{{TAG}}/docs/TEST-prefab-live.md)).
 - **Previews in AutoCAD.** `dryRun: true` on the nine AutoCAD editing tools: the edit runs, the reply says what it would do, and everything is undone. Update the add-in together with the server; the server refuses to send a preview to an older add-in, which would make the change for real.
 - **Check a prefab drawing.** `autocad_prefab_takeoff` counts what is drawn in one unit, and `autocad_prefab_check` compares it with a price sheet or offer. Both only read.
 - **Wall panels, marks and cut list.** `autocad_prefab_register_panels`, `_list_panels`, `_validate`, `_number` and `_quantities`. Straight walls with right-angled corners, model space only; areas and weights are gross, because opening heights are not in a plan.
-- **Factory rules file.** The panel tools need `prefab-rules.json` beside `config.json` in `%LOCALAPPDATA%\AutodeskMcp\`. Start from the [example](https://github.com/s81/Autodesk--mcp/blob/v{{VERSION}}/deploy/prefab-rules.example.json) (also in the All zip) and replace its values: they are invented.
+- **Factory rules file.** The panel tools, and the drawing check when it counts windows and doors, need `prefab-rules.json` beside `config.json` in `%LOCALAPPDATA%\AutodeskMcp\`. Start from the [example](https://github.com/s81/Autodesk--mcp/blob/{{TAG}}/deploy/prefab-rules.example.json) (also in the All zip) and replace its values: they are invented.
 - New skill `autocad-prefab-panels`. If you list toolsets by hand (`AUTODESK_MCP_TOOLSETS`), add `autocad-prefab`; the default, `all`, already has it.
 
 If you came from 0.8.4, 1.0.0 was a version-number change only.
@@ -18,7 +18,7 @@ No tool changes (68 tools, the same parameters and behaviour). Two security chan
 
 If you came from 0.8.2, 0.8.3 changed three skills (no tool changes). Replace your installed skill folders with the ones from this release.
 - **A request to change something is not a yes.** `autodesk-safe-edit`, `revit-parameter-bulk-edit` and `autocad-block-placement` now say to show the preview and ask, and end the reply there, even for a few elements and a value you named. Claude skips the question only when you also say so ("go ahead", "just do it", "no need to confirm"). Before, Claude set a parameter on three selected doors without asking in 4 of 4 runs on Revit 2026, and inserted blocks without asking in 2 of 4 runs on AutoCAD 2027. After: it asked in 5 of 5 runs for each, wrote after a "yes", and still wrote straight away when told "go ahead".
-- The runs were separate headless Claude Code sessions, not Claude Desktop ([results](https://github.com/s81/Autodesk--mcp/blob/v{{VERSION}}/docs/TEST-results-live-0.5.0.md)).
+- The runs were separate headless Claude Code sessions, not Claude Desktop ([results](https://github.com/s81/Autodesk--mcp/blob/{{TAG}}/docs/TEST-results-live-0.5.0.md)).
 
 If you came from 0.8.1, 0.8.2 changed one rule in two skills and two tool descriptions: read-only scripts (Revit: no `transactionName`; AutoCAD: `commit: false`) may run straight away and Claude puts the code in its answer; code that changes the model or drawing is still shown first and needs your yes.
 
@@ -38,9 +38,9 @@ Replace your installed skill folders with the ones from this release. Nothing br
 
 **Upgrading from 0.5.x:** since 0.6.0, anything that read column headings from a schedule's `body`, or relied on its row positions, should use `columnHeadings`.
 
-**Upgrading from 0.4.0:** 0.5.0 had breaking changes (paged lists, lower default limits, `allowCodeExecution: false` also refuses `autocad_send_command`). See the [changelog](https://github.com/s81/Autodesk--mcp/blob/v{{VERSION}}/CHANGELOG.md).
+**Upgrading from 0.4.0:** 0.5.0 had breaking changes (paged lists, lower default limits, `allowCodeExecution: false` also refuses `autocad_send_command`). See the [changelog](https://github.com/s81/Autodesk--mcp/blob/{{TAG}}/CHANGELOG.md).
 
-**Live testing:** tools were run by direct calls on Revit 2024 and AutoCAD 2024 only, and not every case ([results](https://github.com/s81/Autodesk--mcp/blob/v{{VERSION}}/docs/TEST-results-live-0.5.0.md)). Other years are built, not run. The skills and their write steps were tried in headless Claude Code runs on Revit 2026 and AutoCAD 2027 (0.8.2 and 0.8.3). The tools added in 0.7 and 0.8 were run by direct calls on Revit 2026 only; the other Revit years, opening the Navisworks files in Navisworks, a central model used by other people, and Claude Desktop have not been tried. The 0.6.3 changes were run on Revit 2026 and AutoCAD 2027, except the instance list with an elevated program. The AutoCAD previews and prefab tools added in 1.1.0 have not been run in AutoCAD. Try it on copies of your files.
+**Live testing:** tools were run by direct calls on Revit 2024 and AutoCAD 2024 only, and not every case ([results](https://github.com/s81/Autodesk--mcp/blob/{{TAG}}/docs/TEST-results-live-0.5.0.md)). Other years are built, not run. The skills and their write steps were tried in headless Claude Code runs on Revit 2026 and AutoCAD 2027 (0.8.2 and 0.8.3). The tools added in 0.7 and 0.8 were run by direct calls on Revit 2026 only; the other Revit years, opening the Navisworks files in Navisworks, a central model used by other people, and Claude Desktop have not been tried. The 0.6.3 changes were run on Revit 2026 and AutoCAD 2027, except the instance list with an elevated program. The AutoCAD previews and prefab tools added in 1.1.0 have not been run in AutoCAD. Try it on copies of your files.
 
 ## Downloads
 
@@ -82,4 +82,4 @@ Restart Revit or AutoCAD, then call `list_autodesk_instances`.
 ## Security
 The `*_execute_csharp` tools run arbitrary code with your Windows user rights inside Revit or AutoCAD. To turn them and `autocad_send_command` off, set `"allowCodeExecution": false` in `%LOCALAPPDATA%\AutodeskMcp\config.json`. For read-only use, set `"allowModifications": false`. Export tools (PDF, DWG, IFC, CSV/XLSX) still work then; they write only into `exportFolder` (default `Documents\AutodeskMcp Exports`) and never overwrite. With the `.mcpb`, change `allowCodeExecution` and `allowModifications` in the extension settings instead: they overwrite these two keys in `config.json` each time Claude starts. Restart Revit/AutoCAD after a change.
 
-Built from commit {{COMMIT}}. See the [tool catalog](https://github.com/s81/Autodesk--mcp/blob/v{{VERSION}}/docs/tools.md) and the [security and privacy note](https://github.com/s81/Autodesk--mcp/blob/v{{VERSION}}/docs/SECURITY_PRIVACY.md).
+Built from commit {{COMMIT}}. See the [tool catalog](https://github.com/s81/Autodesk--mcp/blob/{{TAG}}/docs/tools.md) and the [security and privacy note](https://github.com/s81/Autodesk--mcp/blob/{{TAG}}/docs/SECURITY_PRIVACY.md).

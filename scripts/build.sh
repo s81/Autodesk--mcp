@@ -38,7 +38,7 @@ dotnet publish "$ROOT/src/AutodeskMcp.Server" -c "$CONFIG" -r win-x64 --self-con
 
 BUNDLE="$ART/autocad/AutodeskMcp.bundle"
 mkdir -p "$BUNDLE"
-cp "$ROOT/deploy/AutoCAD/AutodeskMcp.bundle/PackageContents.xml" "$BUNDLE/"
+cp "$ROOT/deploy/AutoCAD/AutodeskMcp.bundle/PackageContents.xml" "$ROOT/deploy/prefab-rules.example.json" "$BUNDLE/"
 
 for y in "${YEARS[@]}"; do
   echo "== Revit $y"
@@ -82,6 +82,7 @@ for y in years:
     # AutoCAD: extract into %APPDATA%\Autodesk\ApplicationPlugins\  (a bundle with only this year)
     make(f"AutodeskMcp-AutoCAD{y}-v{version}.zip", [
         (pc, "AutodeskMcp.bundle/PackageContents.xml"),
+        (os.path.join(root, "deploy", "prefab-rules.example.json"), "AutodeskMcp.bundle/prefab-rules.example.json"),
         (os.path.join(art, "autocad", "AutodeskMcp.bundle", "Contents", y), f"AutodeskMcp.bundle/Contents/{y}"),
     ])
 make(f"AutodeskMcp-Server-win-x64-v{version}.zip", [(os.path.join(art, "server"), "")])

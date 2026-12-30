@@ -23,6 +23,8 @@ public sealed record PanelRecord
     public string UnitId { get; init; } = "";
     public string Wall { get; init; } = "";
     public int Sequence { get; init; }
+    /// <summary>How many panels the wall was set out with; null for panels registered by 1.1.0, which did not store it.</summary>
+    public int? WallPanels { get; init; }
     public double Position { get; init; }
     public string System { get; init; } = "";
     public double Width { get; init; }
@@ -47,6 +49,7 @@ public sealed record PanelRecord
         UnitId = unitId,
         Wall = panel.Wall,
         Sequence = panel.Sequence,
+        WallPanels = panel.WallPanels,
         Position = panel.Position,
         System = system.Name,
         Width = panel.Width,
@@ -74,7 +77,8 @@ public sealed record PanelRecord
         ["MP_MARK"] = Mark,
         ["MP_UNITID"] = UnitId,
         ["MP_WALL"] = Wall,
-        ["MP_SEQUENCE"] = Sequence.ToString(CultureInfo.InvariantCulture),
+        // "3/6": a new attribute would make the panel blocks already in drawings unusable.
+        ["MP_SEQUENCE"] = Sequence.ToString(CultureInfo.InvariantCulture) + (WallPanels is int n ? "/" + n.ToString(CultureInfo.InvariantCulture) : ""),
         ["MP_POSITION"] = Number(Position),
         ["MP_SYSTEM"] = System,
         ["MP_WIDTH"] = Number(Width),
@@ -111,6 +115,9 @@ public sealed record PanelRecord
             else problems.Add($"MP_OPENING has '{part}', which cannot be read");
         }
 
+        var place = Regex.Match(Text("MP_SEQUENCE"), @"^([1-9]\d{0,5})(?:/([1-9]\d{0,5}))?$");
+        if (!place.Success) problems.Add($"MP_SEQUENCE is '{Text("MP_SEQUENCE")}', not a place on the wall such as 3/6");
+
         double? weight = null;
         if (Text("MP_WEIGHT").Length > 0) weight = Size("MP_WEIGHT");
         return new PanelRecord
@@ -119,7 +126,8 @@ public sealed record PanelRecord
             Mark = Text("MP_MARK"),
             UnitId = Text("MP_UNITID"),
             Wall = Text("MP_WALL"),
-            Sequence = (int)Size("MP_SEQUENCE"),
+            Sequence = place.Success ? int.Parse(place.Groups[1].Value, CultureInfo.InvariantCulture) : 0,
+            WallPanels = place.Groups[2].Success ? int.Parse(place.Groups[2].Value, CultureInfo.InvariantCulture) : null,
             Position = Size("MP_POSITION", zeroAllowed: true),
             System = Text("MP_SYSTEM"),
             Width = Size("MP_WIDTH"),

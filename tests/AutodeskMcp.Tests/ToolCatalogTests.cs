@@ -44,7 +44,11 @@ public sealed class ToolCatalogTests
     };
 
     /// <summary>Tools added after 1.0.0; they are marked new in 1.1.0.</summary>
-    private static readonly HashSet<string> InV110 = new(ToolsetManager.Sets["autocad-prefab"], StringComparer.Ordinal);
+    private static readonly HashSet<string> InV110 = new(StringComparer.Ordinal)
+    {
+        "autocad_prefab_takeoff", "autocad_prefab_check", "autocad_prefab_register_panels", "autocad_prefab_list_panels",
+        "autocad_prefab_validate", "autocad_prefab_number", "autocad_prefab_quantities",
+    };
 
     private sealed record Command(bool Modifies, bool ExecutesCode);
 

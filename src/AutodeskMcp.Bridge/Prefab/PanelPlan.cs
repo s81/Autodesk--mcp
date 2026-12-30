@@ -23,6 +23,8 @@ public sealed class PlannedPanel
     public string Wall { get; init; } = "";
     /// <summary>1, 2, 3, ... from the left (or bottom) end of the wall.</summary>
     public int Sequence { get; init; }
+    /// <summary>How many panels the wall has.</summary>
+    public int WallPanels { get; init; }
     /// <summary>Start of the panel along the wall, from its outer corner.</summary>
     public double Position { get; init; }
     public double Width { get; init; }
@@ -78,6 +80,7 @@ public sealed class PanelPlan
                 {
                     Wall = wall.Name,
                     Sequence = i + 1,
+                    WallPanels = widths.Count,
                     Position = WallLayout.Round(position),
                     Width = widths[i],
                     Centre = wall.Start + wall.Along * (position + widths[i] / 2) + wall.Inward * (layout.Thickness / 2),
