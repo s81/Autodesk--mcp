@@ -1,6 +1,6 @@
-# Remaining work (after release 1.1.1, 2026-12-30)
+# Remaining work (after release 1.1.2, 2026-12-31)
 
-State: 1.1.1 is prepared; check the releases page for whether it is tagged.
+State: 1.1.2 is prepared; check the releases page for whether it is tagged.
 Nothing is half-done. Everything below is not started.
 
 ## Needs a person at the machine
