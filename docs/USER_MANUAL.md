@@ -126,7 +126,7 @@ Still stuck? Send IT the time it happened, Claude's exact message, and the newes
 
 - Windows 10 or 11, 64-bit. No administrator rights and no separate .NET install are needed; everything installs per user.
 - Claude Desktop or Claude Code on the same PC, signed in.
-- The Revit and AutoCAD years below. Tools were run live on Revit 2024 and 2026 and on AutoCAD 2024 and 2027, not every tool or case; the other years are built but not run.
+- The Revit and AutoCAD years below. Tools were run live on Revit 2024 and 2026 and on AutoCAD 2024, 2026 and 2027, not every tool or case; the other years are built but not run.
 
 | Year | Revit add-in runtime | AutoCAD release | AutoCAD add-in runtime |
 | --- | --- | --- | --- |
@@ -371,7 +371,7 @@ Source code, issues and releases: [github.com/s81/Autodesk--mcp](https://github.
 
 - Windows 10 أو 11 بنظام 64-bit. لا تحتاج إلى صلاحيات مسؤول ولا إلى تثبيت .NET منفصل؛ كل شيء يُثبَّت لكل مستخدم على حدة.
 - Claude Desktop أو Claude Code على الجهاز نفسه، مع تسجيل الدخول.
-- إصدارات Revit وAutoCAD التالية. جُرّبت الأدوات فعليًا على Revit 2024 و2026 وعلى AutoCAD 2024 و2027، وليس كل أداة أو حالة؛ أما السنوات الأخرى فقد بُنيت ولم تُشغَّل.
+- إصدارات Revit وAutoCAD التالية. جُرّبت الأدوات فعليًا على Revit 2024 و2026 وعلى AutoCAD 2024 و2026 و2027، وليس كل أداة أو حالة؛ أما السنوات الأخرى فقد بُنيت ولم تُشغَّل.
 
 | السنة | بيئة تشغيل إضافة Revit | إصدار AutoCAD | بيئة تشغيل إضافة AutoCAD |
 | --- | --- | --- | --- |

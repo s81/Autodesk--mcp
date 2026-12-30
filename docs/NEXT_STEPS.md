@@ -7,7 +7,7 @@ Status and history: [production readiness](PRODUCTION_READINESS.md), [test resul
 - [x] Two Revit sessions: Claude asked which one and passed `instanceId`.
 - [x] T2 in Claude Code: Claude called `enable_toolsets` and the sheet tool worked without a restart.
 - [ ] Claude Desktop: install the 1.1.0 `.mcpb`, add the skills in Settings → Skills, then repeat the trigger prompts and T1/T2.
-- [ ] AutoCAD previews and the prefab tools (1.1.0): the [live test](TEST-prefab-live.md), not run in any AutoCAD year yet.
+- [x] AutoCAD previews and the prefab tools (1.1.0): the [live test](TEST-prefab-live.md) passed on AutoCAD 2026. [ ] Repeat on other years, and run step 12 on a finished project.
 - [ ] Other Revit and AutoCAD years: the smoke test in the README.
 - [x] `revit_export_nwc` wrote real files on Revit 2026 (whole model, a 3D view, coordinates, levels). [ ] Open them in Navisworks and check that links and levels come through.
 - [x] `revit_sync_with_central` against a real central model, and `confirmSaveAndSync: false`, passed on Revit 2026.

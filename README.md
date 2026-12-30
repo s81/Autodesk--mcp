@@ -147,7 +147,7 @@ Every tool description Claude is offered uses context. Set `AUTODESK_MCP_TOOLSET
 | `revit-save` / `revit-export` / `revit-script` | Save and synchronise (with a confirmation in Revit) / Exports / `revit_execute_csharp` |
 | `autocad-core` | Session info, layers, entities, blocks |
 | `autocad-annotation` | Dimensions, multileaders, tables, attributes, explode |
-| `autocad-prefab` | Prefab buildings: drawing take-off, check against a price sheet, wall panels, marks, cut list ([factory rules](deploy/prefab-rules.example.json), not yet run in AutoCAD: [live test](docs/TEST-prefab-live.md)) |
+| `autocad-prefab` | Prefab buildings: drawing take-off, check against a price sheet, wall panels, marks, cut list ([factory rules](deploy/prefab-rules.example.json), run live on AutoCAD 2026 only: [live test](docs/TEST-prefab-live.md)) |
 | `autocad-export` / `autocad-script` | Exports / `autocad_execute_csharp` and `autocad_send_command` |
 
 Shortcuts: `all`, `revit`, `autocad`, `core`, `export`, `scripts`. `list_autodesk_instances`, `list_toolsets`
@@ -174,9 +174,9 @@ the README did not mention it, not that it is missing.
 | Read and audit | elements, schedules, families (with audit), links, quantity take-off, warnings, model statistics, model health, empty-parameter check | views, selection, quantities, model statistics | model health, warnings, family and model audit, parameter-fill check, ISO 19650 issue register |
 | Exports | PDF, DWG, IFC, Navisworks (NWC), CSV/XLSX (own folder, never overwrites) | room data | PDF/image, Navisworks (NWC) |
 | Run your own code | `*_execute_csharp`, compiled in the server | `send_code_to_revit` (transaction mode) | saved tool packs of reviewed C# |
-| Edit safety | one Undo step per tool, all-or-none batches, dry run for Revit edits (live-tested on Revit 2026 only) and AutoCAD edits (not yet run in AutoCAD), read-only switch, code-off switch | per-command enable list in Revit | one named Undo per edit, read-only lock, dry run, confirmation for save/sync |
+| Edit safety | one Undo step per tool, all-or-none batches, dry run for Revit edits (live-tested on Revit 2026 only) and AutoCAD edits (AutoCAD 2026 only), read-only switch, code-off switch | per-command enable list in Revit | one named Undo per edit, read-only lock, dry run, confirmation for save/sync |
 | Guided skills | 13 Claude skills | none found | skills (for example ISO 19650) |
-| Live-tested | Revit 2024 and AutoCAD 2024 (tools up to 0.6); Revit 2026 only for the 12 Revit tools added in 0.7 (see [status](#status-what-has-and-hasnt-been-verified)) | integration tests against live Revit 2025/2026 | not found |
+| Live-tested | Revit 2024 and AutoCAD 2024 (tools up to 0.6); Revit 2026 only for the 12 Revit tools added in 0.7; AutoCAD 2026 only for the previews and prefab tools of 1.1.0 (see [status](#status-what-has-and-hasnt-been-verified)) | integration tests against live Revit 2025/2026 | not found |
 
 **What the others have that this project does not:** confirmation
 prompts for save and sync (revit-model-mcp), saved and shareable tool packs, an MSI installer
@@ -368,7 +368,7 @@ Verified automatically on every pull request (GitHub Actions, Linux and Windows)
 
 **Not verified automatically:** running inside actual Revit or AutoCAD (2022–2024 are new in 0.2.0). The host-specific handlers
 (`RevitCommands`, `AcadCommands`) compile against the real APIs; they have been run live by hand on Revit 2024 and
-AutoCAD 2024 (tools up to 0.6) and, for the 12 Revit tools added in 0.7, on Revit 2026 only, not every case
+AutoCAD 2024 (tools up to 0.6) and, for the 12 Revit tools added in 0.7, on Revit 2026 only, and for the AutoCAD previews and prefab tools of 1.1.0, on AutoCAD 2026 only, not every case
 ([results](docs/TEST-results-live-0.5.0.md)). Before production use, test each year
 you deploy, at minimum:
 1. The app starts and a file appears in `%LOCALAPPDATA%\AutodeskMcp\instances`.
