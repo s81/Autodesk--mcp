@@ -17,7 +17,12 @@ internal static class TestEnvironment
     public static readonly string Home = Path.Combine(Path.GetTempPath(), "amcp-tests-" + Guid.NewGuid().ToString("N").Substring(0, 8));
 
     [ModuleInitializer]
-    internal static void Init() => Environment.SetEnvironmentVariable("AUTODESK_MCP_HOME", Home);
+    internal static void Init()
+    {
+        // Tests run in random order, so none may rely on another to create the folder.
+        Directory.CreateDirectory(Home);
+        Environment.SetEnvironmentVariable("AUTODESK_MCP_HOME", Home);
+    }
 }
 
 // One collection: the tests share the registry folder, and some count live instances.
