@@ -48,7 +48,7 @@ internal sealed class FakeHost : IDisposable
     public int ModifyCalls;
     private readonly BridgeHost _host;
 
-    public FakeHost(string product, BridgeConfig? config = null, IEnumerable<BridgeCommand>? extra = null)
+    public FakeHost(string product, BridgeConfig? config = null, IEnumerable<BridgeCommand>? extra = null, string features = "")
     {
         using var p = Process.GetCurrentProcess();
         string unique = Guid.NewGuid().ToString("N").Substring(0, 8);
@@ -63,6 +63,7 @@ internal sealed class FakeHost : IDisposable
             PipeName = $"amcp-test-{unique}",
             Token = BridgeHost.NewToken(),
             StartedUtc = DateTimeOffset.UtcNow,
+            Features = features,
         };
 
         var commands = new List<BridgeCommand>

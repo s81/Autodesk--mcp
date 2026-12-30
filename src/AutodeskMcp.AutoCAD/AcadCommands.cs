@@ -33,11 +33,11 @@ internal static class AcadCommands
         new BridgeCommand("create_entities", CreateEntities) { Modifies = true },
         new BridgeCommand("modify_entities", ModifyEntities) { Modifies = true },
         new BridgeCommand("insert_block", InsertBlock) { Modifies = true },
-        new BridgeCommand("create_dimensions", p => Write((db, tr) => AcadAnnotation.CreateDimensions(db, tr, p))) { Modifies = true },
-        new BridgeCommand("create_mleaders", p => Write((db, tr) => AcadAnnotation.CreateMLeaders(db, tr, p))) { Modifies = true },
-        new BridgeCommand("create_table", p => Write((db, tr) => AcadAnnotation.CreateTable(db, tr, p))) { Modifies = true },
-        new BridgeCommand("set_attributes", p => Write((db, tr) => AcadAnnotation.SetAttributes(db, tr, p))) { Modifies = true },
-        new BridgeCommand("explode_blocks", p => Write((db, tr) => AcadAnnotation.ExplodeBlocks(db, tr, p))) { Modifies = true },
+        new BridgeCommand("create_dimensions", p => Write(p, (db, tr) => AcadAnnotation.CreateDimensions(db, tr, p))) { Modifies = true },
+        new BridgeCommand("create_mleaders", p => Write(p, (db, tr) => AcadAnnotation.CreateMLeaders(db, tr, p))) { Modifies = true },
+        new BridgeCommand("create_table", p => Write(p, (db, tr) => AcadAnnotation.CreateTable(db, tr, p))) { Modifies = true },
+        new BridgeCommand("set_attributes", p => Write(p, (db, tr) => AcadAnnotation.SetAttributes(db, tr, p))) { Modifies = true },
+        new BridgeCommand("explode_blocks", p => Write(p, (db, tr) => AcadAnnotation.ExplodeBlocks(db, tr, p))) { Modifies = true },
         // The command line runs AutoLISP, so it counts as code execution.
         new BridgeCommand("send_command", SendCommand) { Modifies = true, ExecutesCode = true },
         new BridgeCommand("execute_script", ExecuteScript) { Modifies = true, ExecutesCode = true },
@@ -58,17 +58,27 @@ internal static class AcadCommands
         return result;
     }
 
-    /// <summary>Locked, single-undo-step write. Refuses to run in the middle of a user command.</summary>
-    private static T Write<T>(Func<Database, Transaction, T> body)
+    /// <summary>
+    /// Locked, single-undo-step write. Refuses to run in the middle of a user command. With <c>dryRun: true</c> the
+    /// transaction is aborted after the edit has run in full, so AutoCAD's own refusals still show.
+    /// </summary>
+    internal static JsonNode Write(JsonObject p, Func<Database, Transaction, JsonNode> body)
     {
         var doc = Doc;
         RequireQuiescent(doc);
         using (doc.LockDocument())
-        using (var tr = doc.Database.TransactionManager.StartTransaction())
         {
-            var result = body(doc.Database, tr);
-            tr.Commit(); // exceptions skip this, and Dispose aborts
-            return result;
+            var db = doc.Database;
+            var currentLayer = db.Clayer;
+            using var tr = db.TransactionManager.StartTransaction();
+            var result = (JsonObject)body(db, tr);
+            // Exceptions skip this, and Dispose aborts.
+            return DryRun.Finish(p, result, commit: tr.Commit, undo: () =>
+            {
+                tr.Abort();
+                // The current layer must not be left pointing at a layer that no longer exists.
+                if (db.Clayer != currentLayer) db.Clayer = currentLayer;
+            });
         }
     }
 
@@ -317,7 +327,7 @@ internal static class AcadCommands
         try { SymbolUtilityServices.ValidateSymbolName(name, false); }
         catch (Exception) { throw new BridgeException($"'{name}' is not a valid layer name."); }
 
-        return Write((db, tr) =>
+        return Write(p, (db, tr) =>
         {
             var table = (LayerTable)tr.GetObject(db.LayerTableId, OpenMode.ForRead);
             bool created = !table.Has(name);
@@ -426,7 +436,7 @@ internal static class AcadCommands
         var specs = p.ReqArray("entities");
         if (specs.Count == 0) throw new BridgeException("Pass at least one entity.");
 
-        return Write((db, tr) =>
+        return Write(p, (db, tr) =>
         {
             var space = (BlockTableRecord)tr.GetObject(SpaceId(db, tr, p.Str("space")), OpenMode.ForWrite);
             var handles = new JsonArray();
@@ -471,7 +481,7 @@ internal static class AcadCommands
             if (m != Matrix3d.Identity) transform = m;
         }
 
-        return Write((db, tr) =>
+        return Write(p, (db, tr) =>
         {
             ObjectId? layerId = p.Str("layer") is { Length: > 0 } layer ? RequireLayer(db, tr, layer) : null;
             Color? color = p.Long("colorIndex") is long ci ? Aci((int)ci) : null;
@@ -504,7 +514,7 @@ internal static class AcadCommands
         if (p["attributes"] is JsonObject attrs)
             foreach (var kv in attrs) values[kv.Key] = kv.Value?.ToString() ?? "";
 
-        return Write((db, tr) =>
+        return Write(p, (db, tr) =>
         {
             var table = (BlockTable)tr.GetObject(db.BlockTableId, OpenMode.ForRead);
             if (!table.Has(blockName)) throw new BridgeException($"Block '{blockName}' is not defined in this drawing.");

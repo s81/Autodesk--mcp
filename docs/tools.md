@@ -805,7 +805,7 @@ Lists layers with color, linetype, lineweight, on/off, frozen, locked and plotta
 
 Creates a layer, or updates it if it already exists. Only properties you pass are changed.
 
-**Access:** Changes the model or drawing. Refused by `allowModifications: false`. One Ctrl+Z step.
+**Access:** Changes the model or drawing. Refused by `allowModifications: false`. One Ctrl+Z step. `dryRun: true` previews it and undoes it.
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
@@ -816,6 +816,7 @@ Creates a layer, or updates it if it already exists. Only properties you pass ar
 | `isFrozen` | boolean |  | Freeze the layer. |
 | `isLocked` | boolean |  | Lock the layer. |
 | `makeCurrent` | boolean |  | Make it the current layer. |
+| `dryRun` | boolean |  | Preview only: run the whole edit, report what it would do (and any refusal), then undo it. Nothing is changed. |
 | `instanceId` | string |  | Optional AutoCAD instanceId from list_autodesk_instances; needed only when several AutoCAD sessions are running. |
 
 ### autocad_list_entities
@@ -849,19 +850,20 @@ Full details of entities by handle, including geometry, extents, block attribute
 
 Creates lines, polylines, circles, arcs, points, text and mtext in one undoable operation. Returns new handles.
 
-**Access:** Changes the model or drawing. Refused by `allowModifications: false`. One Ctrl+Z step.
+**Access:** Changes the model or drawing. Refused by `allowModifications: false`. One Ctrl+Z step. `dryRun: true` previews it and undoes it.
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
 | `entities` | list of object | yes | Entities to create. |
 | `space` | string |  | 'model' (default) or a paper-space layout name. |
+| `dryRun` | boolean |  | Preview only: run the whole edit, report what it would do (and any refusal), then undo it. Nothing is changed. |
 | `instanceId` | string |  | Optional AutoCAD instanceId from list_autodesk_instances; needed only when several AutoCAD sessions are running. |
 
 ### autocad_modify_entities
 
 Changes layer/color, moves (translate), rotates, scales or deletes entities by handle, in one operation.
 
-**Access:** Changes the model or drawing. Refused by `allowModifications: false`. One Ctrl+Z step.
+**Access:** Changes the model or drawing. Refused by `allowModifications: false`. One Ctrl+Z step. `dryRun: true` previews it and undoes it.
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
@@ -873,6 +875,7 @@ Changes layer/color, moves (translate), rotates, scales or deletes entities by h
 | `scale` | number |  | Uniform scale factor about basePoint. |
 | `basePoint` | list of number |  | Base point for rotate/scale; default [0,0,0]. |
 | `delete` | boolean |  | Delete the entities (other options are ignored). |
+| `dryRun` | boolean |  | Preview only: run the whole edit, report what it would do (and any refusal), then undo it. Nothing is changed. |
 | `instanceId` | string |  | Optional AutoCAD instanceId from list_autodesk_instances; needed only when several AutoCAD sessions are running. |
 
 ### autocad_list_blocks
@@ -893,7 +896,7 @@ Lists block definitions (excluding layouts and anonymous blocks unless requested
 
 Inserts a block reference of an existing block definition, filling attributes.
 
-**Access:** Changes the model or drawing. Refused by `allowModifications: false`. One Ctrl+Z step.
+**Access:** Changes the model or drawing. Refused by `allowModifications: false`. One Ctrl+Z step. `dryRun: true` previews it and undoes it.
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
@@ -904,6 +907,7 @@ Inserts a block reference of an existing block definition, filling attributes.
 | `layer` | string |  | Layer (must exist). Defaults to current layer. |
 | `attributes` | object |  | Attribute values by tag. |
 | `space` | string |  | 'model' (default) or a paper-space layout name. |
+| `dryRun` | boolean |  | Preview only: run the whole edit, report what it would do (and any refusal), then undo it. Nothing is changed. |
 | `instanceId` | string |  | Optional AutoCAD instanceId from list_autodesk_instances; needed only when several AutoCAD sessions are running. |
 
 ## autocad-annotation
@@ -914,12 +918,13 @@ Inserts a block reference of an existing block definition, filling attributes.
 
 Creates aligned, linear, angular, radial and diametric dimensions in one operation and returns handles with measured values (degrees for angular). An annotative style gives annotative dimensions at the current annotation scale (1:1 in a paper layout).They are not associative: they do not follow later geometry changes.
 
-**Access:** Changes the model or drawing. Refused by `allowModifications: false`. One Ctrl+Z step.
+**Access:** Changes the model or drawing. Refused by `allowModifications: false`. One Ctrl+Z step. `dryRun: true` previews it and undoes it.
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
 | `dimensions` | list of object | yes | Dimensions to create. |
 | `space` | string |  | 'model' (default) or a paper-space layout name. |
+| `dryRun` | boolean |  | Preview only: run the whole edit, report what it would do (and any refusal), then undo it. Nothing is changed. |
 | `instanceId` | string |  | Optional AutoCAD instanceId from list_autodesk_instances; needed only when several AutoCAD sessions are running. |
 
 ### autocad_create_mleaders
@@ -928,12 +933,13 @@ Creates aligned, linear, angular, radial and diametric dimensions in one operati
 
 Creates multileaders with text, each with one or more arrows, in one operation. Returns handles.
 
-**Access:** Changes the model or drawing. Refused by `allowModifications: false`. One Ctrl+Z step.
+**Access:** Changes the model or drawing. Refused by `allowModifications: false`. One Ctrl+Z step. `dryRun: true` previews it and undoes it.
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
 | `leaders` | list of object | yes | Leaders to create. |
 | `space` | string |  | 'model' (default) or a paper-space layout name. |
+| `dryRun` | boolean |  | Preview only: run the whole edit, report what it would do (and any refusal), then undo it. Nothing is changed. |
 | `instanceId` | string |  | Optional AutoCAD instanceId from list_autodesk_instances; needed only when several AutoCAD sessions are running. |
 
 ### autocad_create_table
@@ -942,7 +948,7 @@ Creates multileaders with text, each with one or more arrows, in one operation. 
 
 Creates a table with an optional title and header row. Cell text is shown literally. At most 5000 cells.
 
-**Access:** Changes the model or drawing. Refused by `allowModifications: false`. One Ctrl+Z step.
+**Access:** Changes the model or drawing. Refused by `allowModifications: false`. One Ctrl+Z step. `dryRun: true` previews it and undoes it.
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
@@ -956,6 +962,7 @@ Creates a table with an optional title and header row. Cell text is shown litera
 | `style` | string |  | Table style name; defaults to the current one. |
 | `layer` | string |  | Layer (must exist). Defaults to the current layer. |
 | `space` | string |  | 'model' (default) or a paper-space layout name. |
+| `dryRun` | boolean |  | Preview only: run the whole edit, report what it would do (and any refusal), then undo it. Nothing is changed. |
 | `instanceId` | string |  | Optional AutoCAD instanceId from list_autodesk_instances; needed only when several AutoCAD sessions are running. |
 
 ### autocad_set_attributes
@@ -964,7 +971,7 @@ Creates a table with an optional title and header row. Cell text is shown litera
 
 Changes attribute values on existing block references, by handles or for every reference of a block, in one operation. Returns old and new values. Fields in a changed attribute are replaced by the text. Constant attributes and unknown tags are reported. Locked layers cancel the whole call.
 
-**Access:** Changes the model or drawing. Refused by `allowModifications: false`. One Ctrl+Z step.
+**Access:** Changes the model or drawing. Refused by `allowModifications: false`. One Ctrl+Z step. `dryRun: true` previews it and undoes it.
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
@@ -972,6 +979,7 @@ Changes attribute values on existing block references, by handles or for every r
 | `handles` | list of string |  | Block reference handles. Either this or blockName. |
 | `blockName` | string |  | Edit every reference of this block. |
 | `space` | string |  | With blockName: 'model' or a layout name. Omit for model space and all layouts. |
+| `dryRun` | boolean |  | Preview only: run the whole edit, report what it would do (and any refusal), then undo it. Nothing is changed. |
 | `instanceId` | string |  | Optional AutoCAD instanceId from list_autodesk_instances; needed only when several AutoCAD sessions are running. |
 
 ### autocad_explode_blocks
@@ -980,12 +988,13 @@ Changes attribute values on existing block references, by handles or for every r
 
 Explodes block references one level: the reference is erased and its parts are created in the same space. Parts on layer 0 or colored ByBlock keep those properties. Refuses external references, block arrays and non-explodable blocks; any failure changes nothing. With attributesAsText, invisible attributes and their values are dropped.
 
-**Access:** Changes the model or drawing. Refused by `allowModifications: false`. One Ctrl+Z step.
+**Access:** Changes the model or drawing. Refused by `allowModifications: false`. One Ctrl+Z step. `dryRun: true` previews it and undoes it.
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
 | `handles` | list of string | yes | Block reference handles. |
 | `attributesAsText` | boolean |  | Keep visible attribute values as text (default true). False leaves attribute definitions, as the EXPLODE command does. |
+| `dryRun` | boolean |  | Preview only: run the whole edit, report what it would do (and any refusal), then undo it. Nothing is changed. |
 | `instanceId` | string |  | Optional AutoCAD instanceId from list_autodesk_instances; needed only when several AutoCAD sessions are running. |
 
 ## autocad-export

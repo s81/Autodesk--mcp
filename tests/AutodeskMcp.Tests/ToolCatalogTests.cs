@@ -104,11 +104,24 @@ public sealed class ToolCatalogTests
         var expected = Revit().Where(c => c.Value.Modifies && !c.Value.ExecutesCode && c.Key is not ("reload_links" or "save_document" or "sync_with_central"))
             .Select(c => "revit_" + c.Key).ToHashSet();
         using var server = await ToolsetTests.Server.Start(null);
-        var offered = (await server.ToolList()).Select(t => t!.AsObject())
-            .Where(t => t["inputSchema"]?["properties"]?.AsObject().ContainsKey("dryRun") == true)
-            .Select(t => t["name"]!.GetValue<string>()).ToHashSet();
-        Assert.Equal(expected.OrderBy(n => n), offered.OrderBy(n => n));
+        Assert.Equal(expected.OrderBy(n => n), await Offering("dryRun", "revit_", server));
     }
+
+    [Fact]
+    public async Task Every_AutoCAD_tool_that_edits_the_drawing_through_a_transaction_offers_dry_run()
+    {
+        // send_command and execute_script can do anything, so neither can be undone as a preview.
+        var expected = AutoCad().Where(c => c.Value.Modifies && !c.Value.ExecutesCode).Select(c => "autocad_" + c.Key);
+        using var server = await ToolsetTests.Server.Start(null);
+        Assert.Equal(expected.OrderBy(n => n), await Offering("dryRun", "autocad_", server));
+    }
+
+    private static async Task<IEnumerable<string>> Offering(string parameter, string prefix, ToolsetTests.Server server) =>
+        (await server.ToolList()).Select(t => t!.AsObject())
+            .Where(t => t["inputSchema"]?["properties"]?.AsObject().ContainsKey(parameter) == true)
+            .Select(t => t["name"]!.GetValue<string>())
+            .Where(n => n.StartsWith(prefix, StringComparison.Ordinal))
+            .OrderBy(n => n).ToList();
 
     [Fact]
     public async Task The_server_log_does_not_contain_tool_arguments()

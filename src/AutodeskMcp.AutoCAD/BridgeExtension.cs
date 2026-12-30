@@ -41,6 +41,7 @@ public sealed class BridgeExtension : Autodesk.AutoCAD.Runtime.IExtensionApplica
                 PipeName = $"autodesk-mcp-autocad-{process.Id}-{Guid.NewGuid():N}",
                 Token = BridgeHost.NewToken(),
                 StartedUtc = DateTimeOffset.UtcNow,
+                Features = DryRun.Feature,
             };
 
             // Initialize runs on AutoCAD's main thread, so the dispatcher's window handle belongs to it.
