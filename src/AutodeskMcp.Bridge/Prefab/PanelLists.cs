@@ -96,6 +96,12 @@ public static class PanelCheck
         foreach (var wall in panels.GroupBy(p => (p.UnitId.ToUpperInvariant(), p.Wall.ToUpperInvariant())))
         {
             var row = wall.OrderBy(p => p.Position).ToList();
+            // A panel erased at either end of the wall leaves no gap between two others.
+            PanelRecord first = row[0], last = row[row.Count - 1];
+            if (first.Sequence > 1)
+                Add("missing-panel", first, $"Wall {first.Wall} of unit '{first.UnitId}' starts at panel {first.Sequence}; the panels before it are missing.");
+            if (last.Sequence > 0 && last.Sequence < last.WallPanels)
+                Add("missing-panel", last, $"Wall {last.Wall} of unit '{last.UnitId}' ends at panel {last.Sequence} of {last.WallPanels}; the panels after it are missing.");
             for (int i = 1; i < row.Count; i++)
             {
                 double gap = row[i].Position - (row[i - 1].Position + row[i - 1].Width);

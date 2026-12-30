@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+- `autocad_prefab_validate` reports a panel missing at the start or end of a wall (`missing-panel`). Before, only a gap between two panels was noticed, so the cut list could be short. `MP_SEQUENCE` now also holds the number of panels on the wall (`3/6`). For panels registered with 1.1.0 only a missing first panel is found; set the unit out again to get both checks. A wall with no panels left is still not noticed.
+- `prefab-rules.example.json` is in the AutoCAD bundle, so every AutoCAD download has it, and the error for a missing rules file says where it is.
+- Links in the release notes of a pre-release point to its own tag.
+- Outdated versions, counts and descriptions in the README, manual, glossary, readiness and remaining-work pages.
+
 ## 1.1.0 (2026-12-30)
 
 AutoCAD previews and seven tools for prefabricated buildings (75 tools in all). Covered by automated tests with a fake drawing and built for every AutoCAD year. **Not yet run in AutoCAD**: see the [live test](docs/TEST-prefab-live.md).

@@ -1,6 +1,6 @@
-# Remaining work (after release 0.8.3, 2026-12-11)
+# Remaining work (after release 1.1.0, 2026-12-30)
 
-State: `main` is at 0.8.3, tagged and published (17 assets, checksums verified for the four files checked).
+State: 1.1.0 is tagged.
 Nothing is half-done. Everything below is not started.
 
 ## Needs a person at the machine
@@ -14,6 +14,7 @@ Nothing is half-done. Everything below is not started.
 
 ## Untested
 
+- [ ] The AutoCAD previews (`dryRun`) and the prefab tools of 1.1.0, in any AutoCAD year: `docs/TEST-prefab-live.md`.
 - [ ] Revit years other than 2026 (2022 to 2025 and 2027).
 - [ ] Claude Desktop.
 - [ ] The `.nwc` files opened in Navisworks, and the effect of `exportLinks` and `divideFileIntoLevels`.

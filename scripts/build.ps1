@@ -45,6 +45,7 @@ Invoke-Dotnet publish (Join-Path $root 'src/AutodeskMcp.Server') -c $Configurati
 $bundle = Join-Path $artifacts 'autocad/AutodeskMcp.bundle'
 New-Item -ItemType Directory -Force $bundle | Out-Null
 Copy-Item (Join-Path $root 'deploy/AutoCAD/AutodeskMcp.bundle/PackageContents.xml') $bundle
+Copy-Item (Join-Path $root 'deploy/prefab-rules.example.json') $bundle
 
 foreach ($year in $Years) {
     Write-Host "== Revit $year" -ForegroundColor Cyan

@@ -93,7 +93,9 @@ jobs:
           cd dist
           sha256sum *.zip *.mcpb > SHA256SUMS.txt
           cat SHA256SUMS.txt
+          # Links use the tag: on a pre-release it has a suffix that the version lacks.
           sed -e "s/{{VERSION}}/$VERSION/g" \
+              -e "s/{{TAG}}/$TAG/g" \
               -e "s/{{COMMIT}}/${GITHUB_SHA::7}/g" \
               ../.github/release-notes-template.md > RELEASE_NOTES.md
 

@@ -169,6 +169,27 @@ public sealed class PanelRecordTests
     }
 
     [Fact]
+    public void A_panel_missing_at_either_end_of_a_wall_is_found()
+    {
+        Assert.Contains("missing-panel: Wall A of unit 'U1' starts at panel 2", Findings(p => { p.RemoveAt(0); return p; }));
+        Assert.Contains("missing-panel: Wall A of unit 'U1' ends at panel 5 of 6",
+            Findings(p => { p.RemoveAt(p.FindLastIndex(x => x.Wall == "A")); return p; }));
+    }
+
+    [Fact]
+    public void Panels_registered_by_1_1_0_can_still_be_read()
+    {
+        var attributes = Records()[2].ToAttributes();
+        Assert.Equal("3/6", attributes["MP_SEQUENCE"]);
+        attributes["MP_SEQUENCE"] = "3";
+        var old = PanelRecord.Parse("1", attributes);
+        Assert.Equal((3, (int?)null), (old.Sequence, old.WallPanels));
+        Assert.Empty(old.Problems);
+        attributes["MP_SEQUENCE"] = "3/x";
+        Assert.Single(PanelRecord.Parse("1", attributes).Problems);
+    }
+
+    [Fact]
     public void Panels_of_a_system_the_rules_do_not_know_are_found()
     {
         var marked = Apply(Records(), Numbering.Create(Records(), "W", 3));

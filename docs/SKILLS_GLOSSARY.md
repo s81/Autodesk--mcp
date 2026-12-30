@@ -4,7 +4,7 @@ Last updated: 2026-12-30 (version 1.1.0)
 
 Skills are short instruction files that teach Claude how to do common Revit and AutoCAD jobs safely with the Autodesk MCP tools. You do not call a skill by name: ask for the job in plain words and Claude picks the skill. Install them first (see the README "Skills" section or the user manual).
 
-Key: **R** = read-only (never changes the model or drawing). **W** = changes the model or drawing, after a preview and your confirmation (unless you already told it to go ahead; deletes, scripts and the Revit-to-AutoCAD handoff always ask).
+Key: **R** = read-only (never changes the model or drawing). **W** = changes the model or drawing, after a preview and your confirmation (unless you already told it to go ahead; deletes, scripts that change something and the Revit-to-AutoCAD handoff always ask).
 
 ## Skills at a glance
 
@@ -84,5 +84,5 @@ Key: **R** = read-only (never changes the model or drawing). **W** = changes the
 | **Locked layer** | A layer whose entities cannot be modified until it is unlocked. |
 | **AIA / NCS** | Common layer naming standards (AIA CAD Layer Guidelines, US National CAD Standard). |
 | **Take-off** | A count or measurement of quantities from the model. |
-| **C# script** | A short piece of code Claude runs inside Revit or AutoCAD for jobs the dedicated tools cannot do. Always shown first; IT can turn it off. |
+| **C# script** | A short piece of code Claude runs inside Revit or AutoCAD for jobs the dedicated tools cannot do. A script that changes something is shown first; a read-only one may run straight away and is shown with the answer. IT can turn scripts off. |
 | **`.mcpb`** | The Claude Desktop extension file that installs the server and add-ins. |

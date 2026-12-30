@@ -8,7 +8,7 @@
 
 Last updated: 2026-12-30 (version 1.1.0)
 
-Autodesk MCP lets Claude read and edit the Revit or AutoCAD model you have open, on your own Windows PC, from plain-language requests. This manual covers version 0.7.0: Part 1 is for everyday users, Part 2 for IT staff who install it. An Arabic version follows [below](#arabic).
+Autodesk MCP lets Claude read and edit the Revit or AutoCAD model you have open, on your own Windows PC, from plain-language requests. Part 1 is for everyday users, Part 2 for IT staff who install it. An Arabic version follows [below](#arabic).
 
 ## Part 1 — For everyday users
 
@@ -126,7 +126,7 @@ Still stuck? Send IT the time it happened, Claude's exact message, and the newes
 
 - Windows 10 or 11, 64-bit. No administrator rights and no separate .NET install are needed; everything installs per user.
 - Claude Desktop or Claude Code on the same PC, signed in.
-- The Revit and AutoCAD years below. 2022–2024 are supported but not yet tested inside the real programs.
+- The Revit and AutoCAD years below. Tools were run live on Revit 2024 and 2026 and on AutoCAD 2024 and 2027, not every tool or case; the other years are built but not run.
 
 | Year | Revit add-in runtime | AutoCAD release | AutoCAD add-in runtime |
 | --- | --- | --- | --- |
@@ -222,7 +222,7 @@ Two more settings (since 0.5.0) belong to the server, not to `config.json`. Set 
 
 | Setting | Default | Effect when changed |
 | --- | --- | --- |
-| Toolsets (`AUTODESK_MCP_TOOLSETS`) | `all` | Offers Claude only some groups of tools, to save context. Comma separated: `revit`, `autocad`, `revit-core`, `revit-model`, `revit-docs`, `revit-families`, `autocad-core`, `autocad-annotation`, `export`, `scripts`. Claude can add a group during a conversation, so this is **not** a security setting |
+| Toolsets (`AUTODESK_MCP_TOOLSETS`) | `all` | Offers Claude only some groups of tools, to save context. Comma separated: `revit`, `autocad`, `revit-core`, `revit-model`, `revit-docs`, `revit-families`, `autocad-core`, `autocad-annotation`, `autocad-prefab`, `export`, `scripts`. Claude can add a group during a conversation, so this is **not** a security setting |
 | Maximum reply size (`AUTODESK_MCP_MAX_RESPONSE_CHARS`) | 48000 characters | Longer replies are shortened and say so; Claude then reads the rest in pages |
 
 Security:
@@ -237,6 +237,7 @@ Security:
 | Revit add-in | `%APPDATA%\Autodesk\Revit\Addins\<year>\AutodeskMcp.addin` and `AutodeskMcp\` |
 | AutoCAD bundle | `%APPDATA%\Autodesk\ApplicationPlugins\AutodeskMcp.bundle` (one bundle for all years) |
 | Policy | `%LOCALAPPDATA%\AutodeskMcp\config.json` |
+| Factory rules for the AutoCAD prefab tools (since 1.1.0) | `%LOCALAPPDATA%\AutodeskMcp\prefab-rules.json`. You create it: start from the [example](../deploy/prefab-rules.example.json) and have the factory replace its values, which are invented |
 | Running programs | `%LOCALAPPDATA%\AutodeskMcp\instances\` (one file per open Revit/AutoCAD) |
 | Logs | `%LOCALAPPDATA%\AutodeskMcp\logs\` |
 
@@ -252,7 +253,7 @@ Source code, issues and releases: [github.com/s81/Autodesk--mcp](https://github.
 
 آخر تحديث: 2026-12-30 (الإصدار 1.1.0)
 
-يتيح Autodesk MCP لـ Claude أن يقرأ ويعدّل نموذج Revit أو رسم AutoCAD المفتوح على جهازك، بطلبات بلغة عادية. يغطي هذا الدليل الإصدار 0.7.0: الجزء الأول للمستخدمين يوميًا، والجزء الثاني لفريق تقنية المعلومات الذي يقوم بالتثبيت. أسماء القوائم والأوامر مكتوبة بالإنجليزية كما تظهر في البرامج.
+يتيح Autodesk MCP لـ Claude أن يقرأ ويعدّل نموذج Revit أو رسم AutoCAD المفتوح على جهازك، بطلبات بلغة عادية. الجزء الأول للمستخدمين يوميًا، والجزء الثاني لفريق تقنية المعلومات الذي يقوم بالتثبيت. أسماء القوائم والأوامر مكتوبة بالإنجليزية كما تظهر في البرامج.
 
 ## الجزء الأول — للمستخدمين
 
@@ -370,7 +371,7 @@ Source code, issues and releases: [github.com/s81/Autodesk--mcp](https://github.
 
 - Windows 10 أو 11 بنظام 64-bit. لا تحتاج إلى صلاحيات مسؤول ولا إلى تثبيت .NET منفصل؛ كل شيء يُثبَّت لكل مستخدم على حدة.
 - Claude Desktop أو Claude Code على الجهاز نفسه، مع تسجيل الدخول.
-- إصدارات Revit وAutoCAD التالية. الإصدارات 2022–2024 مدعومة لكنها لم تُختبر بعد داخل البرامج الفعلية.
+- إصدارات Revit وAutoCAD التالية. جُرّبت الأدوات فعليًا على Revit 2024 و2026 وعلى AutoCAD 2024 و2027، وليس كل أداة أو حالة؛ أما السنوات الأخرى فقد بُنيت ولم تُشغَّل.
 
 | السنة | بيئة تشغيل إضافة Revit | إصدار AutoCAD | بيئة تشغيل إضافة AutoCAD |
 | --- | --- | --- | --- |
@@ -466,7 +467,7 @@ powershell -ExecutionPolicy Bypass -File scripts\install.ps1 -Uninstall
 
 | الإعداد | الافتراضي | الأثر عند التغيير |
 | --- | --- | --- |
-| مجموعات الأدوات (`AUTODESK_MCP_TOOLSETS`) | `all` | يعرض على Claude بعض مجموعات الأدوات فقط لتوفير سياق المحادثة. القيم مفصولة بفواصل: `revit`، `autocad`، `revit-core`، `revit-model`، `revit-docs`، `revit-families`، `autocad-core`، `autocad-annotation`، `export`، `scripts`. يستطيع Claude إضافة مجموعة أثناء المحادثة، لذلك هذا **ليس** إعدادًا أمنيًا |
+| مجموعات الأدوات (`AUTODESK_MCP_TOOLSETS`) | `all` | يعرض على Claude بعض مجموعات الأدوات فقط لتوفير سياق المحادثة. القيم مفصولة بفواصل: `revit`، `autocad`، `revit-core`، `revit-model`، `revit-docs`، `revit-families`، `autocad-core`، `autocad-annotation`، `autocad-prefab`، `export`، `scripts`. يستطيع Claude إضافة مجموعة أثناء المحادثة، لذلك هذا **ليس** إعدادًا أمنيًا |
 | الحد الأقصى لحجم الرد (`AUTODESK_MCP_MAX_RESPONSE_CHARS`) | 48000 حرف | تُختصر الردود الأطول ويُذكر ذلك فيها، ثم يقرأ Claude الباقي على صفحات |
 
 الأمان:
@@ -481,6 +482,7 @@ powershell -ExecutionPolicy Bypass -File scripts\install.ps1 -Uninstall
 | إضافة Revit | `%APPDATA%\Autodesk\Revit\Addins\<year>\AutodeskMcp.addin` و `AutodeskMcp\` |
 | حزمة AutoCAD | `%APPDATA%\Autodesk\ApplicationPlugins\AutodeskMcp.bundle` (حزمة واحدة لكل السنوات) |
 | السياسة | `%LOCALAPPDATA%\AutodeskMcp\config.json` |
+| قواعد المصنع لأدوات الألواح الجاهزة في AutoCAD (منذ 1.1.0) | `%LOCALAPPDATA%\AutodeskMcp\prefab-rules.json`. تنشئه أنت: ابدأ من [المثال](../deploy/prefab-rules.example.json) واطلب من المصنع استبدال قيمه لأنها غير حقيقية |
 | البرامج المفتوحة | `%LOCALAPPDATA%\AutodeskMcp\instances\` (ملف لكل Revit/AutoCAD مفتوح) |
 | السجلات | `%LOCALAPPDATA%\AutodeskMcp\logs\` |
 
