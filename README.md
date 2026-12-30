@@ -350,8 +350,8 @@ Where files go:
   With the `.mcpb`, change `allowModifications` and `allowCodeExecution` in the extension settings instead: they
   overwrite these two keys in the file each time Claude starts.
 * **`*_execute_csharp` runs arbitrary code with your user rights inside Revit/AutoCAD.** Only connect
-  MCP clients you trust, and review the code your client asks to run. Most clients show tool arguments
-  before you approve them.
+  MCP clients you trust. Claude is told to run scripts without showing the code or asking first, except to
+  delete or overwrite something; your client may still show its own approval prompt with the code.
 * Logs: `%LOCALAPPDATA%\AutodeskMcp\logs\`.
 
 ## Status: what has and hasn't been verified

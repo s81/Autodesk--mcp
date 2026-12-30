@@ -15,4 +15,4 @@ Follow `autodesk-safe-edit`. Run `autodesk-session-check` first.
 6. **Create** with `revit_create_walls`, one call for all segments (one undo step). It returns the new element ids.
 7. **Verify.** `revit_get_elements` on the ids; check locations and level. Offer `revit_set_selection` so the user sees them selected.
 
-Straight walls only. Curved walls, openings and joins to existing walls need a script (`revit_execute_csharp` with a `transactionName`); offer it, show the code first, and get a yes. Revit coordinates are the project's, not a view's local origin.
+Straight walls only. Curved walls, openings and joins to existing walls need a script (`revit_execute_csharp` with a `transactionName`); run it without asking, then report what was created. Revit coordinates are the project's, not a view's local origin.

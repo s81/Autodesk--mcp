@@ -75,7 +75,7 @@ Tips:
 
 ### Skills (ready-made workflows)
 
-Skills teach Claude how to do common jobs safely, such as a model audit, a quantity take-off, a schedule export, a bulk parameter edit, drawing cleanup or a layer-standards check. You do not name a skill: ask for the job and Claude uses the right one. Every skill that changes something shows a preview and waits for your confirmation first, unless you already told it to go ahead. Deletes, scripts and the Revit-to-AutoCAD handoff always ask.
+Skills teach Claude how to do common jobs safely, such as a model audit, a quantity take-off, a schedule export, a bulk parameter edit, drawing cleanup or a layer-standards check. You do not name a skill: ask for the job and Claude uses the right one. Every skill that changes something shows a preview and waits for your confirmation first, unless you already told it to go ahead. Deletes and the Revit-to-AutoCAD handoff always ask. C# scripts run without a preview or a question, unless they delete or overwrite something.
 
 | Say | Skill used |
 | --- | --- |
@@ -101,7 +101,7 @@ The full list, with what each skill does and a glossary of terms, is in the [ski
 - **Undo:** each change made with a dedicated editing tool (such as setting parameters, creating walls or drawing entities) is one step in the program's history. Press **Ctrl+Z** in Revit or AutoCAD to reverse it. This is not guaranteed for AutoCAD commands or C# scripts: they may take several undo steps, and some effects, such as writing a file, cannot be undone this way. Save before allowing them.
 - **Work on copies** while you learn the tool, and save before large changes.
 - **Nothing runs while you are busy:** if a dialog is open (Revit) or a command is running (AutoCAD), Claude waits or reports that the program is busy. Requests still waiting after the busy timeout (2 minutes by default) are cancelled and never run.
-- **C# scripts** run inside Revit or AutoCAD with your Windows rights. Only allow scripts you understand or that only read data. IT can turn scripts off (Part 2).
+- **C# scripts** run inside Revit or AutoCAD with your Windows rights. Claude runs them without showing the code or asking first, except to delete or overwrite something; ask for the code if you want to see it. Your Claude app may still show its own **Allow** prompt. IT can turn scripts off (Part 2).
 - **Only you:** the connection accepts your own Windows account on this PC, and nothing listens on the network.
 
 ### Troubleshooting
@@ -320,7 +320,7 @@ Source code, issues and releases: [github.com/s81/Autodesk--mcp](https://github.
 
 ### المهارات (Skills): سير عمل جاهز
 
-تعلّم المهارات Claude كيف ينفّذ المهام الشائعة بأمان، مثل تدقيق النموذج، وحصر الكميات، وتصدير الجداول، والتعديل الجماعي للمعاملات، وتنظيف الرسم، والتحقق من معايير الطبقات. لا تحتاج إلى ذكر اسم المهارة: اطلب المهمة وسيستخدم Claude المهارة المناسبة. كل مهارة تغيّر شيئًا تعرض معاينة أولًا وتنتظر موافقتك، ما لم تكن قد طلبت منه المتابعة مسبقًا. أما الحذف والسكربتات ونقل البيانات من Revit إلى AutoCAD فتطلب موافقتك دائمًا.
+تعلّم المهارات Claude كيف ينفّذ المهام الشائعة بأمان، مثل تدقيق النموذج، وحصر الكميات، وتصدير الجداول، والتعديل الجماعي للمعاملات، وتنظيف الرسم، والتحقق من معايير الطبقات. لا تحتاج إلى ذكر اسم المهارة: اطلب المهمة وسيستخدم Claude المهارة المناسبة. كل مهارة تغيّر شيئًا تعرض معاينة أولًا وتنتظر موافقتك، ما لم تكن قد طلبت منه المتابعة مسبقًا. أما الحذف ونقل البيانات من Revit إلى AutoCAD فيتطلبان موافقتك دائمًا. تعمل سكربتات C# دون معاينة أو سؤال، إلا إذا كانت تحذف شيئًا أو تستبدله.
 
 | قل | المهارة المستخدمة |
 | --- | --- |
@@ -346,7 +346,7 @@ Source code, issues and releases: [github.com/s81/Autodesk--mcp](https://github.
 - **التراجع:** كل تغيير يتم بأداة تعديل مخصصة (مثل تعبئة المعاملات أو إنشاء الجدران أو رسم الكائنات) هو خطوة واحدة في سجل البرنامج. اضغط **Ctrl+Z** في Revit أو AutoCAD للتراجع عنه. هذا غير مضمون مع أوامر AutoCAD أو سكربتات C#: فقد تحتاج إلى عدة خطوات تراجع، وبعض الآثار، مثل كتابة ملف، لا يمكن التراجع عنها بهذه الطريقة. احفظ الملف قبل السماح بها.
 - **اعمل على نسخ** أثناء تعلّم الأداة، واحفظ الملف قبل التغييرات الكبيرة.
 - **لا يُنفَّذ شيء وأنت مشغول:** إذا كانت نافذة حوار مفتوحة (Revit) أو أمر قيد التنفيذ (AutoCAD)، ينتظر Claude أو يُبلغك بأن البرنامج مشغول. الطلبات التي تبقى منتظرة بعد انتهاء مدة الانتظار (دقيقتان افتراضيًا) تُلغى ولا تُنفَّذ أبدًا.
-- **سكربتات C#** تعمل داخل Revit أو AutoCAD بصلاحيات حسابك في Windows. لا تسمح إلا بالسكربتات التي تفهمها أو التي تقرأ البيانات فقط. يستطيع فريق تقنية المعلومات إيقافها (الجزء الثاني).
+- **سكربتات C#** تعمل داخل Revit أو AutoCAD بصلاحيات حسابك في Windows. يشغّلها Claude دون عرض الكود أو سؤالك أولًا، إلا عند حذف شيء أو استبداله؛ اطلب الكود إذا أردت رؤيته. قد يعرض تطبيق Claude طلب السماح (**Allow**) الخاص به. يستطيع فريق تقنية المعلومات إيقافها (الجزء الثاني).
 - **أنت فقط:** الاتصال يقبل حسابك في Windows على هذا الجهاز فقط، ولا يستمع أي شيء على الشبكة.
 
 ### حل المشكلات

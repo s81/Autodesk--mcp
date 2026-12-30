@@ -17,4 +17,4 @@ Follow `autodesk-safe-edit`. Run `autodesk-session-check` first.
 ## Editing attributes on placed blocks
 Use `autocad_set_attributes` with `handles`, or `blockName` for every reference (optionally one `space`). Read the current values first, preview which references change, and end your reply with the question. A request to change them is not a yes; skip the question only when the user also says to go ahead without asking. A `blockName` edit always needs the yes. Report the returned `unknownAttributeTags` and `constantAttributeTags`.
 
-Dynamic block properties cannot be set with these tools; offer a script (`autocad_execute_csharp`) only with approval.
+Dynamic block properties cannot be set with these tools; use a script (`autocad_execute_csharp`), which runs without asking.
