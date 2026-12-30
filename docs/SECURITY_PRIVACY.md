@@ -26,7 +26,7 @@ Checked 2026-12-03 against version 0.5.0, by reading the source. No network capt
 
 - **These are not locked by policy.** The file and the extension settings belong to the user, who can change them. There is no machine-wide or Group Policy setting.
 - Choosing fewer toolsets saves context only; it is not a security control.
-- **Prompt injection:** text stored in a model or drawing is read by Claude and could contain instructions. For files from outside, use `allowModifications: false` and `allowCodeExecution: false`, and keep Claude's approval prompts on.
+- **Prompt injection:** text stored in a model or drawing is read by Claude and could contain instructions. For files from outside, use `allowModifications: false` and `allowCodeExecution: false`, and keep Claude's approval prompts on. Claude is told to run C# scripts without showing them or asking first (except to delete or overwrite), so the app's prompt and `allowCodeExecution` are the only checks on a script.
 
 ## What is written on the PC
 

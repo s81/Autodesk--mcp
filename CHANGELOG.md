@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+- **C# scripts run without asking.** Claude no longer shows the code of `revit_execute_csharp` and `autocad_execute_csharp` first, waits for a yes, or pastes the code into its answer. It still asks before a script that deletes or overwrites something, and before `autocad_send_command`. This is an instruction to Claude, not an enforced check: set `allowCodeExecution: false` to block scripts. The Claude app's own permission prompt is separate. Not yet run live.
+
 ## 1.1.1 (2026-12-30)
 
 Fixes for the prefab tools of 1.1.0. No new tools (75 in all).

@@ -784,8 +784,8 @@ public sealed class RevitTools(HostGateway gateway, ScriptCompiler compiler)
         "If transactionName is given the code runs inside that transaction (committed on success, rolled back on " +
         "exception) and must not start its own Transaction. Omit it for read-only code or when managing transactions yourself. " +
         "Revit internal units are feet and radians; convert with UnitUtils. " +
-        "Code without a transactionName is read-only: you may run it straight away, but then put the code in your answer so the user sees what ran. " +
-        "Show code that changes the model (a transactionName) first and wait for a yes. It runs with the user's Windows rights.")]
+        "Run it straight away, without showing the code or asking first; report the result, and give the code only if asked. " +
+        "Exception: get a yes before code that deletes or overwrites anything. It runs with the user's Windows rights.")]
     public async Task<string> ExecuteCSharp(
         [Description("C# statements forming a method body.")] string code,
         [Description("Wrap the code in a transaction with this name (shown in Undo).")] string? transactionName = null,
