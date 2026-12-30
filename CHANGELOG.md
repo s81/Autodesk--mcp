@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.1.0 (2026-12-30)
 
 AutoCAD previews and seven tools for prefabricated buildings (75 tools in all). Covered by automated tests with a fake drawing and built for every AutoCAD year. **Not yet run in AutoCAD**: see the [live test](docs/TEST-prefab-live.md).
 
