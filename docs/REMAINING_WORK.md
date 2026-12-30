@@ -14,11 +14,12 @@ Nothing is half-done. Everything below is not started.
 
 ## Untested
 
-- [ ] The AutoCAD previews (`dryRun`) and the prefab tools of 1.1.0, in any AutoCAD year: `docs/TEST-prefab-live.md`.
+- [ ] The AutoCAD previews (`dryRun`) and the prefab tools of 1.1.0 in AutoCAD years other than 2026, and on a finished real project (step 12): `docs/TEST-prefab-live.md`.
+- [ ] A preview flags an unchanged AutoCAD drawing as modified, so AutoCAD may ask to save it. Harmless; decide whether to fix it.
 - [ ] Revit years other than 2026 (2022 to 2025 and 2027).
 - [ ] Claude Desktop.
 - [ ] The `.nwc` files opened in Navisworks, and the effect of `exportLinks` and `divideFileIntoLevels`.
-- [ ] AutoCAD years other than 2027, and the instance list with an elevated program.
+- [ ] The 0.6.3 changes in AutoCAD years other than 2027, and the instance list with an elevated program.
 - [ ] A central model used by other people (sync was tested on one user's central copy).
 
 ## Decided, revisit later

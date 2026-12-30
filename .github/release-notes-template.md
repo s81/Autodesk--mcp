@@ -1,7 +1,7 @@
 Autodesk MCP Bridge: an MCP server plus add-ins that let MCP clients (Claude Desktop, Claude Code, …) read and edit live **Revit** and **AutoCAD** 2022–2027 sessions on the same Windows PC.
 
 ## What's new in 1.1.0
-AutoCAD previews and seven tools for prefabricated buildings (75 tools in all). Built for every AutoCAD year and covered by automated tests with a fake drawing, but **not yet run in AutoCAD**: try them on a copy of a drawing ([live test](https://github.com/s81/Autodesk--mcp/blob/{{TAG}}/docs/TEST-prefab-live.md)).
+AutoCAD previews and seven tools for prefabricated buildings (75 tools in all). Built for every AutoCAD year and covered by automated tests with a fake drawing, but run live **on AutoCAD 2026 only**, on a small sample: try them on a copy of a drawing ([live test](https://github.com/s81/Autodesk--mcp/blob/{{TAG}}/docs/TEST-prefab-live.md)).
 - **Previews in AutoCAD.** `dryRun: true` on the nine AutoCAD editing tools: the edit runs, the reply says what it would do, and everything is undone. Update the add-in together with the server; the server refuses to send a preview to an older add-in, which would make the change for real.
 - **Check a prefab drawing.** `autocad_prefab_takeoff` counts what is drawn in one unit, and `autocad_prefab_check` compares it with a price sheet or offer. Both only read.
 - **Wall panels, marks and cut list.** `autocad_prefab_register_panels`, `_list_panels`, `_validate`, `_number` and `_quantities`. Straight walls with right-angled corners, model space only; areas and weights are gross, because opening heights are not in a plan.
@@ -40,7 +40,7 @@ Replace your installed skill folders with the ones from this release. Nothing br
 
 **Upgrading from 0.4.0:** 0.5.0 had breaking changes (paged lists, lower default limits, `allowCodeExecution: false` also refuses `autocad_send_command`). See the [changelog](https://github.com/s81/Autodesk--mcp/blob/{{TAG}}/CHANGELOG.md).
 
-**Live testing:** tools were run by direct calls on Revit 2024 and AutoCAD 2024 only, and not every case ([results](https://github.com/s81/Autodesk--mcp/blob/{{TAG}}/docs/TEST-results-live-0.5.0.md)). Other years are built, not run. The skills and their write steps were tried in headless Claude Code runs on Revit 2026 and AutoCAD 2027 (0.8.2 and 0.8.3). The tools added in 0.7 and 0.8 were run by direct calls on Revit 2026 only; the other Revit years, opening the Navisworks files in Navisworks, a central model used by other people, and Claude Desktop have not been tried. The 0.6.3 changes were run on Revit 2026 and AutoCAD 2027, except the instance list with an elevated program. The AutoCAD previews and prefab tools added in 1.1.0 have not been run in AutoCAD. Try it on copies of your files.
+**Live testing:** tools were run by direct calls on Revit 2024 and AutoCAD 2024 only, and not every case ([results](https://github.com/s81/Autodesk--mcp/blob/{{TAG}}/docs/TEST-results-live-0.5.0.md)). Other years are built, not run. The skills and their write steps were tried in headless Claude Code runs on Revit 2026 and AutoCAD 2027 (0.8.2 and 0.8.3). The tools added in 0.7 and 0.8 were run by direct calls on Revit 2026 only; the other Revit years, opening the Navisworks files in Navisworks, a central model used by other people, and Claude Desktop have not been tried. The 0.6.3 changes were run on Revit 2026 and AutoCAD 2027, except the instance list with an elevated program. The AutoCAD previews and prefab tools added in 1.1.0 were run on AutoCAD 2026 only. Try it on copies of your files.
 
 ## Downloads
 
