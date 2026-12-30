@@ -6,7 +6,7 @@
 
 # Autodesk MCP User Manual
 
-Last updated: 2026-12-30 (version 1.1.0)
+Last updated: 2026-12-30 (version 1.1.1)
 
 Autodesk MCP lets Claude read and edit the Revit or AutoCAD model you have open, on your own Windows PC, from plain-language requests. Part 1 is for everyday users, Part 2 for IT staff who install it. An Arabic version follows [below](#arabic).
 
@@ -251,7 +251,7 @@ Source code, issues and releases: [github.com/s81/Autodesk--mcp](https://github.
 
 # دليل استخدام Autodesk MCP
 
-آخر تحديث: 2026-12-30 (الإصدار 1.1.0)
+آخر تحديث: 2026-12-30 (الإصدار 1.1.1)
 
 يتيح Autodesk MCP لـ Claude أن يقرأ ويعدّل نموذج Revit أو رسم AutoCAD المفتوح على جهازك، بطلبات بلغة عادية. الجزء الأول للمستخدمين يوميًا، والجزء الثاني لفريق تقنية المعلومات الذي يقوم بالتثبيت. أسماء القوائم والأوامر مكتوبة بالإنجليزية كما تظهر في البرامج.
 

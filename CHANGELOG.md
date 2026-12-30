@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 1.1.1 (2026-12-30)
+
+Fixes for the prefab tools of 1.1.0. No new tools (75 in all).
 
 ### Fixed
 - `autocad_prefab_validate` reports a panel missing at the start or end of a wall (`missing-panel`). Before, only a gap between two panels was noticed, so the cut list could be short. `MP_SEQUENCE` now also holds the number of panels on the wall (`3/6`). For panels registered with 1.1.0 only a missing first panel is found; set the unit out again to get both checks. A wall with no panels left is still not noticed.

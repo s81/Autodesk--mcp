@@ -1,11 +1,17 @@
 Autodesk MCP Bridge: an MCP server plus add-ins that let MCP clients (Claude Desktop, Claude Code, …) read and edit live **Revit** and **AutoCAD** 2022–2027 sessions on the same Windows PC.
 
-## What's new in 1.1.0
+## What's new in 1.1.1
+Fixes for the prefab tools of 1.1.0; no new tools (75 in all) and no skill changes. Update the add-in: the first fix is in it.
+- **Missing panels are noticed at the ends of a wall.** `autocad_prefab_validate` reports `missing-panel` when the first or last panel of a wall is gone; before, the cut list could be short without a warning. For panels registered with 1.1.0 only a missing first panel is found: set the unit out again to get both checks (not possible once a panel is issued). A wall with no panels left is still not noticed.
+- **The example rules file is in every AutoCAD download**, inside `AutodeskMcp.bundle`, and the error for a missing rules file says where it is.
+- **Run live on AutoCAD 2026**: the previews and prefab tools passed the [live test](https://github.com/s81/Autodesk--mcp/blob/{{TAG}}/docs/TEST-prefab-live.md) on a small sample drawing. A preview changes nothing, but AutoCAD may still ask to save the drawing afterwards.
+
+If you came from 1.0.0 or earlier, 1.1.0 added:
 AutoCAD previews and seven tools for prefabricated buildings (75 tools in all). Built for every AutoCAD year and covered by automated tests with a fake drawing, but run live **on AutoCAD 2026 only**, on a small sample: try them on a copy of a drawing ([live test](https://github.com/s81/Autodesk--mcp/blob/{{TAG}}/docs/TEST-prefab-live.md)).
 - **Previews in AutoCAD.** `dryRun: true` on the nine AutoCAD editing tools: the edit runs, the reply says what it would do, and everything is undone. Update the add-in together with the server; the server refuses to send a preview to an older add-in, which would make the change for real.
 - **Check a prefab drawing.** `autocad_prefab_takeoff` counts what is drawn in one unit, and `autocad_prefab_check` compares it with a price sheet or offer. Both only read.
 - **Wall panels, marks and cut list.** `autocad_prefab_register_panels`, `_list_panels`, `_validate`, `_number` and `_quantities`. Straight walls with right-angled corners, model space only; areas and weights are gross, because opening heights are not in a plan.
-- **Factory rules file.** The panel tools, and the drawing check when it counts windows and doors, need `prefab-rules.json` beside `config.json` in `%LOCALAPPDATA%\AutodeskMcp\`. Start from the [example](https://github.com/s81/Autodesk--mcp/blob/{{TAG}}/deploy/prefab-rules.example.json) (also in the All zip) and replace its values: they are invented.
+- **Factory rules file.** The panel tools, and the drawing check when it counts windows and doors, need `prefab-rules.json` beside `config.json` in `%LOCALAPPDATA%\AutodeskMcp\`. Start from the [example](https://github.com/s81/Autodesk--mcp/blob/{{TAG}}/deploy/prefab-rules.example.json) (also in the AutoCAD bundle and the All zip) and replace its values: they are invented.
 - New skill `autocad-prefab-panels`. If you list toolsets by hand (`AUTODESK_MCP_TOOLSETS`), add `autocad-prefab`; the default, `all`, already has it.
 
 If you came from 0.8.4, 1.0.0 was a version-number change only.
@@ -30,7 +36,7 @@ If you came from 0.7.1, 0.8.0 also added: `dryRun: true` on eighteen Revit editi
 
 If you came from 0.6.3, 0.7.0 also added: the read-only checks `revit_list_warnings`, `revit_model_statistics`, `revit_parameter_fill_check` and `revit_model_health`, and tools to create levels, grids, rooms, family instances, floors, roofs, beams and dimensions. Each call is one undo step and is all or none. Straight edges only; mixed roof slopes, curved or sloped floors, openings and families placed on faces still need a script.
 
-Replace your installed skill folders with the ones from this release. Nothing breaks when upgrading from 0.6.3, 0.7.0, 0.7.1, 0.8.0, 0.8.1, 0.8.2, 0.8.3, 0.8.4 or 1.0.0, except that a `.mcpb` install that keeps the new defaults is read-only until you turn the two settings on.
+Replace your installed skill folders with the ones from this release. Nothing breaks when upgrading from 0.6.3, 0.7.0, 0.7.1, 0.8.0, 0.8.1, 0.8.2, 0.8.3, 0.8.4, 1.0.0 or 1.1.0, except that a `.mcpb` install that keeps the new defaults is read-only until you turn the two settings on.
 
 **Upgrading from 0.6.2:** fix or delete a broken `config.json`, or Revit and AutoCAD refuse changes and scripts. The server no longer reads `AUTODESK_MCP_TIMEOUT_SECONDS` as its own time limit.
 
