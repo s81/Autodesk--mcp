@@ -1,0 +1,32 @@
+{
+  "version": "EXAMPLE - invented values, do not use for production",
+  "approvedBy": "",
+  "defaultSystem": "PANEL-1000",
+  "markPrefix": "W",
+  "markDigits": 3,
+  "layer": "PREFAB-PANELS",
+  "doorBlocks": ["DOOR-SYMBOL"],
+  "items": [
+    { "name": "Window", "openings": "window" },
+    { "name": "Door", "openings": "door" },
+    { "name": "Ceiling light", "blocks": ["LIGHT-SYMBOL"] },
+    { "name": "Double socket", "blocks": ["SOCKET-SYMBOL"] }
+  ],
+  "systems": {
+    "PANEL-1000": {
+      "panelWidth": 1000,
+      "panelHeight": 2400,
+      "thickness": 100,
+      "leftover": "unresolved",
+      "minPanelWidth": 200,
+      "maxPanelWidth": 1500,
+      "maxPanelHeight": 3000,
+      "maxPanelWeight": 80,
+      "weightPerM2": 10,
+      "insulation": "Insulation name",
+      "fireType": "none",
+      "extFinish": "Outside finish",
+      "intFinish": "Inside finish"
+    }
+  }
+}

@@ -8,6 +8,7 @@ using AutodeskMcp.Bridge.Json;
 using System.Text.Json.Nodes;
 #endif
 using AutodeskMcp.Bridge;
+using AutodeskMcp.Bridge.Prefab;
 using Autodesk.AutoCAD.ApplicationServices;
 using Autodesk.AutoCAD.Colors;
 using Autodesk.AutoCAD.DatabaseServices;
@@ -38,6 +39,13 @@ internal static class AcadCommands
         new BridgeCommand("create_table", p => Write(p, (db, tr) => AcadAnnotation.CreateTable(db, tr, p))) { Modifies = true },
         new BridgeCommand("set_attributes", p => Write(p, (db, tr) => AcadAnnotation.SetAttributes(db, tr, p))) { Modifies = true },
         new BridgeCommand("explode_blocks", p => Write(p, (db, tr) => AcadAnnotation.ExplodeBlocks(db, tr, p))) { Modifies = true },
+        new BridgeCommand("prefab_takeoff", p => Read((db, tr) => PrefabCommands.Takeoff(p, new AcadPrefab(db, tr, p)))),
+        new BridgeCommand("prefab_check", p => Read((db, tr) => PrefabCommands.Check(p, new AcadPrefab(db, tr, p)))),
+        new BridgeCommand("prefab_list_panels", p => Read((db, tr) => PrefabCommands.ListPanels(p, new AcadPrefab(db, tr, p)))),
+        new BridgeCommand("prefab_validate", p => Read((db, tr) => PrefabCommands.Validate(p, new AcadPrefab(db, tr, p)))),
+        new BridgeCommand("prefab_quantities", p => Read((db, tr) => PrefabCommands.Quantities(p, new AcadPrefab(db, tr, p)))),
+        new BridgeCommand("prefab_register_panels", p => Write(p, (db, tr) => PrefabCommands.RegisterPanels(p, new AcadPrefab(db, tr, p)))) { Modifies = true },
+        new BridgeCommand("prefab_number", p => Write(p, (db, tr) => PrefabCommands.Number(p, new AcadPrefab(db, tr, p)))) { Modifies = true },
         // The command line runs AutoLISP, so it counts as code execution.
         new BridgeCommand("send_command", SendCommand) { Modifies = true, ExecutesCode = true },
         new BridgeCommand("execute_script", ExecuteScript) { Modifies = true, ExecutesCode = true },

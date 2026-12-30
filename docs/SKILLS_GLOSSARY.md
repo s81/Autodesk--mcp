@@ -21,6 +21,7 @@ Key: **R** = read-only (never changes the model or drawing). **W** = changes the
 | `autocad-layer-standards` | AutoCAD | R or W | "Check my layers against AIA", "move entities to the right layers" |
 | `autocad-drawing-cleanup` | AutoCAD | R or W | "Clean up this drawing", "find empty layers and unused blocks" |
 | `autocad-block-placement` | AutoCAD | W | "Insert this block at these coordinates, with attributes" |
+| `autocad-prefab-panels` | AutoCAD | R or W | "Does this drawing match the quotation?", "make the panel cut list" |
 | `revit-to-autocad-handoff` | Both | W (AutoCAD only) | "Put the Revit level names on the drawing" |
 
 ## Skill details
@@ -41,6 +42,7 @@ Key: **R** = read-only (never changes the model or drawing). **W** = changes the
 - **`autocad-layer-standards`**: compares layers and entities with a naming and property standard (AIA/NCS or yours), then reports or fixes. Locked layers must be unlocked first.
 - **`autocad-drawing-cleanup`**: finds entities on layer 0, empty layers, unused blocks, stray text and tiny entities, and fixes what you approve.
 - **`autocad-block-placement`**: inserts blocks at many points from a list or table, filling attributes, and edits attributes on placed blocks. The block must already exist in the drawing.
+- **`autocad-prefab-panels`**: checks a prefab drawing against its price sheet, then sets out wall panels, marks them and makes a cut list, using the factory's rules file. Asks what to do with leftover strips. Not released yet.
 
 ### Both programs
 - **`revit-to-autocad-handoff`**: reads data from Revit (levels, rooms, schedules) and draws it in AutoCAD as text and layers. Revit is only read. Claude asks where the origin sits, because the two coordinate systems are not linked.

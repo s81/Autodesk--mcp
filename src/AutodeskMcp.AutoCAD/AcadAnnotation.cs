@@ -433,7 +433,7 @@ internal static class AcadAnnotation
             : throw new BridgeException($"{handle} is not a block reference.");
 
     // Opening an entity on a locked layer for write fails with a bare eOnLockedLayer.
-    private static void RequireUnlocked(Transaction tr, Entity entity)
+    internal static void RequireUnlocked(Transaction tr, Entity entity)
     {
         var layer = (LayerTableRecord)tr.GetObject(entity.LayerId, OpenMode.ForRead);
         if (layer.IsLocked)

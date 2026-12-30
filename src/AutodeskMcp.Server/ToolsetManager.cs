@@ -51,6 +51,11 @@ public sealed class ToolsetManager
             "autocad_create_dimensions", "autocad_create_mleaders", "autocad_create_table", "autocad_set_attributes",
             "autocad_explode_blocks",
         },
+        ["autocad-prefab"] = new[]
+        {
+            "autocad_prefab_takeoff", "autocad_prefab_check", "autocad_prefab_register_panels", "autocad_prefab_list_panels",
+            "autocad_prefab_validate", "autocad_prefab_number", "autocad_prefab_quantities",
+        },
         ["autocad-export"] = new[] { "autocad_export_pdf", "autocad_export_dwg" },
         ["autocad-script"] = new[] { "autocad_execute_csharp", "autocad_send_command" },
     };

@@ -146,7 +146,7 @@
     "toolsets": {
       "type": "string",
       "title": "Toolsets",
-      "description": "Which tools Claude is offered, separated by commas: all, revit, autocad, revit-core, revit-model, revit-docs, revit-families, autocad-core, autocad-annotation, export, scripts. Fewer tools use less of Claude's context. This is not a security setting.",
+      "description": "Which tools Claude is offered, separated by commas: all, revit, autocad, revit-core, revit-model, revit-docs, revit-families, autocad-core, autocad-annotation, autocad-prefab, export, scripts. Fewer tools use less of Claude's context. This is not a security setting.",
       "default": "all",
       "required": false
     },
