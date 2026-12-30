@@ -1,6 +1,6 @@
 # Autodesk MCP skills glossary
 
-Last updated: 2026-12-11 (version 0.8.3)
+Last updated: 2026-12-30 (version 1.1.0)
 
 Skills are short instruction files that teach Claude how to do common Revit and AutoCAD jobs safely with the Autodesk MCP tools. You do not call a skill by name: ask for the job in plain words and Claude picks the skill. Install them first (see the README "Skills" section or the user manual).
 
@@ -42,7 +42,7 @@ Key: **R** = read-only (never changes the model or drawing). **W** = changes the
 - **`autocad-layer-standards`**: compares layers and entities with a naming and property standard (AIA/NCS or yours), then reports or fixes. Locked layers must be unlocked first.
 - **`autocad-drawing-cleanup`**: finds entities on layer 0, empty layers, unused blocks, stray text and tiny entities, and fixes what you approve.
 - **`autocad-block-placement`**: inserts blocks at many points from a list or table, filling attributes, and edits attributes on placed blocks. The block must already exist in the drawing.
-- **`autocad-prefab-panels`**: checks a prefab drawing against its price sheet, then sets out wall panels, marks them and makes a cut list, using the factory's rules file. Asks what to do with leftover strips. Not released yet.
+- **`autocad-prefab-panels`**: checks a prefab drawing against its price sheet, then sets out wall panels, marks them and makes a cut list, using the factory's rules file. Asks what to do with leftover strips.
 
 ### Both programs
 - **`revit-to-autocad-handoff`**: reads data from Revit (levels, rooms, schedules) and draws it in AutoCAD as text and layers. Revit is only read. Claude asks where the origin sits, because the two coordinate systems are not linked.

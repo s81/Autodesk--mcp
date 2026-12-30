@@ -6,7 +6,7 @@
 
 # Autodesk MCP User Manual
 
-Last updated: 2026-12-11 (version 0.8.3)
+Last updated: 2026-12-30 (version 1.1.0)
 
 Autodesk MCP lets Claude read and edit the Revit or AutoCAD model you have open, on your own Windows PC, from plain-language requests. This manual covers version 0.7.0: Part 1 is for everyday users, Part 2 for IT staff who install it. An Arabic version follows [below](#arabic).
 
@@ -87,7 +87,7 @@ Skills teach Claude how to do common jobs safely, such as a model audit, a quant
 | "Check my layers against AIA" | `autocad-layer-standards` |
 | "Clean up this drawing" | `autocad-drawing-cleanup` |
 | "Insert this block at these points" | `autocad-block-placement` |
-| "Does this cabin drawing match the quotation?" | `autocad-prefab-panels` (not released yet) |
+| "Does this cabin drawing match the quotation?" | `autocad-prefab-panels` |
 | "Put the Revit level names on the drawing" | `revit-to-autocad-handoff` |
 | "It's not working" | `autodesk-troubleshooting` |
 
@@ -250,7 +250,7 @@ Source code, issues and releases: [github.com/s81/Autodesk--mcp](https://github.
 
 # دليل استخدام Autodesk MCP
 
-آخر تحديث: 2026-12-11 (الإصدار 0.8.3)
+آخر تحديث: 2026-12-30 (الإصدار 1.1.0)
 
 يتيح Autodesk MCP لـ Claude أن يقرأ ويعدّل نموذج Revit أو رسم AutoCAD المفتوح على جهازك، بطلبات بلغة عادية. يغطي هذا الدليل الإصدار 0.7.0: الجزء الأول للمستخدمين يوميًا، والجزء الثاني لفريق تقنية المعلومات الذي يقوم بالتثبيت. أسماء القوائم والأوامر مكتوبة بالإنجليزية كما تظهر في البرامج.
 
@@ -331,7 +331,7 @@ Source code, issues and releases: [github.com/s81/Autodesk--mcp](https://github.
 | "قارن طبقاتي بمعيار AIA" | `autocad-layer-standards` |
 | "نظّف هذا الرسم" | `autocad-drawing-cleanup` |
 | "أدرج هذا البلوك في هذه النقاط" | `autocad-block-placement` |
-| "هل يطابق رسم الكرفان عرض السعر؟" | `autocad-prefab-panels` (لم يصدر بعد) |
+| "هل يطابق رسم الكرفان عرض السعر؟" | `autocad-prefab-panels` |
 | "ضع أسماء المستويات من Revit على الرسم" | `revit-to-autocad-handoff` |
 | "لا يعمل" | `autodesk-troubleshooting` |
 
