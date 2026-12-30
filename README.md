@@ -346,6 +346,8 @@ Where files go:
   for read-only use (exports still write files into `exportFolder`). `revit_save_document` and `revit_sync_with_central` ask
   you in Revit first; `confirmSaveAndSync: false` turns that dialog off. Restart the host app after changing the
   file. If the file exists but cannot be read (a typing mistake, for example), changes and scripts are off.
+  With the `.mcpb`, change `allowModifications` and `allowCodeExecution` in the extension settings instead: they
+  overwrite these two keys in the file each time Claude starts.
 * **`*_execute_csharp` runs arbitrary code with your user rights inside Revit/AutoCAD.** Only connect
   MCP clients you trust, and review the code your client asks to run. Most clients show tool arguments
   before you approve them.

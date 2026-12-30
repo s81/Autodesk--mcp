@@ -73,6 +73,6 @@ Claude Desktop (`claude_desktop_config.json`):
 Restart Revit or AutoCAD, then call `list_autodesk_instances`.
 
 ## Security
-The `*_execute_csharp` tools run arbitrary code with your Windows user rights inside Revit or AutoCAD. To turn them and `autocad_send_command` off, set `"allowCodeExecution": false` in `%LOCALAPPDATA%\AutodeskMcp\config.json`. For read-only use, set `"allowModifications": false`. Export tools (PDF, DWG, IFC, CSV/XLSX) still work then; they write only into `exportFolder` (default `Documents\AutodeskMcp Exports`) and never overwrite.
+The `*_execute_csharp` tools run arbitrary code with your Windows user rights inside Revit or AutoCAD. To turn them and `autocad_send_command` off, set `"allowCodeExecution": false` in `%LOCALAPPDATA%\AutodeskMcp\config.json`. For read-only use, set `"allowModifications": false`. Export tools (PDF, DWG, IFC, CSV/XLSX) still work then; they write only into `exportFolder` (default `Documents\AutodeskMcp Exports`) and never overwrite. With the `.mcpb`, change `allowCodeExecution` and `allowModifications` in the extension settings instead: they overwrite these two keys in `config.json` each time Claude starts. Restart Revit/AutoCAD after a change.
 
 Built from commit {{COMMIT}}. See the [tool catalog](https://github.com/s81/Autodesk--mcp/blob/v{{VERSION}}/docs/tools.md) and the [security and privacy note](https://github.com/s81/Autodesk--mcp/blob/v{{VERSION}}/docs/SECURITY_PRIVACY.md).
