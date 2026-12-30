@@ -113,6 +113,7 @@ make(f"AutodeskMcp-All-v{version}.zip", [
     (art, "artifacts"),
     (os.path.join(root, "scripts", "install.ps1"), "scripts/install.ps1"),
     (os.path.join(root, "deploy", "config.example.json"), "config.example.json"),
+    (os.path.join(root, "deploy", "prefab-rules.example.json"), "prefab-rules.example.json"),
     (os.path.join(root, "README.md"), "README.md"),
     (os.path.join(root, "LICENSE"), "LICENSE"),
 ])

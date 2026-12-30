@@ -1,0 +1,22 @@
+# Live test: AutoCAD preview and prefab tools
+
+Not run yet. The logic is covered by automated tests with a fake drawing; the steps below cover what only a real AutoCAD can show. Run them in every AutoCAD year you use, on a **copy** of a drawing.
+
+Setup: install the new server **and** the new add-in, copy `prefab-rules.example.json` to `%LOCALAPPDATA%\AutodeskMcp\prefab-rules.json`, restart AutoCAD and allow changes in the settings.
+
+Sample drawing (mm): layer `WALLS`, layer `OUTLINE`, a closed polyline on `OUTLINE` through 0,0 / 6000,0 / 6000,2500 / 0,2500, and on `WALLS` these lines: 50,50 to 2100,50 · 3100,50 to 5950,50 · 5950,50 to 5950,2450 · 5950,2450 to 2100,2450 · 1100,2450 to 50,2450 · 50,2450 to 50,1700 · 50,800 to 50,50. Add a block `DOOR-SYMBOL` drawn from -900,800 to 0,1700.
+
+| # | Do | Expect | Result |
+|---|---|---|---|
+| 1 | `dryRun: true` on each of the nine older editing tools | The reply describes the edit; the drawing looks the same; nothing new to undo | |
+| 2 | `autocad_create_layer` with `makeCurrent` and `dryRun` | The current layer is unchanged and the layer does not exist | |
+| 3 | `dryRun` on a locked layer | The same refusal as the real edit | |
+| 4 | `autocad_prefab_takeoff` with outline and wall layer | 6000 x 2500 mm, 2 windows, 1 door | |
+| 5 | Copy a block onto itself, then `autocad_prefab_check` | Counted once and listed under `stacked` | |
+| 6 | `autocad_prefab_register_panels` without `leftover` | Refused: A and C 800 mm, B and D 300 mm | |
+| 7 | The same with `leftover: narrowPanel`, first `dryRun`, then for real | 18 panels; the rectangles fill the walls; one Ctrl+Z removes them all | |
+| 8 | `autocad_prefab_number`, twice | 6 panel types; the second run changes 0; marks are readable in the drawing | |
+| 9 | Set one panel's `MP_STATUS` to `Issued`, then register again with `replace` | Refused | |
+| 10 | `autocad_prefab_quantities`, then `autocad_create_table` with its table | 18 panels, 38.88 m2 | |
+| 11 | Save, close, reopen, `autocad_prefab_list_panels` | All 18 panels with their data | |
+| 12 | One finished real project | Counts match a hand count, and the cut list matches the factory's | |

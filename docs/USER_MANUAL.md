@@ -87,6 +87,7 @@ Skills teach Claude how to do common jobs safely, such as a model audit, a quant
 | "Check my layers against AIA" | `autocad-layer-standards` |
 | "Clean up this drawing" | `autocad-drawing-cleanup` |
 | "Insert this block at these points" | `autocad-block-placement` |
+| "Does this cabin drawing match the quotation?" | `autocad-prefab-panels` (not released yet) |
 | "Put the Revit level names on the drawing" | `revit-to-autocad-handoff` |
 | "It's not working" | `autodesk-troubleshooting` |
 
@@ -330,6 +331,7 @@ Source code, issues and releases: [github.com/s81/Autodesk--mcp](https://github.
 | "قارن طبقاتي بمعيار AIA" | `autocad-layer-standards` |
 | "نظّف هذا الرسم" | `autocad-drawing-cleanup` |
 | "أدرج هذا البلوك في هذه النقاط" | `autocad-block-placement` |
+| "هل يطابق رسم الكرفان عرض السعر؟" | `autocad-prefab-panels` (لم يصدر بعد) |
 | "ضع أسماء المستويات من Revit على الرسم" | `revit-to-autocad-handoff` |
 | "لا يعمل" | `autodesk-troubleshooting` |
 

@@ -110,6 +110,7 @@ public sealed class AutoCADTools(HostGateway gateway, ScriptCompiler compiler)
 {
     private const string InstanceDesc = "Optional AutoCAD instanceId from list_autodesk_instances; needed only when several AutoCAD sessions are running.";
     private const string SpaceDesc = "'model' (default) or a paper-space layout name.";
+    private const string DryRunDesc = "Preview only: run the whole edit, report what it would do (and any refusal), then undo it. Nothing is changed.";
 
     private Task<string> Call(string? instanceId, string method, object? p, CancellationToken ct) =>
         gateway.CallAsync(HostGateway.AutoCAD, instanceId, method, p, ct);
@@ -139,9 +140,10 @@ public sealed class AutoCADTools(HostGateway gateway, ScriptCompiler compiler)
         [Description("Freeze the layer.")] bool? isFrozen = null,
         [Description("Lock the layer.")] bool? isLocked = null,
         [Description("Make it the current layer.")] bool makeCurrent = false,
+        [Description(DryRunDesc)] bool dryRun = false,
         [Description(InstanceDesc)] string? instanceId = null,
         CancellationToken ct = default)
-        => Call(instanceId, "create_layer", new { name, colorIndex, linetype, isOff, isFrozen, isLocked, makeCurrent }, ct);
+        => Call(instanceId, "create_layer", new { name, colorIndex, linetype, isOff, isFrozen, isLocked, makeCurrent, dryRun }, ct);
 
     [McpServerTool(Name = "autocad_list_entities", ReadOnly = true, Idempotent = true, OpenWorld = false)]
     [Description("Lists entities in model space or a layout with handle, type, layer, color and key geometry.")]
@@ -170,9 +172,10 @@ public sealed class AutoCADTools(HostGateway gateway, ScriptCompiler compiler)
     public Task<string> CreateEntities(
         [Description("Entities to create.")] List<EntitySpec> entities,
         [Description(SpaceDesc)] string? space = null,
+        [Description(DryRunDesc)] bool dryRun = false,
         [Description(InstanceDesc)] string? instanceId = null,
         CancellationToken ct = default)
-        => Call(instanceId, "create_entities", new { entities, space }, ct);
+        => Call(instanceId, "create_entities", new { entities, space, dryRun }, ct);
 
     [McpServerTool(Name = "autocad_modify_entities", ReadOnly = false, Destructive = true, Idempotent = false, OpenWorld = false)]
     [Description("Changes layer/color, moves (translate), rotates, scales or deletes entities by handle, in one operation.")]
@@ -185,9 +188,10 @@ public sealed class AutoCADTools(HostGateway gateway, ScriptCompiler compiler)
         [Description("Uniform scale factor about basePoint.")] double? scale = null,
         [Description("Base point for rotate/scale; default [0,0,0].")] double[]? basePoint = null,
         [Description("Delete the entities (other options are ignored).")] bool delete = false,
+        [Description(DryRunDesc)] bool dryRun = false,
         [Description(InstanceDesc)] string? instanceId = null,
         CancellationToken ct = default)
-        => Call(instanceId, "modify_entities", new { handles, layer, colorIndex, translate, rotate, scale, basePoint, delete }, ct);
+        => Call(instanceId, "modify_entities", new { handles, layer, colorIndex, translate, rotate, scale, basePoint, delete, dryRun }, ct);
 
     [McpServerTool(Name = "autocad_list_blocks", ReadOnly = true, Idempotent = true, OpenWorld = false)]
     [Description("Lists block definitions (excluding layouts and anonymous blocks unless requested) with attribute tags and reference counts.")]
@@ -210,9 +214,10 @@ public sealed class AutoCADTools(HostGateway gateway, ScriptCompiler compiler)
         [Description("Layer (must exist). Defaults to current layer.")] string? layer = null,
         [Description("Attribute values by tag.")] Dictionary<string, string>? attributes = null,
         [Description(SpaceDesc)] string? space = null,
+        [Description(DryRunDesc)] bool dryRun = false,
         [Description(InstanceDesc)] string? instanceId = null,
         CancellationToken ct = default)
-        => Call(instanceId, "insert_block", new { blockName, position, scale, rotation, layer, attributes, space }, ct);
+        => Call(instanceId, "insert_block", new { blockName, position, scale, rotation, layer, attributes, space, dryRun }, ct);
 
     // Large batches can outlast the ordinary limit; a timeout after the change was applied would invite a duplicate retry.
     private Task<string> Batch(string? instanceId, string method, object p, CancellationToken ct) =>
@@ -225,18 +230,20 @@ public sealed class AutoCADTools(HostGateway gateway, ScriptCompiler compiler)
     public Task<string> CreateDimensions(
         [Description("Dimensions to create.")] List<DimensionSpec> dimensions,
         [Description(SpaceDesc)] string? space = null,
+        [Description(DryRunDesc)] bool dryRun = false,
         [Description(InstanceDesc)] string? instanceId = null,
         CancellationToken ct = default)
-        => Batch(instanceId, "create_dimensions", new { dimensions, space }, ct);
+        => Batch(instanceId, "create_dimensions", new { dimensions, space, dryRun }, ct);
 
     [McpServerTool(Name = "autocad_create_mleaders", ReadOnly = false, Destructive = false, Idempotent = false, OpenWorld = false)]
     [Description("Creates multileaders with text, each with one or more arrows, in one operation. Returns handles.")]
     public Task<string> CreateMLeaders(
         [Description("Leaders to create.")] List<MLeaderSpec> leaders,
         [Description(SpaceDesc)] string? space = null,
+        [Description(DryRunDesc)] bool dryRun = false,
         [Description(InstanceDesc)] string? instanceId = null,
         CancellationToken ct = default)
-        => Batch(instanceId, "create_mleaders", new { leaders, space }, ct);
+        => Batch(instanceId, "create_mleaders", new { leaders, space, dryRun }, ct);
 
     [McpServerTool(Name = "autocad_create_table", ReadOnly = false, Destructive = false, Idempotent = false, OpenWorld = false)]
     [Description("Creates a table with an optional title and header row. Cell text is shown literally. At most 5000 cells.")]
@@ -251,9 +258,10 @@ public sealed class AutoCADTools(HostGateway gateway, ScriptCompiler compiler)
         [Description("Table style name; defaults to the current one.")] string? style = null,
         [Description("Layer (must exist). Defaults to the current layer.")] string? layer = null,
         [Description(SpaceDesc)] string? space = null,
+        [Description(DryRunDesc)] bool dryRun = false,
         [Description(InstanceDesc)] string? instanceId = null,
         CancellationToken ct = default)
-        => Batch(instanceId, "create_table", new { position, rows, headers, title, columnWidths, rowHeight, textHeight, style, layer, space }, ct);
+        => Batch(instanceId, "create_table", new { position, rows, headers, title, columnWidths, rowHeight, textHeight, style, layer, space, dryRun }, ct);
 
     [McpServerTool(Name = "autocad_set_attributes", ReadOnly = false, Destructive = true, Idempotent = true, OpenWorld = false)]
     [Description("Changes attribute values on existing block references, by handles or for every reference of a block, in one " +
@@ -264,9 +272,10 @@ public sealed class AutoCADTools(HostGateway gateway, ScriptCompiler compiler)
         [Description("Block reference handles. Either this or blockName.")] string[]? handles = null,
         [Description("Edit every reference of this block.")] string? blockName = null,
         [Description("With blockName: 'model' or a layout name. Omit for model space and all layouts.")] string? space = null,
+        [Description(DryRunDesc)] bool dryRun = false,
         [Description(InstanceDesc)] string? instanceId = null,
         CancellationToken ct = default)
-        => Batch(instanceId, "set_attributes", new { attributes, handles, blockName, space }, ct);
+        => Batch(instanceId, "set_attributes", new { attributes, handles, blockName, space, dryRun }, ct);
 
     [McpServerTool(Name = "autocad_explode_blocks", ReadOnly = false, Destructive = true, Idempotent = false, OpenWorld = false)]
     [Description("Explodes block references one level: the reference is erased and its parts are created in the same space. " +
@@ -276,9 +285,10 @@ public sealed class AutoCADTools(HostGateway gateway, ScriptCompiler compiler)
     public Task<string> ExplodeBlocks(
         [Description("Block reference handles.")] string[] handles,
         [Description("Keep visible attribute values as text (default true). False leaves attribute definitions, as the EXPLODE command does.")] bool attributesAsText = true,
+        [Description(DryRunDesc)] bool dryRun = false,
         [Description(InstanceDesc)] string? instanceId = null,
         CancellationToken ct = default)
-        => Batch(instanceId, "explode_blocks", new { handles, attributesAsText }, ct);
+        => Batch(instanceId, "explode_blocks", new { handles, attributesAsText, dryRun }, ct);
 
     private Task<string> Export(string? instanceId, string method, object p, CancellationToken ct) =>
         gateway.CallAsync(HostGateway.AutoCAD, instanceId, method, p, ct, HostGateway.LongTimeout);

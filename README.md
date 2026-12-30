@@ -107,7 +107,7 @@ Every tool with its parameters and access level: [tool catalog](docs/tools.md). 
 | `autocad_send_command` | Queue a command-line string (runs asynchronously) |
 | `autocad_execute_csharp` | Run a C# method body with `doc`, `db`, `ed`, `tr`, `output`; commit or abort |
 
-Each dedicated editing tool is a single Undo step. Most Revit editing tools also take `dryRun: true`, which runs the edit, reports what it would do, and undoes it (not `revit_reload_links` or `revit_execute_csharp`). This is not guaranteed for `autocad_send_command` or
+Each dedicated editing tool is a single Undo step. Most editing tools also take `dryRun: true`, which runs the edit, reports what it would do, and undoes it (not `revit_reload_links`, `autocad_send_command` or the script tools). AutoCAD previews need an add-in that supports them; the server refuses a preview with an older one instead of making the change. This is not guaranteed for `autocad_send_command` or
 C# scripts: they may take several Undo steps, and some effects, such as writing a file, can't be undone
 that way. Revit warnings are collected and returned instead of opening dialogs that would block Revit.
 Revit errors roll the transaction back with a readable message. AutoCAD writes are refused while a user
@@ -147,6 +147,7 @@ Every tool description Claude is offered uses context. Set `AUTODESK_MCP_TOOLSET
 | `revit-save` / `revit-export` / `revit-script` | Save and synchronise (with a confirmation in Revit) / Exports / `revit_execute_csharp` |
 | `autocad-core` | Session info, layers, entities, blocks |
 | `autocad-annotation` | Dimensions, multileaders, tables, attributes, explode |
+| `autocad-prefab` | Prefab buildings: drawing take-off, check against a price sheet, wall panels, marks, cut list ([factory rules](deploy/prefab-rules.example.json), not yet run in AutoCAD: [live test](docs/TEST-prefab-live.md)) |
 | `autocad-export` / `autocad-script` | Exports / `autocad_execute_csharp` and `autocad_send_command` |
 
 Shortcuts: `all`, `revit`, `autocad`, `core`, `export`, `scripts`. `list_autodesk_instances`, `list_toolsets`

@@ -23,6 +23,8 @@ public sealed class InstanceInfo
     /// <summary>Shared secret required on every request. The file lives in the user's profile.</summary>
     public string Token { get; set; } = "";
     public DateTimeOffset StartedUtc { get; set; }
+    /// <summary>Comma-separated abilities the server must check before relying on them. Empty for older add-ins.</summary>
+    public string Features { get; set; } = "";
 }
 
 /// <summary>

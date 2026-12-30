@@ -64,6 +64,9 @@ public sealed class HostGateway(ILogger<HostGateway> logger)
             JsonObject o => o,
             _ => JsonSerializer.SerializeToNode(parameters, BridgeJson.Options) as JsonObject,
         };
+        if (product == AutoCAD && DryRun.Requested(p) && !DryRun.SupportedBy(instance))
+            throw new McpException("The AutoCAD add-in in this session is too old for previews and would make the change. " +
+                                   "Nothing was changed. Update the add-in and restart AutoCAD, or ask the user to approve the edit without a preview.");
         var result = await CallNodeAsync(instance, method, p, ct, timeout);
         return ResponseShaper.Render(result);
     }

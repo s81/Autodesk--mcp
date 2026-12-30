@@ -1,5 +1,20 @@
 # Changelog
 
+## Unreleased
+
+AutoCAD previews and seven tools for prefabricated buildings (75 tools in all). Covered by automated tests with a fake drawing and built for every AutoCAD year. **Not yet run in AutoCAD**: see the [live test](docs/TEST-prefab-live.md).
+
+### Added
+- **`dryRun` on the nine AutoCAD editing tools**, as the Revit ones have: the edit runs in full, the reply says what it would do, and the transaction is aborted. An older add-in would ignore the parameter and make the change, so the server refuses to send it a preview. Update the add-in together with the server.
+- **`autocad_prefab_takeoff` and `autocad_prefab_check`** (read-only): count what is drawn in one unit and compare it with a price sheet or offer. Blocks stacked on a twin are counted once and reported.
+- **`autocad_prefab_register_panels`, `_list_panels`, `_validate`, `_number` and `_quantities`**: work out wall panels from the outline and the interrupted wall lines, add one block with attributes per panel, check them against the factory rules, mark them, and make a cut list. Issued marks are never changed or reused.
+- **Factory rules file** `prefab-rules.json` beside `config.json`. A missing, misspelt or impossible value stops the tool. `deploy/prefab-rules.example.json` holds invented values.
+- Skill `autocad-prefab-panels`.
+
+### Limits
+- Straight walls with right-angled corners, model space only. Opening heights are not in a plan, so areas and weights are gross.
+- No panel elevations, drawing sets or revision comparison yet.
+
 ## 1.0.0 (2026-12-11)
 
 A version-number change only. There are no code, tool, skill or setting changes since 0.8.4: 68 tools, the same parameters and behaviour. The version number does not mean more testing: the untested items in [remaining work](docs/REMAINING_WORK.md) (other Revit and AutoCAD years, Claude Desktop, opening the `.nwc` files in Navisworks) are still untested.
