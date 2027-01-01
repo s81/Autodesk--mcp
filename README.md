@@ -170,7 +170,7 @@ the README did not mention it, not that it is missing.
 | Years | 2022–2027 | 2020–2026 | 2022–2027 |
 | Server | .NET, self-contained exe | TypeScript, needs Node.js 18+ | bundled with its MSI, no Python or .NET SDK needed |
 | Install | `.mcpb`, zips, PowerShell script | zip per Revit year, then edit Claude config | MSI (Intune/SCCM guides), ZIP, MCPB |
-| Create elements | Revit: levels, grids, rooms, walls, floors, roofs, beams, doors, windows, furniture and columns (from loaded families), views, sheets, dimensions. AutoCAD: layers, entities, blocks, dimensions, tables. Straight edges only | doors/windows/furniture, walls/beams/pipes, floors/ceilings/roofs, grids, levels, rooms, dimensions, structural framing systems | not found |
+| Create elements | Revit: levels, grids, rooms, walls, floors, roofs, beams, doors, windows, furniture and columns (from loaded families), views, sheets, dimensions. AutoCAD: layers, entities, blocks, dimensions, tables. Straight edges only | doors/windows/furniture, walls/beams/pipes, floors/ceilings/roofs, grids, levels, rooms, dimensions, structural framing systems | walls (also from CAD links), MEP runs, views, sheets, schedules, tags |
 | Read and audit | elements, schedules, families (with audit), links, quantity take-off, warnings, model statistics, model health, empty-parameter check | views, selection, quantities, model statistics | model health, warnings, family and model audit, parameter-fill check, ISO 19650 issue register |
 | Exports | PDF, DWG, IFC, Navisworks (NWC), CSV/XLSX (own folder, never overwrites) | room data | PDF/image, Navisworks (NWC) |
 | Run your own code | `*_execute_csharp`, compiled in the server | `send_code_to_revit` (transaction mode) | saved tool packs of reviewed C# |
