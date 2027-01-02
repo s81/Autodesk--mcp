@@ -1,6 +1,6 @@
 # Remaining work (after release 1.1.3, 2027-01-02)
 
-State: 1.1.3 is prepared; check the releases page for whether it is tagged.
+State: 1.1.3 is released (2027-01-02).
 Nothing is half-done. Everything below is not started.
 
 ## Needs a person at the machine
