@@ -1,6 +1,11 @@
 Autodesk MCP Bridge: an MCP server plus add-ins that let MCP clients (Claude Desktop, Claude Code, …) read and edit live **Revit** and **AutoCAD** 2022–2027 sessions on the same Windows PC.
 
-## What's new in 1.1.2
+## What's new in 1.1.3
+One fix for AutoCAD previews; no new tools (75 in all) and no skill changes. Update the AutoCAD add-in: the fix is in it.
+- **A preview no longer marks an unchanged drawing as modified**, so AutoCAD does not ask to save it. A drawing that already had unsaved changes stays marked.
+- Run live on AutoCAD 2026 only, for previews of a layer, a line and a table and for a refused preview. Built for every AutoCAD year.
+
+If you came from 1.1.1, 1.1.2 changed when Claude asks:
 **C# scripts now run without asking.** No new tools (75 in all) and no add-in changes; the server and four skills changed.
 - Claude runs `revit_execute_csharp` and `autocad_execute_csharp` straight away, also when they change the model or drawing, and reports the result. It no longer shows the code first, waits for a yes, or pastes the code into its answer. Ask for the code if you want to see it.
 - It is still told to ask before a script that deletes or overwrites something, and before `autocad_send_command`.
@@ -10,7 +15,7 @@ Autodesk MCP Bridge: an MCP server plus add-ins that let MCP clients (Claude Des
 If you came from 1.1.0, 1.1.1 fixed the prefab tools. Update the add-in: the first fix is in it.
 - **Missing panels are noticed at the ends of a wall.** `autocad_prefab_validate` reports `missing-panel` when the first or last panel of a wall is gone; before, the cut list could be short without a warning. For panels registered with 1.1.0 only a missing first panel is found: set the unit out again to get both checks (not possible once a panel is issued). A wall with no panels left is still not noticed.
 - **The example rules file is in every AutoCAD download**, inside `AutodeskMcp.bundle`, and the error for a missing rules file says where it is.
-- **Run live on AutoCAD 2026**: the previews and prefab tools passed the [live test](https://github.com/s81/Autodesk--mcp/blob/{{TAG}}/docs/TEST-prefab-live.md) on a small sample drawing. A preview changes nothing, but AutoCAD may still ask to save the drawing afterwards.
+- **Run live on AutoCAD 2026**: the previews and prefab tools passed the [live test](https://github.com/s81/Autodesk--mcp/blob/{{TAG}}/docs/TEST-prefab-live.md) on a small sample drawing. A preview changes nothing; before 1.1.3, AutoCAD could still ask to save the drawing afterwards.
 
 If you came from 1.0.0 or earlier, 1.1.0 added:
 AutoCAD previews and seven tools for prefabricated buildings (75 tools in all). Built for every AutoCAD year and covered by automated tests with a fake drawing, but run live **on AutoCAD 2026 only**, on a small sample: try them on a copy of a drawing ([live test](https://github.com/s81/Autodesk--mcp/blob/{{TAG}}/docs/TEST-prefab-live.md)).
@@ -42,7 +47,7 @@ If you came from 0.7.1, 0.8.0 also added: `dryRun: true` on eighteen Revit editi
 
 If you came from 0.6.3, 0.7.0 also added: the read-only checks `revit_list_warnings`, `revit_model_statistics`, `revit_parameter_fill_check` and `revit_model_health`, and tools to create levels, grids, rooms, family instances, floors, roofs, beams and dimensions. Each call is one undo step and is all or none. Straight edges only; mixed roof slopes, curved or sloped floors, openings and families placed on faces still need a script.
 
-Replace your installed skill folders with the ones from this release. Nothing breaks when upgrading from 0.6.3, 0.7.0, 0.7.1, 0.8.0, 0.8.1, 0.8.2, 0.8.3, 0.8.4, 1.0.0, 1.1.0 or 1.1.1, except that Claude runs scripts without asking (see above) and that a `.mcpb` install that keeps the new defaults is read-only until you turn the two settings on.
+Replace your installed skill folders with the ones from this release. Nothing breaks when upgrading from 0.6.3, 0.7.0, 0.7.1, 0.8.0, 0.8.1, 0.8.2, 0.8.3, 0.8.4, 1.0.0, 1.1.0, 1.1.1 or 1.1.2, except that Claude runs scripts without asking (see above) and that a `.mcpb` install that keeps the new defaults is read-only until you turn the two settings on.
 
 **Upgrading from 0.6.2:** fix or delete a broken `config.json`, or Revit and AutoCAD refuse changes and scripts. The server no longer reads `AUTODESK_MCP_TIMEOUT_SECONDS` as its own time limit.
 

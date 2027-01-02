@@ -1,4 +1,4 @@
-# Production readiness (v1.1.2, 2026-12-31)
+# Production readiness (v1.1.3, 2027-01-02)
 
 Honest status for a team rollout. "Verified" means checked; "Open" means not yet checked in a live session.
 
