@@ -1,7 +1,6 @@
-# Remaining work (after release 1.1.2, 2026-12-31)
+# Remaining work (after release 1.1.3, 2027-01-02)
 
-State: 1.1.2 is released (2026-12-31).
-Fixed since, not released: an AutoCAD preview no longer marks an unchanged drawing as modified.
+State: 1.1.3 is prepared; check the releases page for whether it is tagged.
 Nothing is half-done. Everything below is not started.
 
 ## Needs a person at the machine

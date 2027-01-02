@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 1.1.3 (2027-01-02)
+
+One fix for AutoCAD previews. No new tools (75 in all) and no skill changes.
 
 ### Fixed
 - An AutoCAD preview (`dryRun`) no longer marks an unchanged drawing as modified, so AutoCAD does not ask to save it. A drawing that already had unsaved changes stays marked. Needs the new add-in. Checked on AutoCAD 2026; built for every year.

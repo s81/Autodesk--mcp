@@ -8,7 +8,7 @@ Sample drawing (mm): layer `WALLS`, layer `OUTLINE`, a closed polyline on `OUTLI
 
 | # | Do | Expect | AutoCAD 2026 |
 |---|---|---|---|
-| 1 | `dryRun: true` on each of the nine older editing tools | The reply describes the edit; the drawing looks the same; nothing new to undo | Pass: all nine left nothing behind; UNDOMARKS was 0 after the first five (not read after the other four). The drawing was flagged as modified, though (DBMOD 0 to 5); fixed after 1.1.2: DBMOD stayed 0 for a layer, a line, a table and a refused edit (2027-01-02, the other tools not re-run) |
+| 1 | `dryRun: true` on each of the nine older editing tools | The reply describes the edit; the drawing looks the same; nothing new to undo | Pass: all nine left nothing behind; UNDOMARKS was 0 after the first five (not read after the other four). The drawing was flagged as modified, though (DBMOD 0 to 5); fixed in 1.1.3: DBMOD stayed 0 for a layer, a line, a table and a refused edit (2027-01-02, the other tools not re-run) |
 | 2 | `autocad_create_layer` with `makeCurrent` and `dryRun` | The current layer is unchanged and the layer does not exist | Pass |
 | 3 | `dryRun` on a locked layer | The same refusal as the real edit | Pass: `eOnLockedLayer` both times |
 | 4 | `autocad_prefab_takeoff` with outline and wall layer | 6000 x 2500 mm, 2 windows, 1 door | Pass |
