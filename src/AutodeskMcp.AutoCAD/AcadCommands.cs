@@ -74,8 +74,12 @@ internal static class AcadCommands
     {
         var doc = Doc;
         RequireQuiescent(doc);
-        using (doc.LockDocument())
+        var preview = DryRun.Requested(p);
+        // An aborted edit still marks the drawing as modified, so AutoCAD would ask to save it.
+        if (preview) doc.PushDbmod();
+        try
         {
+            using var docLock = doc.LockDocument();
             var db = doc.Database;
             var currentLayer = db.Clayer;
             using var tr = db.TransactionManager.StartTransaction();
@@ -87,6 +91,10 @@ internal static class AcadCommands
                 // The current layer must not be left pointing at a layer that no longer exists.
                 if (db.Clayer != currentLayer) db.Clayer = currentLayer;
             });
+        }
+        finally
+        {
+            if (preview) doc.PopDbmod();
         }
     }
 

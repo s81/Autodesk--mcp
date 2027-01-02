@@ -1,6 +1,7 @@
 # Remaining work (after release 1.1.2, 2026-12-31)
 
 State: 1.1.2 is released (2026-12-31).
+Fixed since, not released: an AutoCAD preview no longer marks an unchanged drawing as modified.
 Nothing is half-done. Everything below is not started.
 
 ## Needs a person at the machine
@@ -15,7 +16,6 @@ Nothing is half-done. Everything below is not started.
 ## Untested
 
 - [ ] The AutoCAD previews (`dryRun`) and the prefab tools of 1.1.0 in AutoCAD years other than 2026, and on a finished real project (step 12): `docs/TEST-prefab-live.md`.
-- [ ] A preview flags an unchanged AutoCAD drawing as modified, so AutoCAD may ask to save it. Harmless; decide whether to fix it.
 - [ ] Revit years other than 2026 (2022 to 2025 and 2027).
 - [ ] Claude Desktop.
 - [ ] The `.nwc` files opened in Navisworks, and the effect of `exportLinks` and `divideFileIntoLevels`.
