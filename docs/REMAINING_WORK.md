@@ -19,7 +19,7 @@ Nothing is half-done. Everything below is not started.
 - [ ] Revit years other than 2026 (2022 to 2025 and 2027).
 - [ ] Claude Desktop.
 - [ ] The `.nwc` files opened in Navisworks, and the effect of `exportLinks` and `divideFileIntoLevels`.
-- [ ] The 0.6.3 changes in AutoCAD years other than 2027, and the instance list with an elevated program.
+- [ ] The 0.6.3 changes in AutoCAD years other than 2027, and the instance list with Revit or AutoCAD elevated and Claude not. The reverse was seen on 2027-01-02 (Claude Code elevated, Revit 2026 apparently started normally): listed as `reachable: false` with the "not owned by the current user" error, as the user manual says.
 - [ ] A central model used by other people (sync was tested on one user's central copy).
 
 ## Decided, revisit later
