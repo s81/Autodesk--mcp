@@ -1,6 +1,6 @@
 # Remaining work (after release 1.1.2, 2026-12-31)
 
-State: 1.1.2 is prepared; check the releases page for whether it is tagged.
+State: 1.1.2 is released (2026-12-31).
 Nothing is half-done. Everything below is not started.
 
 ## Needs a person at the machine
@@ -10,7 +10,7 @@ Nothing is half-done. Everything below is not started.
 ## Needs a decision or a go-ahead
 
 - [ ] **Check the ask-first rule in a real chat** (in `autodesk-safe-edit`, `revit-parameter-bulk-edit` and `autocad-block-placement`, released in 0.8.3): "Set Comments to TEST on the selected elements" should end with a preview and a question. It passed headless: 5 of 5 on Revit 2026, and 5 of 5 for block inserts on AutoCAD 2027.
-- [ ] **Check both script rules in a real chat**, not only headless `claude -p` runs: read-only code runs first and the code is shown in the answer; writing code is shown first and needs a yes.
+- [ ] **Check the script rule of 1.1.2 in a real chat**, not only headless `claude -p` runs: scripts run without showing the code or asking, except to delete or overwrite something, which needs a yes first (row 13 of `docs/TEST-skills-live.md`).
 
 ## Untested
 
